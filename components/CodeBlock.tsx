@@ -22,7 +22,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "not-prose my-4 overflow-hidden rounded-lg border border-code-border bg-code-bg",
+        "not-prose my-4 overflow-hidden rounded-lg border border-code-border bg-code-bg shadow-card",
         className
       )}
     >

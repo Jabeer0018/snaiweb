@@ -10,8 +10,13 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        card: "none",
+        "card-hover": "0 4px 20px -4px rgba(0, 0, 0, 0.06)",
       },
       colors: {
         background: "var(--bg-primary)",
@@ -22,6 +27,11 @@ const config: Config = {
         foreground: "var(--text-primary)",
         muted: "var(--text-secondary)",
         subtle: "var(--text-tertiary)",
+        "emerald-accent": "var(--emerald-accent)",
+        "emerald-muted": "var(--emerald-muted)",
+        "status-success": "var(--status-success)",
+        "status-error": "var(--status-error)",
+        "status-warning": "var(--status-warning)",
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",

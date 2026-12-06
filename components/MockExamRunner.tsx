@@ -33,6 +33,7 @@ import {
   saveInProgressAttempt,
 } from "@/lib/mock-storage";
 import { cn } from "@/lib/utils";
+import { ExpandableTable } from "./ExpandableTable";
 
 interface MockExamRunnerProps {
   exam: MockExam;
@@ -267,11 +268,11 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         <Link
-          href="/mock-tests"
+          href="/playground?tab=mock-tests"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Mock Tests
+          Back to Playground · Mock Tests
         </Link>
 
         <div className="space-y-4 rounded-xl border border-border bg-surface p-6 sm:p-8">
@@ -496,7 +497,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/mock-tests"
+            href="/playground?tab=mock-tests"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -914,41 +915,36 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                   </p>
 
                   {passage.tables?.map((tbl, idx) => (
-                    <div
+                    <ExpandableTable
                       key={idx}
-                      className="overflow-x-auto rounded-lg border border-border"
+                      title={tbl.caption || "Case Study Reference Table"}
+                      className="my-0"
+                      tableClassName="text-xs"
                     >
-                      {tbl.caption && (
-                        <p className="border-b border-border bg-elevated/60 px-3 py-1.5 font-mono text-[11px] font-medium text-muted">
-                          {tbl.caption}
-                        </p>
-                      )}
-                      <table className="w-full text-left text-xs">
-                        <thead className="border-b border-border bg-elevated/40 text-muted">
-                          <tr>
-                            {tbl.headers.map((h) => (
-                              <th key={h} className="px-3 py-2 font-medium">
-                                {h}
-                              </th>
+                      <thead className="border-b border-border bg-elevated/60 text-muted">
+                        <tr>
+                          {tbl.headers.map((h) => (
+                            <th key={h} className="px-3 py-2 font-medium">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border bg-background">
+                        {tbl.rows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className="px-3 py-2 font-mono text-[11px] text-foreground/90"
+                              >
+                                {cell}
+                              </td>
                             ))}
                           </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border bg-background">
-                          {tbl.rows.map((row, rIdx) => (
-                            <tr key={rIdx}>
-                              {row.map((cell, cIdx) => (
-                                <td
-                                  key={cIdx}
-                                  className="px-3 py-2 font-mono text-[11px] text-foreground/90"
-                                >
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        ))}
+                      </tbody>
+                    </ExpandableTable>
                   ))}
 
                   {passage.codeBlock && (

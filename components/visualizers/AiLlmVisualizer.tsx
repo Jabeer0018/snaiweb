@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Cpu, Sparkles } from "lucide-react";
+import { ExpandableTable } from "../ExpandableTable";
 
 const TOKEN_EXAMPLES: Record<
   string,
@@ -193,30 +194,32 @@ export function AiLlmVisualizer() {
             </span>
           </div>
 
-          <div className="overflow-x-auto border border-border bg-background">
-            <table className="w-full text-left font-mono text-xs">
-              <thead className="border-b border-border bg-elevated text-subtle">
-                <tr>
-                  <th className="px-3 py-2">x₁</th>
-                  <th className="px-3 py-2">x₂</th>
-                  <th className="px-3 py-2">w₁x₁ + w₂x₂ + b</th>
-                  <th className="px-3 py-2">Output</th>
-                  <th className="px-3 py-2">XOR Target</th>
+          <ExpandableTable
+            title="Perceptron Truth Table"
+            className="my-0"
+            tableClassName="font-mono text-xs"
+          >
+            <thead className="border-b border-border bg-elevated text-subtle">
+              <tr>
+                <th className="px-3 py-2">x₁</th>
+                <th className="px-3 py-2">x₂</th>
+                <th className="px-3 py-2">w₁x₁ + w₂x₂ + b</th>
+                <th className="px-3 py-2">Output</th>
+                <th className="px-3 py-2">XOR Target</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border bg-background">
+              {truthTable.map((r, i) => (
+                <tr key={i}>
+                  <td className="px-3 py-2">{r.x1}</td>
+                  <td className="px-3 py-2">{r.x2}</td>
+                  <td className="px-3 py-2">{r.sum}</td>
+                  <td className="px-3 py-2 font-semibold text-foreground">{r.out}</td>
+                  <td className="px-3 py-2 text-muted">{r.xorTarget}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {truthTable.map((r, i) => (
-                  <tr key={i}>
-                    <td className="px-3 py-2">{r.x1}</td>
-                    <td className="px-3 py-2">{r.x2}</td>
-                    <td className="px-3 py-2">{r.sum}</td>
-                    <td className="px-3 py-2 font-semibold text-foreground">{r.out}</td>
-                    <td className="px-3 py-2 text-muted">{r.xorTarget}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </ExpandableTable>
         </div>
       ) : (
         <div className="space-y-4">

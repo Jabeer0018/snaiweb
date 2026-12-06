@@ -11,14 +11,17 @@ export default function CommandsPage() {
   const commands = getAllCommands();
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2 border-b border-border pb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+    <div className="space-y-10">
+      <header className="space-y-3 border-b border-border pb-8">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
+          Developer Reference · {commands.length} Verified Commands
+        </p>
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           Command Library
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">
-          Searchable reference of commands covered in the course. Filter by
-          module, category, or topic, and copy syntax directly.
+        <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          Search by command name, flag, purpose, category, or module. Inspect
+          syntax, before-and-after states, common mistakes, and manual references.
         </p>
       </header>
 

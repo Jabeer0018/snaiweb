@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<ThemePreference>("dark");
+  const [theme, setTheme] = useState<ThemePreference>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

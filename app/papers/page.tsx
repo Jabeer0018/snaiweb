@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Layers } from "lucide-react";
 import { getAllPapers } from "@/lib/content";
 
 export const metadata = {
@@ -16,14 +16,21 @@ export default function PapersPage() {
   return (
     <div className="space-y-12">
       {/* Header */}
-      <header className="space-y-4 border-b border-border pb-8">
-        <p className="font-mono text-xs uppercase tracking-wider text-subtle">
+      <header className="space-y-3 border-b border-border pb-8">
+        <Link
+          href="/resources#papers"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Resources / Research Papers</span>
+        </Link>
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
           Modules C15 &amp; C16 — Research Paper Library
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           The Ten Papers That Made Computing &amp; AI
         </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-muted">
+        <p className="max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
           Explore every foundational paper in the SNAI syllabus—from Turing&apos;s
           1936 model of computation and Shannon&apos;s 1948 information theory to
           Backpropagation (1986), PageRank (1998), AlexNet (2012), Transformers
@@ -42,7 +49,7 @@ export default function PapersPage() {
             <Link
               key={paper.slug}
               href={`/papers/${paper.slug}`}
-              className="group border border-border bg-surface p-3 transition-colors hover:border-foreground hover:bg-elevated"
+              className="group rounded-lg border border-border bg-surface p-3 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover"
             >
               <span className="block font-mono text-xs font-semibold text-foreground">
                 {paper.year}
@@ -74,7 +81,7 @@ export default function PapersPage() {
               <Link
                 key={paper.slug}
                 href={`/papers/${paper.slug}`}
-                className="group flex flex-col justify-between border border-border bg-surface p-6 transition-colors hover:border-border-strong hover:bg-elevated"
+                className="group flex flex-col justify-between rounded-lg border border-border bg-surface p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2 font-mono text-xs text-subtle">

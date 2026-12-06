@@ -12,17 +12,17 @@ export default function NotesIndexPage() {
   const modules = getAllModules();
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2 border-b border-border pb-6">
-        <p className="font-mono text-xs uppercase tracking-wider text-subtle">
-          Your Learning Workspace
+    <div className="space-y-10">
+      <header className="space-y-3 border-b border-border pb-8">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
+          Curriculum Explorer
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           Explore the course.
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Understand computing, one concept at a time. Select a module below to
-          view its overview and contextual lessons.
+          Understand computing, one concept at a time. Select any module below to
+          view its overview, contextual lessons, and interactive checks.
         </p>
       </header>
 

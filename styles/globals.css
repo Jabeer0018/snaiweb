@@ -15,17 +15,21 @@
   --accent-hover: #262626;
   --accent-muted: rgba(23, 23, 23, 0.06);
   --accent-fg: #FFFFFF;
-  --code-bg: #FAFAFA;
+  --emerald-accent: #15803D;
+  --emerald-muted: rgba(21, 128, 61, 0.09);
+  --code-bg: #F5F5F5;
   --code-fg: #171717;
-  --code-header-bg: #F5F5F5;
+  --code-header-bg: #EBEBEB;
   --code-border: #E5E5E5;
-  --inline-code-bg: #F5F5F5;
+  --inline-code-bg: #F0F0F0;
   --inline-code-fg: #171717;
-  --terminal-bg: #0A0A0A;
+  --terminal-bg: #111111;
   --terminal-fg: #FAFAFA;
-  --status-success: #059669;
-  --status-error: #E11D48;
-  --status-warning: #D97706;
+  --status-success: #15803D;
+  --status-error: #B91C1C;
+  --status-warning: #B45309;
+  --snai-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --snai-ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
@@ -41,16 +45,18 @@
   --accent-hover: #E5E5E5;
   --accent-muted: rgba(250, 250, 250, 0.08);
   --accent-fg: #0A0A0A;
-  --code-bg: #121212;
+  --emerald-accent: #4ADE80;
+  --emerald-muted: rgba(74, 222, 128, 0.12);
+  --code-bg: #141414;
   --code-fg: #FAFAFA;
-  --code-header-bg: #171717;
+  --code-header-bg: #1E1E1E;
   --code-border: #303030;
   --inline-code-bg: #202020;
   --inline-code-fg: #FAFAFA;
-  --terminal-bg: #0A0A0A;
+  --terminal-bg: #050505;
   --terminal-fg: #FAFAFA;
-  --status-success: #34D399;
-  --status-error: #FB7185;
+  --status-success: #4ADE80;
+  --status-error: #F87171;
   --status-warning: #FBBF24;
 }
 
@@ -68,9 +74,32 @@
     overflow-x: hidden;
   }
 
+  button,
+  [role="button"],
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   ::selection {
-    background-color: var(--accent-muted);
-    color: var(--text-primary);
+    background-color: rgba(23, 23, 23, 0.16);
+    color: #171717;
+  }
+
+  .dark ::selection {
+    background-color: rgba(250, 250, 250, 0.22);
+    color: #FAFAFA;
+  }
+
+  /* High-contrast selection scoped to dark terminal surfaces in both themes */
+  .terminal-surface::selection,
+  .terminal-surface *::selection {
+    background-color: rgba(59, 130, 246, 0.45) !important;
+    color: #FFFFFF !important;
   }
 }
 
@@ -83,10 +112,38 @@
   }
 }
 
-/* Subtle monochromatic editorial grid */
+/* Architectural dot-grid canvas (Primero-inspired technical surface) */
 .bg-grid-subtle {
-  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+.bg-dot-matrix-dark {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Editorial scroll reveal */
+.snai-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s var(--snai-ease), transform 0.85s var(--snai-ease);
+}
+
+.snai-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes snai-flow-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.snai-flow-line {
+  stroke-dasharray: 4 8;
+  animation: snai-flow-dash 1.8s linear infinite;
 }
 
 /* Custom subtle scrollbars */

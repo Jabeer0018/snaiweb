@@ -48,11 +48,11 @@ export default async function PaperDetailPage({
     <article className="mx-auto max-w-4xl space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/papers"
+          href="/resources#papers"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Research Paper Library
+          Back to Resources &amp; Research Papers
         </Link>
         <Link
           href={paper.moduleHref}

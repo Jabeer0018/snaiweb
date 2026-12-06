@@ -64,7 +64,7 @@ export function ContextualModuleSidebar({
             id="module-switcher"
             value={currentModule.slug}
             onChange={(e) => router.push(`/notes/${e.target.value}`)}
-            className="w-full border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground focus:border-foreground focus:outline-none"
+            className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground shadow-card focus:border-border-strong focus:outline-none"
           >
             {modules.map((m) => (
               <option key={m.slug} value={m.slug}>

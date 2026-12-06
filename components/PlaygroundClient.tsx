@@ -1,61 +1,164 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Flame,
   HelpCircle,
+  Layers,
   Play,
   RotateCcw,
   Search,
   Send,
+  SlidersHorizontal,
   Terminal,
   XCircle,
 } from "lucide-react";
 import {
+  ContestChallenge,
   executeScript,
   ExecutionResult,
   PlaygroundProblem,
 } from "@/lib/sandbox-engine";
-import { TheoryQuiz } from "@/lib/types";
+import { MockExam, TheoryQuiz } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { CliContestWorkspace } from "./CliContestWorkspace";
 import { QuizExplorer } from "./QuizExplorer";
 import { VisualizersHub } from "./visualizers/VisualizersHub";
+import { MockTestsHub } from "./MockTestsHub";
+
+type PlaygroundSection =
+  | "contest"
+  | "coding"
+  | "quizzes"
+  | "visualizers"
+  | "mock-tests";
+
+type DifficultyFilter = "All" | "Easy" | "Medium" | "Hard";
 
 interface PlaygroundClientProps {
+  contestChallenges?: ContestChallenge[];
   problems: PlaygroundProblem[];
   quizzes?: TheoryQuiz[];
+  mockExams?: MockExam[];
 }
 
 const SOLVED_KEY = "snai_playground_100_solved_v1";
 
 const difficultyBadge: Record<PlaygroundProblem["difficulty"], string> = {
-  Easy: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  Medium: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  Hard: "border-rose-500/30 bg-rose-500/10 text-rose-400",
+  Easy: "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400",
+  Medium:
+    "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:text-amber-400",
+  Hard: "border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-500/30 dark:text-rose-400",
 };
 
-export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientProps) {
-  const [section, setSection] = useState<"coding" | "quizzes" | "visualizers">("coding");
+function isValidSection(val: string | null): val is PlaygroundSection {
+  return (
+    val === "contest" ||
+    val === "coding" ||
+    val === "quizzes" ||
+    val === "visualizers" ||
+    val === "mock-tests"
+  );
+}
+
+function isValidDifficulty(val: string | null): val is DifficultyFilter {
+  return val === "All" || val === "Easy" || val === "Medium" || val === "Hard";
+}
+
+export function PlaygroundClient({
+  contestChallenges = [],
+  problems,
+  quizzes = [],
+  mockExams = [],
+}: PlaygroundClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const initialTabParam = searchParams.get("tab");
+  const initialDiffParam = searchParams.get("difficulty");
+
+  const [section, setSection] = useState<PlaygroundSection>(() =>
+    isValidSection(initialTabParam) ? initialTabParam : "contest"
+  );
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   // Filters
   const [search, setSearch] = useState("");
-  const [diffFilter, setDiffFilter] = useState<"All" | "Easy" | "Medium" | "Hard">("All");
-  const [statusFilter, setStatusFilter] = useState<"All" | "Solved" | "Unsolved">("All");
+  const [diffFilter, setDiffFilter] = useState<DifficultyFilter>(() =>
+    isValidDifficulty(initialDiffParam) ? initialDiffParam : "All"
+  );
+  const [statusFilter, setStatusFilter] = useState<
+    "All" | "Solved" | "Unsolved"
+  >("All");
   const [tagFilter, setTagFilter] = useState<string>("All");
 
   // Solver state
   const [code, setCode] = useState("");
   const [result, setResult] = useState<ExecutionResult | null>(null);
-  const [outputTab, setOutputTab] = useState<"OUTPUT" | "CHECKS" | "ERROR">("OUTPUT");
+  const [outputTab, setOutputTab] = useState<"OUTPUT" | "CHECKS" | "ERROR">(
+    "OUTPUT"
+  );
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+
+  // Sync URL query params and #labs hash
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (isValidSection(tabParam)) {
+      setSection(tabParam);
+    } else if (
+      typeof window !== "undefined" &&
+      window.location.hash === "#labs"
+    ) {
+      setSection("visualizers");
+    }
+
+    const diffParam = searchParams.get("difficulty");
+    if (isValidDifficulty(diffParam)) {
+      setDiffFilter(diffParam);
+    }
+  }, [searchParams]);
+
+  const updateUrlParams = useCallback(
+    (nextSection: PlaygroundSection, nextDiff: DifficultyFilter) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("tab", nextSection);
+      if (nextSection === "coding" && nextDiff !== "All") {
+        params.set("difficulty", nextDiff);
+      } else {
+        params.delete("difficulty");
+      }
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
+
+  function selectSection(next: PlaygroundSection) {
+    setSection(next);
+    setActiveId(null);
+    updateUrlParams(next, diffFilter);
+  }
+
+  function selectDifficulty(next: DifficultyFilter) {
+    setDiffFilter(next);
+    updateUrlParams(section, next);
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setStatusFilter("All");
+    setTagFilter("All");
+    selectDifficulty("All");
+  }
 
   useEffect(() => {
     try {
@@ -65,6 +168,16 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
       // ignore
     }
   }, []);
+
+  const validProblemIds = useMemo(
+    () => new Set(problems.map((p) => p.id)),
+    [problems]
+  );
+
+  const validSolvedSet = useMemo(
+    () => new Set(solvedIds.filter((id) => validProblemIds.has(id))),
+    [solvedIds, validProblemIds]
+  );
 
   const allTags = useMemo(() => {
     const s = new Set<string>();
@@ -78,7 +191,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
     const q = search.trim().toLowerCase();
     return problems.filter((p) => {
       if (diffFilter !== "All" && p.difficulty !== diffFilter) return false;
-      const isSolved = solvedIds.includes(p.id);
+      const isSolved = validSolvedSet.has(p.id);
       if (statusFilter === "Solved" && !isSolved) return false;
       if (statusFilter === "Unsolved" && isSolved) return false;
       if (tagFilter !== "All" && !p.tags.includes(tagFilter)) return false;
@@ -90,7 +203,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
         String(p.number) === q
       );
     });
-  }, [problems, search, diffFilter, statusFilter, tagFilter, solvedIds]);
+  }, [problems, search, diffFilter, statusFilter, tagFilter, validSolvedSet]);
 
   const activeProblem = useMemo(
     () => problems.find((p) => p.id === activeId) || null,
@@ -141,46 +254,109 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
     }
   }
 
-  const easySolved = problems.filter(
-    (p) => p.difficulty === "Easy" && solvedIds.includes(p.id)
-  ).length;
-  const medSolved = problems.filter(
-    (p) => p.difficulty === "Medium" && solvedIds.includes(p.id)
-  ).length;
-  const hardSolved = problems.filter(
-    (p) => p.difficulty === "Hard" && solvedIds.includes(p.id)
-  ).length;
+  const totalMcqs = useMemo(
+    () => quizzes.reduce((acc, q) => acc + q.questions.length, 0),
+    [quizzes]
+  );
 
-  // ============================================================
-  // LIST VIEW (100 Questions — Easy / Medium / Hard)
-  // ============================================================
-  if (section === "visualizers") {
+  const easyTotal = useMemo(
+    () => problems.filter((p) => p.difficulty === "Easy").length,
+    [problems]
+  );
+  const medTotal = useMemo(
+    () => problems.filter((p) => p.difficulty === "Medium").length,
+    [problems]
+  );
+  const hardTotal = useMemo(
+    () => problems.filter((p) => p.difficulty === "Hard").length,
+    [problems]
+  );
+
+  const easySolved = useMemo(
+    () =>
+      problems.filter(
+        (p) => p.difficulty === "Easy" && validSolvedSet.has(p.id)
+      ).length,
+    [problems, validSolvedSet]
+  );
+  const medSolved = useMemo(
+    () =>
+      problems.filter(
+        (p) => p.difficulty === "Medium" && validSolvedSet.has(p.id)
+      ).length,
+    [problems, validSolvedSet]
+  );
+  const hardSolved = useMemo(
+    () =>
+      problems.filter(
+        (p) => p.difficulty === "Hard" && validSolvedSet.has(p.id)
+      ).length,
+    [problems, validSolvedSet]
+  );
+
+  const renderTabs = () => (
+    <div
+      role="tablist"
+      aria-label="Playground sections"
+      className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5"
+    >
+      {[
+        {
+          id: "contest" as const,
+          label: `CLI Contest & Manual Lab (${contestChallenges.length})`,
+        },
+        {
+          id: "coding" as const,
+          label: `Coding Challenges (${problems.length})`,
+        },
+        {
+          id: "quizzes" as const,
+          label: `Theory Quizzes (${quizzes.length} · ${totalMcqs} MCQs)`,
+        },
+        {
+          id: "visualizers" as const,
+          label: "Interactive Visualizers (8)",
+        },
+        {
+          id: "mock-tests" as const,
+          label: `Mock Tests (${mockExams.length})`,
+        },
+      ].map((t) => {
+        const active = section === t.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => selectSection(t.id)}
+            className={cn(
+              "rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm",
+              active
+                ? "bg-accent text-accent-fg"
+                : "text-muted hover:bg-elevated hover:text-foreground"
+            )}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (section === "contest") {
     return (
       <div className="space-y-6">
-        <div className="inline-flex flex-wrap border border-border bg-surface p-1">
-          <button
-            type="button"
-            onClick={() => setSection("coding")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            CLI &amp; Git Coding ({problems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("quizzes")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            Theory Quizzes ({quizzes.length} Quizzes · 160 MCQs)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("visualizers")}
-            className="bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg sm:text-sm"
-          >
-            Interactive Visualizers (8)
-          </button>
-        </div>
+        {renderTabs()}
+        <CliContestWorkspace challenges={contestChallenges} />
+      </div>
+    );
+  }
 
+  if (section === "visualizers") {
+    return (
+      <div id="labs" className="space-y-6">
+        {renderTabs()}
         <div className="min-w-0 overflow-x-hidden">
           <VisualizersHub />
         </div>
@@ -191,116 +367,199 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
   if (section === "quizzes") {
     return (
       <div className="space-y-6">
-        <div className="inline-flex flex-wrap border border-border bg-surface p-1">
-          <button
-            type="button"
-            onClick={() => setSection("coding")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            CLI &amp; Git Coding ({problems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("quizzes")}
-            className="bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg sm:text-sm"
-          >
-            Theory Quizzes ({quizzes.length} Quizzes · 160 MCQs)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("visualizers")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            Interactive Visualizers (8)
-          </button>
-        </div>
-
+        {renderTabs()}
         <QuizExplorer quizzes={quizzes} />
       </div>
     );
   }
 
-  if (!activeProblem) {
+  if (section === "mock-tests") {
     return (
       <div className="space-y-6">
-        <div className="inline-flex flex-wrap border border-border bg-surface p-1">
-          <button
-            type="button"
-            onClick={() => setSection("coding")}
-            className="bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg sm:text-sm"
-          >
-            CLI &amp; Git Coding ({problems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("quizzes")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            Theory Quizzes ({quizzes.length} Quizzes · 160 MCQs)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection("visualizers")}
-            className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-foreground sm:text-sm"
-          >
-            Interactive Visualizers (8)
-          </button>
-        </div>
-        <p className="text-xs text-subtle">
-          Educational simulation: commands run in an isolated browser sandbox—never against a real server.
-        </p>
-        {/* Progress Summary */}
-        <div className="grid gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <p className="text-xs text-muted">Total Solved</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
-              {solvedIds.length} <span className="text-sm text-subtle">/ {problems.length}</span>
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <p className="text-xs text-emerald-400">Easy</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-foreground">
-              {easySolved} <span className="text-sm text-subtle">/ {problems.filter((p) => p.difficulty === "Easy").length}</span>
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <p className="text-xs text-amber-400">Medium</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-foreground">
-              {medSolved} <span className="text-sm text-subtle">/ {problems.filter((p) => p.difficulty === "Medium").length}</span>
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <p className="text-xs text-rose-400">Hard</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-foreground">
-              {hardSolved} <span className="text-sm text-subtle">/ {problems.filter((p) => p.difficulty === "Hard").length}</span>
-            </p>
-          </div>
+        {renderTabs()}
+        <MockTestsHub exams={mockExams} />
+      </div>
+    );
+  }
+
+  // ============================================================
+  // CODING CHALLENGES LIST VIEW (Easy / Medium / Hard Interactive Filtering)
+  // ============================================================
+  if (!activeProblem) {
+    const difficultyCards: {
+      key: DifficultyFilter;
+      label: string;
+      sublabel: string;
+      solved: number;
+      total: number;
+      icon: typeof Layers;
+      accentText: string;
+      activeBorder: string;
+      dotClass: string;
+    }[] = [
+      {
+        key: "All",
+        label: "All Questions",
+        sublabel: "Complete curated bank",
+        solved: validSolvedSet.size,
+        total: problems.length,
+        icon: Layers,
+        accentText: "text-foreground",
+        activeBorder: "border-foreground ring-1 ring-foreground bg-elevated",
+        dotClass: "bg-foreground",
+      },
+      {
+        key: "Easy",
+        label: "Easy",
+        sublabel: "Foundational concepts",
+        solved: easySolved,
+        total: easyTotal,
+        icon: CheckCircle2,
+        accentText: "text-emerald-700 dark:text-emerald-400",
+        activeBorder:
+          "border-emerald-600 ring-1 ring-emerald-600/60 bg-emerald-500/5 dark:border-emerald-400 dark:ring-emerald-400/50",
+        dotClass: "bg-emerald-600 dark:bg-emerald-400",
+      },
+      {
+        key: "Medium",
+        label: "Medium",
+        sublabel: "Combined concepts",
+        solved: medSolved,
+        total: medTotal,
+        icon: SlidersHorizontal,
+        accentText: "text-amber-700 dark:text-amber-400",
+        activeBorder:
+          "border-amber-600 ring-1 ring-amber-600/60 bg-amber-500/5 dark:border-amber-400 dark:ring-amber-400/50",
+        dotClass: "bg-amber-600 dark:bg-amber-400",
+      },
+      {
+        key: "Hard",
+        label: "Hard",
+        sublabel: "Investigation & debugging",
+        solved: hardSolved,
+        total: hardTotal,
+        icon: Flame,
+        accentText: "text-rose-700 dark:text-rose-400",
+        activeBorder:
+          "border-rose-600 ring-1 ring-rose-600/60 bg-rose-500/5 dark:border-rose-400 dark:ring-rose-400/50",
+        dotClass: "bg-rose-600 dark:bg-rose-400",
+      },
+    ];
+
+    return (
+      <div className="space-y-6">
+        {renderTabs()}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
+          <p>
+            Educational simulation: commands run in an isolated browser sandbox—never against a real server.
+          </p>
+          {diffFilter !== "All" && (
+            <button
+              type="button"
+              onClick={() => selectDifficulty("All")}
+              className="font-mono text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+            >
+              Show All Questions ({problems.length})
+            </button>
+          )}
         </div>
 
-        {/* Filters */}
-        <div className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Interactive Difficulty Navigation Cards */}
+        <div
+          role="group"
+          aria-label="Filter challenges by difficulty"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {difficultyCards.map((card) => {
+            const Icon = card.icon;
+            const isSelected = diffFilter === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() =>
+                  selectDifficulty(
+                    card.key === "All"
+                      ? "All"
+                      : isSelected
+                        ? "All"
+                        : card.key
+                  )
+                }
+                className={cn(
+                  "group flex flex-col justify-between rounded-xl border p-4 text-left transition-all duration-150",
+                  isSelected
+                    ? card.activeBorder
+                    : "border-border bg-surface hover:border-border-strong hover:bg-elevated"
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-xs font-semibold",
+                      card.accentText
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{card.label}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
+                      isSelected
+                        ? "bg-foreground text-background"
+                        : "border border-border bg-background text-subtle"
+                    )}
+                  >
+                    {isSelected ? "Active" : "Filter"}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline justify-between gap-2">
+                  <p className="font-mono text-2xl font-semibold tabular-nums text-foreground">
+                    {card.solved}{" "}
+                    <span className="text-sm font-normal text-subtle">
+                      / {card.total}
+                    </span>
+                  </p>
+                  <span className="text-[11px] text-muted">{card.sublabel}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search, Synchronized Difficulty Dropdown, Topic & Status Filters */}
+        <div className="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-subtle" />
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-subtle"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 100 questions..."
-              aria-label="Search questions"
+              placeholder={`Search ${problems.length} challenges...`}
+              aria-label="Search coding challenges"
               className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-subtle focus:border-accent focus:outline-none"
             />
           </div>
 
           <select
             value={diffFilter}
-            onChange={(e) => setDiffFilter(e.target.value as typeof diffFilter)}
+            onChange={(e) =>
+              selectDifficulty(e.target.value as DifficultyFilter)
+            }
             aria-label="Filter by difficulty"
             className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
           >
-            <option value="All">All Difficulties</option>
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
+            <option value="All">All Difficulties ({problems.length})</option>
+            <option value="Easy">Easy ({easyTotal})</option>
+            <option value="Medium">Medium ({medTotal})</option>
+            <option value="Hard">Hard ({hardTotal})</option>
           </select>
 
           <select
@@ -318,7 +577,9 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+            onChange={(e) =>
+              setStatusFilter(e.target.value as typeof statusFilter)
+            }
             aria-label="Filter by completion status"
             className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
           >
@@ -330,14 +591,44 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
 
         {/* Questions Table */}
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
+          <div className="flex items-center justify-between border-b border-border bg-elevated px-4 py-2.5 text-xs text-muted sm:px-5">
+            <span>
+              Showing <strong className="text-foreground">{filtered.length}</strong>{" "}
+              {filtered.length === 1 ? "challenge" : "challenges"}
+              {diffFilter !== "All" ? ` · Difficulty: ${diffFilter}` : ""}
+            </span>
+            {(diffFilter !== "All" ||
+              statusFilter !== "All" ||
+              tagFilter !== "All" ||
+              search.trim() !== "") && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="font-mono text-[11px] font-medium text-foreground hover:underline"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
           <div className="divide-y divide-border">
             {filtered.length === 0 ? (
-              <div className="p-8 text-center text-sm text-muted">
-                No questions match the selected filters.
+              <div className="space-y-3 p-8 text-center">
+                <p className="text-sm text-muted">
+                  No coding challenges match the selected filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-background px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-elevated"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset all filters</span>
+                </button>
               </div>
             ) : (
               filtered.map((p) => {
-                const isSolved = solvedIds.includes(p.id);
+                const isSolved = validSolvedSet.has(p.id);
                 return (
                   <button
                     key={p.id}
@@ -347,14 +638,20 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       {isSolved ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                          aria-label="Solved"
+                        />
                       ) : (
-                        <Circle className="h-4 w-4 shrink-0 text-subtle" />
+                        <Circle
+                          className="h-4 w-4 shrink-0 text-subtle"
+                          aria-label="Unsolved"
+                        />
                       )}
-                      <span className="font-mono text-xs text-subtle w-7 shrink-0">
+                      <span className="w-7 shrink-0 font-mono text-xs text-subtle">
                         #{p.number}
                       </span>
-                      <span className="truncate text-sm font-medium text-foreground group-hover:text-accent transition-colors sm:text-[15px]">
+                      <span className="truncate text-sm font-medium text-foreground transition-colors group-hover:underline sm:text-[15px]">
                         {p.title}
                       </span>
                     </div>
@@ -378,7 +675,10 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                           </span>
                         ))}
                       </div>
-                      <ChevronRight className="h-4 w-4 text-subtle group-hover:text-accent transition-colors" />
+                      <ChevronRight
+                        className="h-4 w-4 text-subtle transition-colors group-hover:text-foreground"
+                        aria-hidden="true"
+                      />
                     </div>
                   </button>
                 );
@@ -393,23 +693,26 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
   // ============================================================
   // SPLIT-PANE PROBLEM SOLVER VIEW
   // ============================================================
-  const currentIdx = problems.findIndex((p) => p.id === activeProblem.id);
-  const prevProblem = currentIdx > 0 ? problems[currentIdx - 1] : null;
+  const navList = filtered.length > 0 ? filtered : problems;
+  const currentIdx = navList.findIndex((p) => p.id === activeProblem.id);
+  const prevProblem = currentIdx > 0 ? navList[currentIdx - 1] : null;
   const nextProblem =
-    currentIdx < problems.length - 1 ? problems[currentIdx + 1] : null;
+    currentIdx >= 0 && currentIdx < navList.length - 1
+      ? navList[currentIdx + 1]
+      : null;
   const lineCount = Math.max(code.split("\n").length, 10);
 
   return (
     <div className="space-y-4">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2.5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setActiveId(null)}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-foreground hover:border-border-strong"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             All Questions
           </button>
           <span className="font-mono text-xs text-subtle">
@@ -426,9 +729,9 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
           >
             {activeProblem.difficulty}
           </span>
-          {solvedIds.includes(activeProblem.id) && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+          {validSolvedSet.has(activeProblem.id) && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Solved
             </span>
           )}
@@ -441,7 +744,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
             onClick={() => prevProblem && openProblem(prevProblem)}
             className="inline-flex items-center gap-1 rounded border border-border bg-background px-2.5 py-1 text-xs text-muted hover:text-foreground disabled:opacity-40"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Prev
           </button>
           <button
@@ -451,7 +754,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
             className="inline-flex items-center gap-1 rounded border border-border bg-background px-2.5 py-1 text-xs text-muted hover:text-foreground disabled:opacity-40"
           >
             Next
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -515,7 +818,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
               onClick={() => setShowHint((h) => !h)}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-muted hover:text-foreground"
             >
-              <HelpCircle className="h-3.5 w-3.5" />
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
               {showHint ? "Hide Hint" : "Show Hint"}
             </button>
             <button
@@ -528,13 +831,13 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
           </div>
 
           {showHint && (
-            <div className="rounded-lg border border-blue-500/30 bg-blue-500/5 p-3 text-xs leading-relaxed text-foreground/90">
-              <strong className="text-blue-400">Hint:</strong> {activeProblem.hint}
+            <div className="rounded-lg border border-border-strong bg-elevated p-3 text-xs leading-relaxed text-foreground">
+              <strong className="font-semibold">Hint:</strong> {activeProblem.hint}
             </div>
           )}
 
           {showSolution && (
-            <pre className="overflow-x-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed text-emerald-400">
+            <pre className="overflow-x-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed text-emerald-700 dark:text-emerald-400">
               {activeProblem.solution}
             </pre>
           )}
@@ -542,11 +845,10 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
 
         {/* Right Pane: Code Editor + Output Console */}
         <div className="flex flex-col gap-4 lg:col-span-7">
-          {/* Code Editor */}
           <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border bg-elevated/60 px-4 py-2.5">
               <div className="flex items-center gap-2 font-mono text-xs text-muted">
-                <Terminal className="h-3.5 w-3.5 text-accent" />
+                <Terminal className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
                 <span>Bash / Git Script</span>
               </div>
 
@@ -560,15 +862,15 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                   }}
                   className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1 text-xs text-muted hover:text-foreground"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reset
                 </button>
                 <button
                   type="button"
                   onClick={handleRun}
-                  className="inline-flex items-center gap-1.5 rounded bg-elevated px-3 py-1 text-xs font-medium text-foreground border border-border hover:border-border-strong"
+                  className="inline-flex items-center gap-1.5 rounded border border-border bg-elevated px-3 py-1 text-xs font-medium text-foreground hover:border-border-strong"
                 >
-                  <Play className="h-3 w-3 text-accent" />
+                  <Play className="h-3 w-3 text-foreground" aria-hidden="true" />
                   Run
                 </button>
                 <button
@@ -576,7 +878,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                   onClick={handleSubmit}
                   className="inline-flex items-center gap-1.5 rounded bg-accent px-3.5 py-1 text-xs font-medium text-accent-fg hover:bg-accent-hover"
                 >
-                  <Send className="h-3 w-3" />
+                  <Send className="h-3 w-3" aria-hidden="true" />
                   Submit
                 </button>
               </div>
@@ -603,7 +905,6 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
             </div>
           </div>
 
-          {/* Output / Checks / Error Console */}
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
             <div className="flex items-center gap-1 border-b border-border bg-elevated/60 px-3 py-1.5">
               {(["OUTPUT", "CHECKS", "ERROR"] as const).map((tab) => (
@@ -620,7 +921,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                 >
                   {tab}
                   {tab === "ERROR" && result && result.stderr.length > 0 && (
-                    <span className="ml-1.5 rounded-full bg-rose-500/20 px-1.5 text-[10px] text-rose-400">
+                    <span className="ml-1.5 rounded-full bg-rose-500/20 px-1.5 text-[10px] text-rose-700 dark:text-rose-400">
                       {result.stderr.length}
                     </span>
                   )}
@@ -642,7 +943,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
               ) : outputTab === "OUTPUT" ? (
                 <div className="space-y-3">
                   {submittedSuccess && (
-                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-emerald-400">
+                    <div className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400">
                       All requirements fulfilled! Tasks completed — SUCCESS
                     </div>
                   )}
@@ -654,7 +955,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                     <p className="text-subtle">(No stdout output)</p>
                   )}
                   {result.stderr.length > 0 && (
-                    <pre className="whitespace-pre-wrap text-rose-400">
+                    <pre className="whitespace-pre-wrap text-rose-700 dark:text-rose-400">
                       {result.stderr.join("\n")}
                     </pre>
                   )}
@@ -664,13 +965,15 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                   {result.checks.map((chk, idx) => (
                     <li key={idx} className="flex items-center gap-2">
                       {chk.passed ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                       ) : (
-                        <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-700 dark:text-rose-400" />
                       )}
                       <span
                         className={
-                          chk.passed ? "text-emerald-400" : "text-rose-400"
+                          chk.passed
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
                         }
                       >
                         [{chk.passed ? "PASS" : "FAIL"}]
@@ -680,7 +983,7 @@ export function PlaygroundClient({ problems, quizzes = [] }: PlaygroundClientPro
                   ))}
                 </ul>
               ) : result.stderr.length > 0 ? (
-                <pre className="whitespace-pre-wrap text-rose-400">
+                <pre className="whitespace-pre-wrap text-rose-700 dark:text-rose-400">
                   {result.stderr.join("\n")}
                 </pre>
               ) : (

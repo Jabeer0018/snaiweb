@@ -18,7 +18,7 @@ import {
   Topic,
   TopicMeta,
 } from "./types";
-import type { PlaygroundProblem } from "./sandbox-engine";
+import type { ContestChallenge, PlaygroundProblem } from "./sandbox-engine";
 import { slugify } from "./utils";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -29,6 +29,7 @@ const RESOURCES_FILE = path.join(CONTENT_DIR, "resources", "index.json");
 const CHANGELOG_FILE = path.join(CONTENT_DIR, "changelog.json");
 const PLAYGROUND_FILE = path.join(CONTENT_DIR, "playground", "challenges.json");
 const PLAYGROUND_100_FILE = path.join(CONTENT_DIR, "playground", "challenges-100.json");
+const CONTEST_CHALLENGES_FILE = path.join(CONTENT_DIR, "playground", "contest-challenges.json");
 const MCQS_FILE = path.join(CONTENT_DIR, "mcqs", "theory-mcqs.json");
 const QUIZZES_FILE = path.join(CONTENT_DIR, "mcqs", "theory-quizzes.json");
 const MOCK_EXAMS_DIR = path.join(CONTENT_DIR, "quizzes");
@@ -293,6 +294,11 @@ export function getAllChallenges(): PlaygroundChallenge[] {
 
 export function getAllPlaygroundProblems(): PlaygroundProblem[] {
   const data = safeReadJson<PlaygroundProblem[]>(PLAYGROUND_100_FILE, []);
+  return Array.isArray(data) ? data : [];
+}
+
+export function getAllContestChallenges(): ContestChallenge[] {
+  const data = safeReadJson<ContestChallenge[]>(CONTEST_CHALLENGES_FILE, []);
   return Array.isArray(data) ? data : [];
 }
 

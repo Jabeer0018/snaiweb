@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { CodeBlock } from "./CodeBlock";
 import { Callout, CalloutVariant } from "./Callout";
+import { ExpandableTable } from "./ExpandableTable";
 
 interface MarkdownRendererProps {
   content: string;
@@ -23,7 +24,7 @@ function extractText(node: React.ReactNode): string {
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
-    <div className="prose prose-base sm:prose-lg prose-zinc dark:prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-12 prose-h2:border-b prose-h2:border-border prose-h2:pb-2.5 prose-h2:text-2xl prose-h3:mt-8 prose-h3:text-lg prose-p:text-[16.5px] prose-p:leading-8 prose-p:text-foreground/90 prose-li:text-[16.5px] prose-li:leading-7 prose-li:text-foreground/90 prose-strong:text-foreground prose-a:text-accent prose-a:no-underline hover:prose-a:underline">
+    <div className="prose prose-base sm:prose-lg prose-zinc dark:prose-invert min-w-0 w-full max-w-none prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-12 prose-h2:border-b prose-h2:border-border prose-h2:pb-2.5 prose-h2:text-2xl prose-h3:mt-8 prose-h3:text-lg prose-p:text-[16.5px] prose-p:leading-8 prose-p:text-foreground/90 prose-li:text-[16.5px] prose-li:leading-7 prose-li:text-foreground/90 prose-strong:text-foreground prose-a:text-accent prose-a:no-underline hover:prose-a:underline">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSlug]}
@@ -89,26 +90,24 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           },
           table({ children }) {
             return (
-              <div className="my-5 overflow-x-auto rounded-lg border border-border">
-                <table className="m-0 w-full text-left text-sm">
-                  {children}
-                </table>
-              </div>
+              <ExpandableTable title="Course Reference Table">
+                {children}
+              </ExpandableTable>
             );
           },
           thead({ children }) {
             return (
-              <thead className="border-b border-border bg-elevated/60 text-xs uppercase tracking-wider text-muted">
+              <thead className="border-b border-border bg-elevated text-xs uppercase tracking-wider text-muted">
                 {children}
               </thead>
             );
           },
           th({ children }) {
-            return <th className="px-4 py-2.5 font-medium">{children}</th>;
+            return <th className="px-4 py-3 font-medium text-foreground">{children}</th>;
           },
           td({ children }) {
             return (
-              <td className="border-t border-border px-4 py-2.5 text-muted">
+              <td className="border-t border-border px-4 py-3 text-muted">
                 {children}
               </td>
             );

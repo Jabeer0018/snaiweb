@@ -1,126 +1,297 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Cpu, FolderTree, Layers, Terminal } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Cpu, Layers, Network, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface PipelineStage {
-  id: string;
+type NodeId = "cli" | "network" | "memory" | "ai";
+
+interface SystemNode {
+  id: NodeId;
   label: string;
-  title: string;
-  command: string;
-  detail: string;
-  output: string;
+  tag: string;
+  items: string[];
+  summary: string;
+  href: string;
+  cta: string;
   icon: typeof Terminal;
 }
 
-const STAGES: PipelineStage[] = [
+const NODES: SystemNode[] = [
   {
     id: "cli",
-    label: "01 · Shell / CLI",
-    title: "Command Parsing & PATH Lookup",
-    command: "which python3 && ls -la",
-    detail:
-      "Your shell (zsh) tokenizes input, searches PATH directories left-to-right, and spawns a child process.",
-    output: "/usr/bin/python3\n-rw-r--r--  1 student  staff  app.py",
+    label: "TERMINAL / CLI",
+    tag: "01 · SHELL",
+    items: ["grep", "sort", "chmod", "man"],
+    summary: "Master UNIX pipelines, file permissions, text processing, and manual discovery.",
+    href: "/commands",
+    cta: "Command Library",
     icon: Terminal,
   },
   {
-    id: "fs",
-    label: "02 · Filesystem & Permissions",
-    title: "Permission Bits & Ownership",
-    command: "chmod 755 run.sh && ./run.sh",
-    detail:
-      "The OS verifies execute bit (x=1) and file content before allowing execution—regardless of filename extension.",
-    output: "-rwxr-xr-x  1 student  staff  run.sh\nExecuting run.sh...",
-    icon: FolderTree,
+    id: "network",
+    label: "NETWORK",
+    tag: "02 · PROTOCOLS",
+    items: ["TCP/IP", "DNS", "HTTP", "Routing"],
+    summary: "Trace packets, resolution, and layered transport from sockets to web requests.",
+    href: "/playground?tab=visualizers",
+    cta: "Network Lab",
+    icon: Network,
   },
   {
-    id: "os",
-    label: "03 · OS & Process Scheduling",
-    title: "RAM Isolation & CPU Timeslicing",
-    command: "ps aux | grep python3",
-    detail:
-      "The OS allocates exclusive RAM to each process and switches CPU slices rapidly so multiple apps run concurrently.",
-    output: "student  4213  12.4  1.8  python3 app.py",
+    id: "memory",
+    label: "MEMORY",
+    tag: "03 · ARCHITECTURE",
+    items: ["RAM", "Cache", "Virtual Memory"],
+    summary: "Understand binary addressing, paging, CPU caches, and process isolation.",
+    href: "/notes",
+    cta: "Systems Notes",
     icon: Layers,
   },
   {
-    id: "hw",
-    label: "04 · Hardware & Binary",
-    title: "Machine Code & Byte Representation",
-    command: "echo 'A' -> 65 -> 01000001",
-    detail:
-      "Every instruction, character (ASCII/UTF-8), and pixel (RGB) reduces to sequences of bytes executed by transistors.",
-    output: "ASCII 'A' = 65 (0x41) = 01000001₂",
+    id: "ai",
+    label: "AI MODEL",
+    tag: "04 · INTELLIGENCE",
+    items: ["LLM", "Training", "Inference", "Evaluation"],
+    summary: "Explore transformers, attention mechanisms, tokenization, and modern AI papers.",
+    href: "/resources#papers",
+    cta: "Research Papers",
     icon: Cpu,
   },
 ];
 
 export function HeroSystemVisual() {
-  const [activeId, setActiveId] = useState<string>("cli");
-  const active = STAGES.find((s) => s.id === activeId) || STAGES[0];
+  const [activeId, setActiveId] = useState<NodeId>("cli");
+  const activeNode = NODES.find((n) => n.id === activeId) ?? NODES[0];
 
   return (
-    <div className="border border-border bg-surface">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border bg-elevated px-4 py-2.5">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-subtle">
-          Interactive System Pipeline
-        </span>
-        <span className="font-mono text-[11px] text-muted">
-          Click a layer to inspect
-        </span>
-      </div>
+    <div className="relative overflow-hidden rounded-3xl border border-border bg-elevated p-5 sm:p-7">
+      {/* Subtle architectural dot grid */}
+      <div
+        aria-hidden="true"
+        className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-60"
+      />
 
-      {/* Stage Selector */}
-      <div className="grid grid-cols-2 border-b border-border sm:grid-cols-4">
-        {STAGES.map((stage) => {
-          const Icon = stage.icon;
-          const isActive = stage.id === activeId;
-          return (
-            <button
-              key={stage.id}
-              type="button"
-              onClick={() => setActiveId(stage.id)}
-              className={cn(
-                "flex items-center gap-2 border-b-2 px-3 py-2.5 text-left font-mono text-xs transition-colors",
-                isActive
-                  ? "border-foreground bg-background font-medium text-foreground"
-                  : "border-transparent text-muted hover:bg-elevated hover:text-foreground"
-              )}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span className="leading-snug">{stage.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Active Layer Detail */}
-      <div className="space-y-4 bg-background p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            {active.title}
-          </h3>
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-subtle">
-            {active.label} <ArrowRight className="h-3 w-3" />
-          </span>
+      {/* Top Status Bar */}
+      <div className="relative z-10 flex items-center justify-between border-b border-border pb-4">
+        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-subtle">
+          <span className="h-2 w-2 rounded-full bg-emerald-accent" />
+          <span>System Architecture Bus</span>
         </div>
+        <span className="font-mono text-[11px] text-subtle">
+          Interactive · Select Node
+        </span>
+      </div>
 
-        <p className="text-xs leading-relaxed text-muted sm:text-sm">
-          {active.detail}
-        </p>
+      {/* Isometric / Orthogonal Architecture Diagram */}
+      <div className="relative z-10 my-6">
+        {/* SVG Orthogonal Circuit Connections (Desktop & Tablet) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 300"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
+          preserveAspectRatio="none"
+        >
+          {/* Top-Left (CLI) to Center */}
+          <path
+            d="M 155 68 L 235 68 L 235 150 L 265 150"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={activeId === "cli" ? "2" : "1"}
+            className={cn(
+              "transition-colors duration-300",
+              activeId === "cli"
+                ? "text-foreground snai-flow-line"
+                : "text-border-strong"
+            )}
+          />
+          {/* Top-Right (Network) to Center */}
+          <path
+            d="M 445 68 L 365 68 L 365 150 L 335 150"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={activeId === "network" ? "2" : "1"}
+            className={cn(
+              "transition-colors duration-300",
+              activeId === "network"
+                ? "text-foreground snai-flow-line"
+                : "text-border-strong"
+            )}
+          />
+          {/* Bottom-Left (Memory) to Center */}
+          <path
+            d="M 155 232 L 235 232 L 235 150 L 265 150"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={activeId === "memory" ? "2" : "1"}
+            className={cn(
+              "transition-colors duration-300",
+              activeId === "memory"
+                ? "text-foreground snai-flow-line"
+                : "text-border-strong"
+            )}
+          />
+          {/* Bottom-Right (AI) to Center */}
+          <path
+            d="M 445 232 L 365 232 L 365 150 L 335 150"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={activeId === "ai" ? "2" : "1"}
+            className={cn(
+              "transition-colors duration-300",
+              activeId === "ai"
+                ? "text-foreground snai-flow-line"
+                : "text-border-strong"
+            )}
+          />
+        </svg>
 
-        <div className="border border-border bg-surface p-3.5 font-mono text-xs">
-          <div className="flex items-center gap-2 text-foreground">
-            <span className="select-none text-subtle">$</span>
-            <span>{active.command}</span>
+        {/* 3-Column Interactive Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-center sm:gap-5">
+          {/* Left Column: CLI + Memory */}
+          <div className="space-y-4">
+            {[NODES[0], NODES[2]].map((node) => {
+              const Icon = node.icon;
+              const isActive = activeId === node.id;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => setActiveId(node.id)}
+                  onMouseEnter={() => setActiveId(node.id)}
+                  aria-pressed={isActive}
+                  className={cn(
+                    "w-full rounded-2xl border p-4 text-left transition-all duration-200",
+                    isActive
+                      ? "border-foreground bg-background shadow-card-hover"
+                      : "border-border bg-surface/90 hover:border-border-strong hover:bg-background"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-subtle">
+                      {node.label}
+                    </span>
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 transition-colors",
+                        isActive ? "text-foreground" : "text-subtle"
+                      )}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {node.items.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-foreground"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
           </div>
-          <pre className="mt-2 whitespace-pre-wrap border-t border-border pt-2 text-[11.5px] leading-relaxed text-muted">
-            {active.output}
-          </pre>
+
+          {/* Center Column: SNAI. Core Processor */}
+          <div className="flex justify-center py-2">
+            <div className="relative flex h-36 w-36 flex-col items-center justify-center rounded-2xl border-2 border-foreground bg-[#171717] text-white shadow-lg dark:bg-[#FAFAFA] dark:text-[#171717]">
+              {/* Processor Pins */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-2 inset-y-4 flex flex-col justify-between"
+              >
+                {[0, 1, 2, 3].map((p) => (
+                  <span key={p} className="h-1.5 w-2 rounded-l-sm bg-border-strong" />
+                ))}
+              </div>
+              <div
+                aria-hidden="true"
+                className="absolute -right-2 inset-y-4 flex flex-col justify-between"
+              >
+                {[0, 1, 2, 3].map((p) => (
+                  <span key={p} className="h-1.5 w-2 rounded-r-sm bg-border-strong" />
+                ))}
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] opacity-60">
+                SYSTEM CORE
+              </span>
+              <span className="mt-1 text-2xl font-bold tracking-[-0.04em]">
+                SNAI.
+              </span>
+              <span className="mt-2 rounded-full border border-current/20 px-2.5 py-0.5 font-mono text-[10px] opacity-80">
+                {activeNode.tag}
+              </span>
+            </div>
+          </div>
+
+          {/* Right Column: Network + AI Model */}
+          <div className="space-y-4">
+            {[NODES[1], NODES[3]].map((node) => {
+              const Icon = node.icon;
+              const isActive = activeId === node.id;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => setActiveId(node.id)}
+                  onMouseEnter={() => setActiveId(node.id)}
+                  aria-pressed={isActive}
+                  className={cn(
+                    "w-full rounded-2xl border p-4 text-left transition-all duration-200",
+                    isActive
+                      ? "border-foreground bg-background shadow-card-hover"
+                      : "border-border bg-surface/90 hover:border-border-strong hover:bg-background"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-subtle">
+                      {node.label}
+                    </span>
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 transition-colors",
+                        isActive ? "text-foreground" : "text-subtle"
+                      )}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {node.items.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-foreground"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
+
+      {/* Bottom Active Node Inspector Bar */}
+      <div className="relative z-10 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-background p-4 sm:flex-row sm:items-center">
+        <div className="space-y-0.5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-subtle">
+            {activeNode.tag} · {activeNode.label}
+          </p>
+          <p className="text-xs leading-relaxed text-muted sm:text-[13px]">
+            {activeNode.summary}
+          </p>
+        </div>
+        <Link
+          href={activeNode.href}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-strong bg-surface px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+        >
+          <span>{activeNode.cta}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

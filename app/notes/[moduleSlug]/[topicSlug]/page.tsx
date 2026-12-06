@@ -53,7 +53,7 @@ export default async function TopicPage({
   const topicHref = `/notes/${moduleSlug}/${topicSlug}`;
 
   return (
-    <div className="flex gap-10">
+    <div className="flex min-w-0 gap-10">
       <article className="min-w-0 flex-1 space-y-8">
         {/* Breadcrumbs */}
         <nav
@@ -79,14 +79,14 @@ export default async function TopicPage({
         </nav>
 
         {/* Header */}
-        <header className="space-y-4 border-b border-border pb-6">
+        <header className="space-y-4 border-b border-border pb-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-2.5">
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <div className="space-y-3">
+              <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
                 {topic.title}
               </h1>
               {topic.description && (
-                <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+                <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-[17px]">
                   {topic.description}
                 </p>
               )}

@@ -37,11 +37,14 @@ export default function SavedPage() {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-2 border-b border-border pb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+      <header className="space-y-3 border-b border-border pb-8">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
+          Local Study Workspace
+        </p>
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           Saved Content
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           Bookmarked topics, commands, and your local reading progress. Stored
           in your browser without requiring an account.
         </p>

@@ -6,34 +6,38 @@ import { AppShell } from "@/components/AppShell";
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "SNAI Course — Student Knowledge Hub",
-    template: "%s | SNAI Course",
+    default: "SNAI. — Systems & AI Essentials",
+    template: "%s | SNAI.",
   },
   description:
-    "Centralised university learning platform for course notes, commands, explanations, practical examples, reference materials, and revision resources. Learn. Practise. Understand.",
+    "A complete learning experience for computer systems, operating systems, command-line tools, networking and artificial intelligence.",
 };
 
 const themeInitScript = `
 (function() {
   try {
-    var theme = localStorage.getItem('snai-theme') || 'dark';
+    var theme = localStorage.getItem('snai-theme') || 'light';
     var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (isDark) {
       document.documentElement.classList.add('dark');
+      document.documentElement.dataset.theme = 'dark';
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.dataset.theme = 'light';
     }
   } catch (e) {}
 })();
@@ -50,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

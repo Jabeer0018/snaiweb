@@ -55,7 +55,7 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
 
       {/* Overview Stats */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
           <p className="text-xs text-muted">Full-Length Mock Tests</p>
           <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
             {exams.length}{" "}
@@ -64,14 +64,14 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
             </span>
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
           <p className="text-xs text-muted">Tests Completed</p>
           <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
             {completedExamsCount}{" "}
             <span className="text-sm text-subtle">/ {exams.length}</span>
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
           <p className="text-xs text-muted">Total Attempts Logged</p>
           <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
             {totalAttemptsCount}
@@ -113,9 +113,9 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
                     className={cn(
                       "rounded border px-2 py-0.5 text-[11px] font-medium",
                       inProg
-                        ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
+                        ? "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:text-amber-400"
                         : attempts.length > 0
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                        ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
                         : "border-border bg-elevated text-muted"
                     )}
                   >

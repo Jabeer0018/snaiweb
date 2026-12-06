@@ -7,6 +7,7 @@ import { CommandEntry } from "@/lib/types";
 import { CopyButton } from "./CopyButton";
 import { BookmarkButton } from "./BookmarkButton";
 import { EmptyState } from "./EmptyState";
+import { ExpandableTable } from "./ExpandableTable";
 
 interface CommandExplorerProps {
   commands: CommandEntry[];
@@ -180,38 +181,36 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
           No commands match the current filters.
         </div>
       ) : viewMode === "cheatsheet" ? (
-        <div className="overflow-x-auto border border-border bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-elevated font-mono text-[11px] uppercase tracking-wider text-subtle">
-              <tr>
-                <th className="px-4 py-2.5">Command</th>
-                <th className="px-4 py-2.5">Syntax</th>
-                <th className="px-4 py-2.5">Purpose</th>
-                <th className="px-4 py-2.5 text-right">Copy</th>
+        <ExpandableTable title="Command Reference Cheat Sheet">
+          <thead className="border-b border-border bg-elevated font-mono text-[11px] uppercase tracking-wider text-subtle">
+            <tr>
+              <th className="px-4 py-2.5">Command</th>
+              <th className="px-4 py-2.5">Syntax</th>
+              <th className="px-4 py-2.5">Purpose</th>
+              <th className="px-4 py-2.5 text-right">Copy</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border bg-surface">
+            {filtered.map((cmd) => (
+              <tr key={cmd.slug} className="hover:bg-elevated/60">
+                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold text-foreground">
+                  <Link href={`/commands/${cmd.slug}`} className="hover:underline">
+                    {cmd.name}
+                  </Link>
+                </td>
+                <td className="px-4 py-2.5 font-mono text-xs text-foreground/90">
+                  {cmd.syntax}
+                </td>
+                <td className="px-4 py-2.5 text-xs text-muted">
+                  {cmd.purpose}
+                </td>
+                <td className="px-4 py-2.5 text-right">
+                  <CopyButton text={cmd.syntax} label="" />
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((cmd) => (
-                <tr key={cmd.slug} className="hover:bg-elevated/60">
-                  <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold text-foreground">
-                    <Link href={`/commands/${cmd.slug}`} className="hover:underline">
-                      {cmd.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-foreground/90">
-                    {cmd.syntax}
-                  </td>
-                  <td className="px-4 py-2.5 text-xs text-muted">
-                    {cmd.purpose}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    <CopyButton text={cmd.syntax} label="" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </ExpandableTable>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((cmd) => (

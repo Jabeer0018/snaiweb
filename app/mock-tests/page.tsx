@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getAllMockExams } from "@/lib/content";
 import { MockTestsHub } from "@/components/MockTestsHub";
 
@@ -11,9 +13,19 @@ export default function MockTestsPage() {
   const exams = getAllMockExams();
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2 border-b border-border pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+    <div className="space-y-8">
+      <header className="space-y-3 border-b border-border pb-7">
+        <Link
+          href="/playground?tab=mock-tests"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Playground / Mock Tests</span>
+        </Link>
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
+          Examination Centre · 10 Full-Length Assessments
+        </p>
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           SNAI Mock Tests
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">

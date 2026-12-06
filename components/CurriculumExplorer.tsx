@@ -31,13 +31,13 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
       {latest && (
         <Link
           href={latest.href}
-          className="group flex items-center justify-between gap-4 border border-border-strong bg-accent px-5 py-4 text-accent-fg transition-colors hover:bg-accent-hover"
+          className="group flex items-center justify-between gap-4 rounded-2xl border border-border-strong bg-accent px-6 py-5 text-accent-fg transition-all duration-150 hover:bg-accent-hover"
         >
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-wider opacity-75">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-75">
               Continue Learning
             </p>
-            <p className="mt-0.5 text-sm font-semibold sm:text-base">
+            <p className="mt-1 text-base font-medium tracking-[-0.015em] sm:text-lg">
               {latest.moduleTitle} / {latest.title}
             </p>
           </div>
@@ -46,7 +46,7 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
       )}
 
       {/* Full-Title Module Grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2">
         {modules.map((mod) => {
           const total = mod.topics.length;
           const doneCount = mod.topics.filter((t) =>
@@ -61,7 +61,7 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
           return (
             <div
               key={mod.slug}
-              className="flex flex-col justify-between border border-border bg-surface p-5 transition-colors hover:border-border-strong"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-elevated p-6 transition-all duration-200 hover:border-border-strong hover:bg-surface"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
@@ -69,7 +69,7 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
                     <BookOpen className="h-3.5 w-3.5 text-foreground" />
                     Module {String(mod.order).padStart(2, "0")}
                   </span>
-                  <span className="border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted">
+                  <span className="rounded border border-border bg-elevated px-2 py-0.5 font-mono text-[11px] text-muted">
                     {total} {total === 1 ? "lesson" : "lessons"}
                   </span>
                 </div>

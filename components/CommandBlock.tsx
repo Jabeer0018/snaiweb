@@ -13,6 +13,7 @@ import {
 import { CommandEntry } from "@/lib/types";
 import { CodeBlock } from "./CodeBlock";
 import { BookmarkButton } from "./BookmarkButton";
+import { ExpandableTable } from "./ExpandableTable";
 
 interface CommandBlockProps {
   command: CommandEntry;
@@ -157,33 +158,31 @@ export function CommandBlock({
             <ListChecks className="h-3.5 w-3.5 text-foreground" />
             Arguments, Parameters &amp; Flags
           </h2>
-          <div className="overflow-hidden border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-elevated text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Flag / Parameter</th>
-                  <th className="px-4 py-2.5 font-medium">Description</th>
+          <ExpandableTable title={`${command.name} — Arguments, Parameters & Flags`}>
+            <thead className="border-b border-border bg-elevated text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Flag / Parameter</th>
+                <th className="px-4 py-2.5 font-medium">Description</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border bg-surface">
+              {command.parameters.map((param) => (
+                <tr key={param.flag}>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-foreground">
+                    {param.flag}
+                    {param.required && (
+                      <span className="ml-2 border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground">
+                        required
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-muted">
+                    <InlineCodeText text={param.description} />
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border bg-surface">
-                {command.parameters.map((param) => (
-                  <tr key={param.flag}>
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-foreground">
-                      {param.flag}
-                      {param.required && (
-                        <span className="ml-2 border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground">
-                          required
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-muted">
-                      <InlineCodeText text={param.description} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </ExpandableTable>
         </section>
       )}
 

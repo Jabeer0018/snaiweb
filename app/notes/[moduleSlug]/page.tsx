@@ -62,20 +62,20 @@ export default async function ModulePage({
       </nav>
 
       {/* Header */}
-      <header className="space-y-2 border-b border-border pb-6">
-        <p className="font-mono text-xs uppercase tracking-wider text-accent">
+      <header className="space-y-3 border-b border-border pb-8">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
           Module {String(mod.order).padStart(2, "0")}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">
           {mod.title}
         </h1>
         {mod.description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-muted">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {mod.description}
           </p>
         )}
         {mod.source && (
-          <p className="text-xs text-subtle">Source: {mod.source}</p>
+          <p className="font-mono text-[11px] text-subtle">Source: {mod.source}</p>
         )}
       </header>
 
@@ -87,7 +87,7 @@ export default async function ModulePage({
           description="Topics and lecture notes for this module will appear here once added."
         />
       ) : (
-        <div className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-elevated">
           {mod.topics.map((topic, index) => (
             <Link
               key={topic.slug}

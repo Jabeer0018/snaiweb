@@ -19,9 +19,9 @@ const MCQ_STORAGE_KEY = "snai_theory_mcqs_v1";
 type AnswerMap = Record<string, number>;
 
 const difficultyBadge: Record<TheoryMcq["difficulty"], string> = {
-  Easy: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  Medium: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  Hard: "border-rose-500/30 bg-rose-500/10 text-rose-400",
+  Easy: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  Medium: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  Hard: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
 };
 
 const optionLetters = ["A", "B", "C", "D"] as const;

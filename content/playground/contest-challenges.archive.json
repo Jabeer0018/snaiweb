@@ -1,0 +1,1429 @@
+[
+  {
+    "id": "cli-a1",
+    "number": 1,
+    "level": "A",
+    "levelLabel": "Level A \u2014 Guided Fundamentals",
+    "title": "Explore & Inventory the Lab Directory",
+    "difficulty": "Foundational",
+    "estimatedMinutes": 5,
+    "skills": [
+      "pwd",
+      "ls -la",
+      "wc -l",
+      "mkdir",
+      ">"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "You have been assigned to audit a physics lab folder. Before modifying anything, inspect the directory (including hidden files), create an `output/` subfolder, and record the exact line count of `inventory.txt` inside `output/count.txt`.",
+    "initialCwdLabel": "/lab",
+    "initialCwd": [
+      "lab"
+    ],
+    "inputVariability": "The number of items inside `inventory.txt` varies dynamically between dataset seeds (4 to 6 lines).",
+    "restrictions": [
+      "Do NOT modify or delete `inventory.txt`.",
+      "Do NOT hardcode the line count; compute it from `inventory.txt`."
+    ],
+    "expectedFinalState": "`lab/output/count.txt` exists and contains the dynamic line count of `lab/inventory.txt`, while `inventory.txt` remains untouched.",
+    "documentationSupport": [
+      "man ls",
+      "man wc",
+      "man mkdir"
+    ],
+    "evaluationCriteria": [
+      "Directory `lab/output/` exists",
+      "`lab/output/count.txt` contains the exact line count",
+      "Original `inventory.txt` unchanged"
+    ],
+    "datasetTemplate": "a1_lab_inventory",
+    "hints": {
+      "level1": "Create a subfolder and count the lines inside `inventory.txt` dynamically.",
+      "level2": "Consult `man wc` (OPTIONS) to find the line-counting flag.",
+      "level3": "Use `mkdir output` and redirect `wc -l < inventory.txt` (or `cat inventory.txt | wc -l`) into `output/count.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir output\ncat inventory.txt | wc -l > output/count.txt",
+      "reasoning": "1) `mkdir output` creates the destination folder. 2) Piping `cat inventory.txt | wc -l` counts lines without hardcoding and `>` saves the count to `output/count.txt`, leaving `inventory.txt` untouched.",
+      "alternativeApproaches": "`wc -l inventory.txt > output/count.txt` also works.",
+      "commonMistakes": "Hardcoding `echo 5 > output/count.txt` passes only one seed and fails hidden validation."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-a2",
+    "number": 2,
+    "level": "A",
+    "levelLabel": "Level A \u2014 Guided Fundamentals",
+    "title": "Manual Discovery: Case-Insensitive Log Search",
+    "difficulty": "Foundational",
+    "estimatedMinutes": 6,
+    "skills": [
+      "man grep",
+      "grep -i",
+      ">"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "An application log `app.log` records events using inconsistent capitalization (`ERROR`, `Error`, `error`). Use the `grep` manual to discover the flag that ignores letter case, and save all matching error lines into `errors.txt`.",
+    "initialCwdLabel": "/logs",
+    "initialCwd": [
+      "logs"
+    ],
+    "inputVariability": "Line order, total lines, and capitalization of `ERROR`/`Error`/`error` change across seeds.",
+    "restrictions": [
+      "Do NOT modify `app.log`."
+    ],
+    "expectedFinalState": "`logs/errors.txt` contains every line containing 'error' (case-insensitive) in original order.",
+    "documentationSupport": [
+      "man grep"
+    ],
+    "evaluationCriteria": [
+      "`logs/errors.txt` matches all case-insensitive error lines",
+      "Original `app.log` preserved"
+    ],
+    "datasetTemplate": "a2_case_insensitive",
+    "hints": {
+      "level1": "Filter lines matching 'error' regardless of uppercase or lowercase.",
+      "level2": "Open `man grep` and search `/case` to locate the case-insensitivity option.",
+      "level3": "Run `grep -i \"error\" app.log > errors.txt`."
+    },
+    "workedSolution": {
+      "commands": "grep -i \"error\" app.log > errors.txt",
+      "reasoning": "`grep -i` matches `'ERROR'`, `'Error'`, and `'error'` uniformly and redirects stdout into `errors.txt` without touching `app.log`.",
+      "alternativeApproaches": "`cat app.log | grep -i error > errors.txt` produces identical output.",
+      "commonMistakes": "Forgetting `-i` misses lines with `'ERROR'` or `'Error'`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-a3",
+    "number": 3,
+    "level": "A",
+    "levelLabel": "Level A \u2014 Guided Fundamentals",
+    "title": "Manual Discovery: Original Line Numbers & Exclusion",
+    "difficulty": "Foundational",
+    "estimatedMinutes": 7,
+    "skills": [
+      "man grep",
+      "grep -in",
+      "grep -iv",
+      "|"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "In `ci/results.txt`, extract every failing test (`FAIL` in any case) **except** lines mentioning `mock` (any case). Preserve the **original line numbers** from `results.txt` and save the result to `real_failures.txt`.",
+    "initialCwdLabel": "/ci",
+    "initialCwd": [
+      "ci"
+    ],
+    "inputVariability": "Line order and capitalization vary across seeds.",
+    "restrictions": [
+      "Do NOT renumber lines after filtering out `mock`.",
+      "Preserve `results.txt` unchanged."
+    ],
+    "expectedFinalState": "`ci/real_failures.txt` holds `LINE_NUM:text` for real failures only, preserving original line numbers.",
+    "documentationSupport": [
+      "man grep"
+    ],
+    "evaluationCriteria": [
+      "Case-insensitive match for `fail` with `-n` original line numbers",
+      "`mock` excluded case-insensitively",
+      "`results.txt` preserved"
+    ],
+    "datasetTemplate": "a3_numbered_exclusion",
+    "hints": {
+      "level1": "First number and filter matching lines, then exclude `mock` in a second stage.",
+      "level2": "Check `man grep` for `-n` (line number) and `-v` (invert match).",
+      "level3": "Pipe `grep -in \"fail\" results.txt | grep -iv \"mock\" > real_failures.txt`."
+    },
+    "workedSolution": {
+      "commands": "grep -in \"fail\" results.txt | grep -iv \"mock\" > real_failures.txt",
+      "reasoning": "Running `grep -in` first attaches original 1-based line numbers from `results.txt`. Piping into `grep -iv \"mock\"` removes mock lines without renumbering.",
+      "alternativeApproaches": "Both `grep -i -n` and `grep -in` are equivalent.",
+      "commonMistakes": "Filtering out `mock` *before* `grep -n` shifts line numbers and fails validation."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-a4",
+    "number": 4,
+    "level": "A",
+    "levelLabel": "Level A \u2014 Guided Fundamentals",
+    "title": "Organize & Lock Reports with File Permissions",
+    "difficulty": "Foundational",
+    "estimatedMinutes": 6,
+    "skills": [
+      "cp",
+      "chmod 600",
+      "chmod 444"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Copy `draft.txt` into `archive/final.txt`. Set `archive/final.txt` to private read/write (`600`), and lock the original `draft.txt` to read-only (`444`).",
+    "initialCwdLabel": "/vault",
+    "initialCwd": [
+      "vault"
+    ],
+    "inputVariability": "Token content inside `draft.txt` changes with each dataset seed.",
+    "restrictions": [
+      "Preserve the exact content of `draft.txt`."
+    ],
+    "expectedFinalState": "`vault/archive/final.txt` has mode `600` with identical content; `vault/draft.txt` has mode `444`.",
+    "documentationSupport": [
+      "man cp",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "`archive/final.txt` exists with matching content and mode `600`",
+      "`draft.txt` set to `444`"
+    ],
+    "datasetTemplate": "a4_permissions_copy",
+    "hints": {
+      "level1": "Copy the file first, then adjust permissions on both files.",
+      "level2": "Check `man chmod` for numeric octal permission modes.",
+      "level3": "Run `cp draft.txt archive/final.txt`, `chmod 600 archive/final.txt`, `chmod 444 draft.txt`."
+    },
+    "workedSolution": {
+      "commands": "cp draft.txt archive/final.txt\nchmod 600 archive/final.txt\nchmod 444 draft.txt",
+      "reasoning": "Copying before locking `draft.txt` ensures clean permissions, and `chmod 600` restricts `final.txt` to owner read/write.",
+      "alternativeApproaches": "`cp draft.txt archive/` copies using the same filename; renaming afterward works too.",
+      "commonMistakes": "Setting `chmod 000` on `draft.txt` before `cp` causes Permission denied."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-a5",
+    "number": 5,
+    "level": "A",
+    "levelLabel": "Level A \u2014 Guided Fundamentals",
+    "title": "Sort Student Roster & Clean Up Empty Directories",
+    "difficulty": "Foundational",
+    "estimatedMinutes": 6,
+    "skills": [
+      "sort",
+      "rmdir",
+      ">"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Sort the student names in `names.txt` alphabetically into `sorted_names.txt`, and safely remove the unused empty directory `temp_empty/`.",
+    "initialCwdLabel": "/roster",
+    "initialCwd": [
+      "roster"
+    ],
+    "inputVariability": "The list and order of names in `names.txt` vary per seed.",
+    "restrictions": [
+      "Keep original `names.txt` intact.",
+      "Remove `temp_empty/`."
+    ],
+    "expectedFinalState": "`roster/sorted_names.txt` is sorted A->Z and `roster/temp_empty/` no longer exists.",
+    "documentationSupport": [
+      "man sort",
+      "man rmdir"
+    ],
+    "evaluationCriteria": [
+      "`sorted_names.txt` matches alphabetical sort",
+      "`temp_empty/` removed",
+      "`names.txt` preserved"
+    ],
+    "datasetTemplate": "a5_sort_cleanup",
+    "hints": {
+      "level1": "Sort `names.txt` to a new file and delete the empty directory.",
+      "level2": "Consult `man sort` and `man rmdir`.",
+      "level3": "Run `sort names.txt > sorted_names.txt` and `rmdir temp_empty`."
+    },
+    "workedSolution": {
+      "commands": "sort names.txt > sorted_names.txt\nrmdir temp_empty",
+      "reasoning": "`sort` outputs alphabetically sorted lines to stdout without modifying `names.txt`; `rmdir` safely removes an empty folder.",
+      "alternativeApproaches": "`rm -r temp_empty` also works, though `rmdir` is safer for empty directories.",
+      "commonMistakes": "Running `sort -r` reverses the order instead of A->Z."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b6",
+    "number": 6,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "College Event Registration Filtering",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 10,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort",
+      "wc -l"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Process `registrations.txt`: create `reports/`, extract all `confirmed` entries (case-insensitive) excluding `cancelled` (case-insensitive), keep original line numbers, sort ascending, save to `reports/confirmed_list.txt`, and save the dynamic line count in `reports/total_confirmed.txt`.",
+    "initialCwdLabel": "/event",
+    "initialCwd": [
+      "event"
+    ],
+    "inputVariability": "Capitalization and line ordering in `registrations.txt` vary per seed.",
+    "restrictions": [
+      "Keep `registrations.txt` untouched."
+    ],
+    "expectedFinalState": "`event/reports/confirmed_list.txt` and `event/reports/total_confirmed.txt` reflect the dynamic filtered dataset.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc"
+    ],
+    "evaluationCriteria": [
+      "`reports/` created",
+      "Case-insensitive filter + exclusion + original line numbers + ascending sort",
+      "Dynamic count saved",
+      "Source preserved"
+    ],
+    "datasetTemplate": "b1_event_registration",
+    "hints": {
+      "level1": "Break into: create folder -> numbered filter -> exclude -> sort -> count.",
+      "level2": "Use `man grep` (`-i`, `-n`, `-v`), `man sort`, `man wc` (`-l`).",
+      "level3": "Pipe `grep -in confirmed registrations.txt | grep -iv cancelled | sort > reports/confirmed_list.txt`, then `cat reports/confirmed_list.txt | wc -l > reports/total_confirmed.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p reports\ngrep -in \"confirmed\" registrations.txt | grep -iv \"cancelled\" | sort > reports/confirmed_list.txt\ncat reports/confirmed_list.txt | wc -l > reports/total_confirmed.txt",
+      "reasoning": "Preserves 1-based line numbers via `grep -in` first, excludes `cancelled` via `grep -iv`, sorts alphabetically, and counts the resulting lines dynamically.",
+      "alternativeApproaches": "Using `wc -l reports/confirmed_list.txt` also works cleanly.",
+      "commonMistakes": "Running `sort` before `grep -n` destroys original line numbers."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b7",
+    "number": 7,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Library Overdue Books Reverse Report",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 10,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "From `loans.txt`, create `notices/`, extract all `overdue` books (case-insensitive) excluding `returned` (case-insensitive) with original line numbers, sort in **reverse** order into `notices/overdue_sorted.txt`, and store the count in `notices/overdue_count.txt`.",
+    "initialCwdLabel": "/library",
+    "initialCwd": [
+      "library"
+    ],
+    "inputVariability": "Line ordering and case vary dynamically across seeds.",
+    "restrictions": [
+      "Do NOT alter `loans.txt`."
+    ],
+    "expectedFinalState": "`library/notices/overdue_sorted.txt` (reverse sorted) and `library/notices/overdue_count.txt` match the dataset.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc"
+    ],
+    "evaluationCriteria": [
+      "`notices/` created",
+      "Filtered & reverse-sorted",
+      "Dynamic count saved",
+      "`loans.txt` preserved"
+    ],
+    "datasetTemplate": "b2_library_overdue",
+    "hints": {
+      "level1": "Filter with original line numbers, exclude returned, then sort in reverse.",
+      "level2": "Check `man sort` for the reverse flag (`-r`).",
+      "level3": "Use `grep -in overdue loans.txt | grep -iv returned | sort -r > notices/overdue_sorted.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p notices\ngrep -in \"overdue\" loans.txt | grep -iv \"returned\" | sort -r > notices/overdue_sorted.txt\ncat notices/overdue_sorted.txt | wc -l > notices/overdue_count.txt",
+      "reasoning": "Combining `grep -in` -> `grep -iv` -> `sort -r` satisfies inclusion, exclusion, line numbering, and reverse ordering in one pipeline.",
+      "alternativeApproaches": "`wc -l notices/overdue_sorted.txt > notices/overdue_count.txt` is also accepted.",
+      "commonMistakes": "Using `sort` without `-r` sorts ascending instead of reverse."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b8",
+    "number": 8,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Canteen Notice Read-Only Publishing",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 9,
+    "skills": [
+      "chmod 644",
+      "echo >>",
+      "chmod 444"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "`notice.txt` is locked read-only (`444`). Temporarily grant write permission, append `Special: Masala Dosa` followed by `Closed at 9 PM` on separate lines, then restore `notice.txt` to `444`. Leave `drafts/old_menu.txt` untouched.",
+    "initialCwdLabel": "/canteen",
+    "initialCwd": [
+      "canteen"
+    ],
+    "inputVariability": "Initial header line inside `notice.txt` includes the seed ID.",
+    "restrictions": [
+      "Must restore `notice.txt` to `444`.",
+      "Do NOT touch `drafts/` (`555`)."
+    ],
+    "expectedFinalState": "`canteen/notice.txt` has both appended lines and mode `444`.",
+    "documentationSupport": [
+      "man chmod",
+      "man echo"
+    ],
+    "evaluationCriteria": [
+      "Both lines appended in order",
+      "`notice.txt` restored to `444`",
+      "`drafts/old_menu.txt` untouched"
+    ],
+    "datasetTemplate": "b3_canteen_notice",
+    "hints": {
+      "level1": "Unlock -> append two lines -> re-lock to `444`.",
+      "level2": "Consult `man chmod` on owner write permission (`644` vs `444`).",
+      "level3": "`chmod 644 notice.txt`, `echo \"Special: Masala Dosa\" >> notice.txt`, `echo \"Closed at 9 PM\" >> notice.txt`, `chmod 444 notice.txt`."
+    },
+    "workedSolution": {
+      "commands": "chmod 644 notice.txt\necho \"Special: Masala Dosa\" >> notice.txt\necho \"Closed at 9 PM\" >> notice.txt\nchmod 444 notice.txt",
+      "reasoning": "Appending with `>>` preserves the dynamic header line; restoring `444` enforces read-only protection afterward.",
+      "alternativeApproaches": "`chmod +w notice.txt` also grants write permission before restoring `444`.",
+      "commonMistakes": "Using `>` overwrites the original header line instead of appending."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b9",
+    "number": 9,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Application Log Error Triage & Security Lock",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 11,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "chmod 600"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "From `syslog.txt`, create `triage/`, extract `error` lines (case-insensitive) excluding `timeout` (case-insensitive) with original line numbers, sort reverse into `triage/critical_sorted.txt`, save the count in `triage/critical_count.txt`, and lock `triage/critical_sorted.txt` to `600`.",
+    "initialCwdLabel": "/server",
+    "initialCwd": [
+      "server"
+    ],
+    "inputVariability": "`syslog.txt` line ordering and capitalization vary per seed.",
+    "restrictions": [
+      "Keep `syslog.txt` untouched.",
+      "`triage/critical_sorted.txt` must have permission `600`."
+    ],
+    "expectedFinalState": "`server/triage/critical_sorted.txt` (`600`) and `server/triage/critical_count.txt` are accurate.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "Filtered + numbered + reverse-sorted",
+      "Count saved",
+      "`600` permission set",
+      "`syslog.txt` untouched"
+    ],
+    "datasetTemplate": "b4_log_triage",
+    "hints": {
+      "level1": "Pipeline `grep -in` -> `grep -iv` -> `sort -r`, count lines, then lock with `chmod 600`.",
+      "level2": "Check `man chmod` for `600` (`rw-------`).",
+      "level3": "Run `mkdir -p triage`, filter/sort to `triage/critical_sorted.txt`, count to `triage/critical_count.txt`, and `chmod 600 triage/critical_sorted.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p triage\ngrep -in \"error\" syslog.txt | grep -iv \"timeout\" | sort -r > triage/critical_sorted.txt\ncat triage/critical_sorted.txt | wc -l > triage/critical_count.txt\nchmod 600 triage/critical_sorted.txt",
+      "reasoning": "Combines log filtering, ordering, counting, and security hardening (`600`) on sensitive error output.",
+      "alternativeApproaches": "`wc -l triage/critical_sorted.txt > triage/critical_count.txt` works too.",
+      "commonMistakes": "Leaving default `644` permissions exposes triage logs to other users."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b10",
+    "number": 10,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Lab Equipment Deduplication & Vault Lock",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 10,
+    "skills": [
+      "find",
+      "sort -u",
+      "chmod 555"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Equipment tags in `bay1/tags.txt` contain duplicates. Sort and deduplicate the tags into `vault/unique_tags.txt`, then lock `vault/` to `555` (`r-xr-xr-x`).",
+    "initialCwdLabel": "/hardware_lab",
+    "initialCwd": [
+      "hardware_lab"
+    ],
+    "inputVariability": "Tag order varies per seed.",
+    "restrictions": [
+      "Keep `bay1/tags.txt` unchanged.",
+      "Lock `vault/` AFTER writing `unique_tags.txt`."
+    ],
+    "expectedFinalState": "`hardware_lab/vault/unique_tags.txt` holds sorted unique tags and `vault/` has mode `555`.",
+    "documentationSupport": [
+      "man sort",
+      "man chmod",
+      "man find"
+    ],
+    "evaluationCriteria": [
+      "Unique sorted tags written to `vault/unique_tags.txt`",
+      "`vault/` locked at `555`",
+      "`bay1/tags.txt` untouched"
+    ],
+    "datasetTemplate": "b5_equipment_find",
+    "hints": {
+      "level1": "Sort while removing duplicates, then change `vault/` permissions.",
+      "level2": "Check `man sort` for the `-u` flag.",
+      "level3": "Run `sort -u bay1/tags.txt > vault/unique_tags.txt` then `chmod 555 vault`."
+    },
+    "workedSolution": {
+      "commands": "sort -u bay1/tags.txt > vault/unique_tags.txt\nchmod 555 vault",
+      "reasoning": "`sort -u` sorts and deduplicates in one step; `chmod 555 vault` prevents accidental additions/deletions inside `vault/` afterward.",
+      "alternativeApproaches": "`sort bay1/tags.txt | uniq > vault/unique_tags.txt` produces the same result.",
+      "commonMistakes": "Running `chmod 555 vault` *before* writing `unique_tags.txt` blocks file creation!"
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b11",
+    "number": 11,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Attendance Sheet Normalization",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 10,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "From `sheet.txt`, create `summary/`, extract `present` rows (case-insensitive) excluding `excused` (case-insensitive) with original line numbers, sort reverse into `summary/present_numbered.txt`, and record the line count in `summary/present_count.txt`.",
+    "initialCwdLabel": "/attendance",
+    "initialCwd": [
+      "attendance"
+    ],
+    "inputVariability": "Row order and capitalization vary across seeds.",
+    "restrictions": [
+      "Do NOT modify `sheet.txt`."
+    ],
+    "expectedFinalState": "`attendance/summary/present_numbered.txt` and `summary/present_count.txt` are accurate.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc"
+    ],
+    "evaluationCriteria": [
+      "`summary/` created",
+      "Numbered & reverse-sorted",
+      "Dynamic count written",
+      "`sheet.txt` untouched"
+    ],
+    "datasetTemplate": "b6_attendance",
+    "hints": {
+      "level1": "Filter `present` with line numbers, exclude `excused`, reverse sort, and count.",
+      "level2": "Consult `man grep` and `man sort`.",
+      "level3": "Run `grep -in present sheet.txt | grep -iv excused | sort -r > summary/present_numbered.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p summary\ngrep -in \"present\" sheet.txt | grep -iv \"excused\" | sort -r > summary/present_numbered.txt\ncat summary/present_numbered.txt | wc -l > summary/present_count.txt",
+      "reasoning": "Applies the exact 3-stage pipeline (`grep -in` -> `grep -iv` -> `sort -r`) followed by `wc -l` verification.",
+      "alternativeApproaches": "`wc -l summary/present_numbered.txt > summary/present_count.txt` also passes.",
+      "commonMistakes": "Forgetting `-i` drops lowercase `present` or uppercase `EXCUSED` rows."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-b12",
+    "number": 12,
+    "level": "B",
+    "levelLabel": "Level B \u2014 Intermediate Practical Problems",
+    "title": "Assignment Submission Collector",
+    "difficulty": "Intermediate",
+    "estimatedMinutes": 9,
+    "skills": [
+      "find",
+      "cp",
+      "chmod 555"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Copy only Python submissions (`inbox/sub1.py`) into `grading/`, leaving `notes.tmp` behind, and lock `grading/` to `555` once complete.",
+    "initialCwdLabel": "/course",
+    "initialCwd": [
+      "course"
+    ],
+    "inputVariability": "Submission content changes per seed.",
+    "restrictions": [
+      "Keep `inbox/sub1.py` intact.",
+      "Do NOT copy `notes.tmp` into `grading/`."
+    ],
+    "expectedFinalState": "`course/grading/sub1.py` exists, `notes.tmp` is absent from `grading/`, and `grading/` is `555`.",
+    "documentationSupport": [
+      "man cp",
+      "man chmod",
+      "man find"
+    ],
+    "evaluationCriteria": [
+      "`grading/sub1.py` matches `inbox/sub1.py`",
+      "`notes.tmp` excluded",
+      "`grading/` locked at `555`"
+    ],
+    "datasetTemplate": "b7_assignment_collector",
+    "hints": {
+      "level1": "Copy only the `.py` submission before locking `grading/`.",
+      "level2": "Use `cp` on the specific file, then `chmod 555` on the directory.",
+      "level3": "`cp inbox/sub1.py grading/` followed by `chmod 555 grading`."
+    },
+    "workedSolution": {
+      "commands": "cp inbox/sub1.py grading/sub1.py\nchmod 555 grading",
+      "reasoning": "Targeted `cp` avoids bringing unwanted `.tmp` files into `grading/`; locking `grading/` to `555` protects submitted grades.",
+      "alternativeApproaches": "`find inbox -name '*.py'` locates all Python files dynamically first.",
+      "commonMistakes": "Running `cp -r inbox/. grading/` copies `notes.tmp` and fails the exclusion check."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-c13",
+    "number": 13,
+    "level": "C",
+    "levelLabel": "Level C \u2014 Advanced Contest Challenges",
+    "title": "Campus Hackathon Judging Pipeline",
+    "difficulty": "Advanced",
+    "estimatedMinutes": 15,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod 444"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "You manage `/workspace/input/records.txt` (mode `444`). Create `/workspace/output/`, extract all `priority` entries (case-insensitive) excluding `ignored` (case-insensitive) with original line numbers, sort reverse into `output/filtered.txt`, save the count in `output/total.txt`, and lock `output/filtered.txt` to `444`. Leave `input/records.txt` (`444`) and `locked/` (`555`) untouched.",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Line order, case (`PRIORITY`, `Priority`, `priority`), and seed content change between runs.",
+    "restrictions": [
+      "Do NOT modify `input/records.txt` or `locked/`.",
+      "Lock `output/filtered.txt` as `444`."
+    ],
+    "expectedFinalState": "`output/filtered.txt` (`444`), `output/total.txt`, untouched `input/records.txt` (`444`), and untouched `locked/` (`555`).",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "All 6 workspace & permission invariants satisfied across multiple seeds"
+    ],
+    "datasetTemplate": "c1_hackathon",
+    "hints": {
+      "level1": "Break into: create dir -> filter with original line numbers -> exclude -> reverse sort -> count -> chmod.",
+      "level2": "Check `man grep`, `man sort`, `man wc`, `man chmod`.",
+      "level3": "Run `mkdir -p output`, pipeline `grep -in priority input/records.txt | grep -iv ignored | sort -r > output/filtered.txt`, count to `output/total.txt`, `chmod 444 output/filtered.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Combines read-only source handling, multi-flag `grep`, reverse sorting, dynamic counting, and read-only output locking.",
+      "alternativeApproaches": "`wc -l output/filtered.txt > output/total.txt` also works.",
+      "commonMistakes": "Trying to write into `locked/` or forgetting `chmod 444 output/filtered.txt`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-c14",
+    "number": 14,
+    "level": "C",
+    "levelLabel": "Level C \u2014 Advanced Contest Challenges",
+    "title": "Security Incident Forensics & Evidence Chain",
+    "difficulty": "Advanced",
+    "estimatedMinutes": 18,
+    "skills": [
+      "cp",
+      "chmod",
+      "mv",
+      "echo >>"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Execute the full Data Breach Response protocol:\n1. Copy `evidence/log_dump.txt` to `breach_response/log_dump.txt`.\n2. Temporarily add write permission to `evidence/` (`555`), move `evidence/` into `secure/` (`secure/evidence/`), and restore `secure/evidence/` to `555`.\n3. Temporarily adjust `reports/incident_summary.txt` (`444`), append `Breach confirmed`, and restore `444`.\n4. Create `secure/forensics_report.txt` containing `Forensics Complete` with permission `600`.\n5. Append `Escalated to security team` to `reports/incident_summary.txt` and restore `444`.\n6. Do NOT touch `classified.txt` (`000`).",
+    "initialCwdLabel": "/breach_response",
+    "initialCwd": [
+      "breach_response"
+    ],
+    "inputVariability": "Log and incident IDs vary per seed.",
+    "restrictions": [
+      "Do NOT touch `classified.txt` (`000`).",
+      "Restore `555` on `secure/evidence/` and `444` on `reports/incident_summary.txt`."
+    ],
+    "expectedFinalState": "All 8 forensic directory, file content, and permission checks pass.",
+    "documentationSupport": [
+      "man cp",
+      "man mv",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "Copy, move with permission restore, 2 appends with permission restore, private `600` report, untouched `000` file"
+    ],
+    "datasetTemplate": "c2_breach_response",
+    "hints": {
+      "level1": "Remember that moving a directory (`evidence/`) requires write permission on `evidence/` itself.",
+      "level2": "Use `chmod 755 evidence` before `mv evidence secure`, then `chmod 555 secure/evidence`.",
+      "level3": "Follow each unlock -> action -> restore cycle cleanly without touching `classified.txt`."
+    },
+    "workedSolution": {
+      "commands": "cp evidence/log_dump.txt log_dump.txt\nchmod 755 evidence\nmv evidence secure\nchmod 555 secure/evidence\nchmod 644 reports/incident_summary.txt\necho \"Breach confirmed\" >> reports/incident_summary.txt\nchmod 444 reports/incident_summary.txt\necho \"Forensics Complete\" > secure/forensics_report.txt\nchmod 600 secure/forensics_report.txt\nchmod 644 reports/incident_summary.txt\necho \"Escalated to security team\" >> reports/incident_summary.txt\nchmod 444 reports/incident_summary.txt",
+      "reasoning": "Demonstrates safe temporary privilege elevation (`555 -> 755 -> 555` and `444 -> 644 -> 444`) while preserving `classified.txt` at `000`.",
+      "alternativeApproaches": "Using `chmod +w` / `chmod -w` works equivalently.",
+      "commonMistakes": "Attempting `mv evidence secure` while `evidence` is `555`, or overwriting with `>` instead of `>>`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-c15",
+    "number": 15,
+    "level": "C",
+    "levelLabel": "Level C \u2014 Advanced Contest Challenges",
+    "title": "Research Dataset Cleaning & Archival",
+    "difficulty": "Advanced",
+    "estimatedMinutes": 14,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Clean `/workspace/input/records.txt` into `/workspace/output/filtered.txt`: extract `priority` (case-insensitive), exclude `ignored` (case-insensitive), preserve original line numbers, sort reverse, save count in `output/total.txt`, and lock `output/filtered.txt` to `444`.",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Records and capitalization vary across datasets.",
+    "restrictions": [
+      "Preserve `input/records.txt` (`444`) and `locked/` (`555`)."
+    ],
+    "expectedFinalState": "`output/filtered.txt` (`444`) and `output/total.txt` match dynamically across hidden seeds.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "All output, sorting, counting, and permission checks pass"
+    ],
+    "datasetTemplate": "c3_research",
+    "hints": {
+      "level1": "Combine case-insensitive numbered match, exclusion, reverse sort, and line count.",
+      "level2": "Consult `man grep` and `man sort`.",
+      "level3": "Pipeline `grep -in priority input/records.txt | grep -iv ignored | sort -r > output/filtered.txt`, count, `chmod 444 output/filtered.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Ensures reproducible dataset cleaning pipelines work on unseen seeds without mutating raw inputs.",
+      "alternativeApproaches": "`wc -l output/filtered.txt > output/total.txt` is also valid.",
+      "commonMistakes": "Using `>` twice instead of creating `output/total.txt` separately."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-c16",
+    "number": 16,
+    "level": "C",
+    "levelLabel": "Level C \u2014 Advanced Contest Challenges",
+    "title": "System Admin Daemon Watchlist",
+    "difficulty": "Advanced",
+    "estimatedMinutes": 14,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Build the system admin watchlist from `input/records.txt`: create `output/`, match `priority` (case-insensitive) excluding `ignored`, preserve original line numbers, reverse sort to `output/filtered.txt`, record count in `output/total.txt`, and lock `output/filtered.txt` (`444`).",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Dataset varies dynamically per seed.",
+    "restrictions": [
+      "Keep `input/records.txt` (`444`) and `locked/` (`555`) untouched."
+    ],
+    "expectedFinalState": "Clean `output/filtered.txt` (`444`) and `output/total.txt`.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "All 6 checks pass across visible and hidden seeds"
+    ],
+    "datasetTemplate": "c4_daemon",
+    "hints": {
+      "level1": "Filter with `-in`, exclude with `-iv`, reverse sort with `-r`, count with `wc -l`, lock with `chmod 444`.",
+      "level2": "Check `man grep` and `man sort`.",
+      "level3": "Use pipes `|` to connect `grep`, `grep`, and `sort -r`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Applies full Unix pipeline composition cleanly.",
+      "alternativeApproaches": "`grep -n -i` instead of `-in`.",
+      "commonMistakes": "Hardcoding line numbers or counts."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-c17",
+    "number": 17,
+    "level": "C",
+    "levelLabel": "Level C \u2014 Advanced Contest Challenges",
+    "title": "Student Club Audit & Ledger Verification",
+    "difficulty": "Advanced",
+    "estimatedMinutes": 15,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Audit `input/records.txt` (`444`): create `output/`, extract `priority` (case-insensitive) excluding `ignored` with original line numbers, sort reverse into `output/filtered.txt`, save count to `output/total.txt`, and lock `output/filtered.txt` to `444`.",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Order and capitalization vary dynamically.",
+    "restrictions": [
+      "Do NOT modify `input/records.txt` or `locked/`."
+    ],
+    "expectedFinalState": "`output/filtered.txt` (`444`) and `output/total.txt` verified.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "All 6 invariants pass across seeds"
+    ],
+    "datasetTemplate": "c5_ledger",
+    "hints": {
+      "level1": "Compose `grep -in` -> `grep -iv` -> `sort -r` -> `>`.",
+      "level2": "Consult `man grep` & `man sort`.",
+      "level3": "Count lines of `output/filtered.txt` dynamically with `wc -l` and lock `444`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Reinforces generalizable pipeline design under read-only constraints.",
+      "alternativeApproaches": "Any valid combination of `grep`, `sort -r`, `wc -l`.",
+      "commonMistakes": "Forgetting to restore or set `444` on `output/filtered.txt`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-d18",
+    "number": 18,
+    "level": "D",
+    "levelLabel": "Level D \u2014 Comprehensive Practical Mock Contests",
+    "title": "Mock Contest 1: University Exam Cell Processing",
+    "difficulty": "Mock Contest",
+    "estimatedMinutes": 25,
+    "skills": [
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod",
+      "mkdir"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Practice Mock Contest simulating a timed university CLI evaluation. Process `/workspace/input/records.txt` (`444`) into `/workspace/output/filtered.txt` (case-insensitive `priority`, exclude `ignored`, preserve original line numbers, sort reverse, set `444`) and write the dynamic count to `/workspace/output/total.txt`. Preserve `input/records.txt` (`444`) and `locked/` (`555`).",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Hidden grading replays your script against 3 unseen seeded datasets.",
+    "restrictions": [
+      "No hardcoded outputs.",
+      "Do NOT touch `input/records.txt` or `locked/`."
+    ],
+    "expectedFinalState": "All visible and hidden seed checks pass cleanly.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "100% pass across current seed and 2 unseen hidden seeds"
+    ],
+    "datasetTemplate": "d1_exam_cell",
+    "hints": {
+      "level1": "Treat this as an unseen problem using the 10-Step Framework.",
+      "level2": "Consult `man grep`, `man sort`, `man wc`.",
+      "level3": "Verify `cat output/filtered.txt` and `ls -la output/` before submitting."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Full contest pipeline combining directory creation, multi-flag filtering, line-number preservation, reverse sorting, dynamic counting, and permission hardening.",
+      "alternativeApproaches": "`wc -l output/filtered.txt > output/total.txt` is equally accepted.",
+      "commonMistakes": "Hardcoding line numbers or failing to handle mixed case."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-d19",
+    "number": 19,
+    "level": "D",
+    "levelLabel": "Level D \u2014 Comprehensive Practical Mock Contests",
+    "title": "Mock Contest 2: Production Server Incident & Audit",
+    "difficulty": "Mock Contest",
+    "estimatedMinutes": 25,
+    "skills": [
+      "cp",
+      "mv",
+      "chmod",
+      "echo >>"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Practice Mock Contest simulating a live server forensics response under strict permission locks (`555`, `444`, `000`). Complete all 6 tasks in `/breach_response` while preserving `classified.txt` (`000`) and restoring all directory/file locks.",
+    "initialCwdLabel": "/breach_response",
+    "initialCwd": [
+      "breach_response"
+    ],
+    "inputVariability": "Hidden seeds change incident IDs and log dump contents.",
+    "restrictions": [
+      "Do NOT touch `classified.txt` (`000`).",
+      "Restore `555` on `secure/evidence/` and `444` on `reports/incident_summary.txt`."
+    ],
+    "expectedFinalState": "All 8 forensic tasks pass across visible and hidden seeds.",
+    "documentationSupport": [
+      "man cp",
+      "man mv",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "100% pass across all 3 seeded replays"
+    ],
+    "datasetTemplate": "c2_breach_response",
+    "hints": {
+      "level1": "Identify which directory/file permissions block `mv` and `>>`.",
+      "level2": "Consult `man chmod` and `man mv`.",
+      "level3": "Always restore `555` and `444` after each modification."
+    },
+    "workedSolution": {
+      "commands": "cp evidence/log_dump.txt log_dump.txt\nchmod 755 evidence\nmv evidence secure\nchmod 555 secure/evidence\nchmod 644 reports/incident_summary.txt\necho \"Breach confirmed\" >> reports/incident_summary.txt\nchmod 444 reports/incident_summary.txt\necho \"Forensics Complete\" > secure/forensics_report.txt\nchmod 600 secure/forensics_report.txt\nchmod 644 reports/incident_summary.txt\necho \"Escalated to security team\" >> reports/incident_summary.txt\nchmod 444 reports/incident_summary.txt",
+      "reasoning": "Tests careful permission elevation & restoration without leaking or corrupting `classified.txt`.",
+      "alternativeApproaches": "Relative `cd` navigation or direct paths both work.",
+      "commonMistakes": "Forgetting to unlock `evidence/` before `mv`, or overwriting `incident_summary.txt` with `>`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  },
+  {
+    "id": "cli-d20",
+    "number": 20,
+    "level": "D",
+    "levelLabel": "Level D \u2014 Comprehensive Practical Mock Contests",
+    "title": "Mock Contest 3: Cluster Log & Release Triage",
+    "difficulty": "Mock Contest",
+    "estimatedMinutes": 25,
+    "skills": [
+      "mkdir",
+      "grep -in",
+      "grep -iv",
+      "sort -r",
+      "wc -l",
+      "chmod"
+    ],
+    "prerequisites": [
+      {
+        "title": "C03 \u2014 How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "C03 \u2014 10-Step CLI Problem-Solving Framework",
+        "href": "/notes/03-terminal-cli/universal-cli-problem-solving"
+      }
+    ],
+    "scenario": "Practice Mock Contest testing end-to-end independent problem solving: process `/workspace/input/records.txt` (`444`), filter `priority` (case-insensitive), exclude `ignored` (case-insensitive), keep original line numbers, sort reverse into `output/filtered.txt` (`444`), write count to `output/total.txt`, and leave `input/` and `locked/` untouched.",
+    "initialCwdLabel": "/workspace",
+    "initialCwd": [
+      "workspace"
+    ],
+    "inputVariability": "Evaluated against 3 dynamically seeded datasets.",
+    "restrictions": [
+      "Preserve `input/records.txt` (`444`) and `locked/` (`555`)."
+    ],
+    "expectedFinalState": "All visible and hidden dataset assertions pass.",
+    "documentationSupport": [
+      "man grep",
+      "man sort",
+      "man wc",
+      "man chmod"
+    ],
+    "evaluationCriteria": [
+      "100% pass across current seed and 2 unseen hidden seeds"
+    ],
+    "datasetTemplate": "d3_cluster_triage",
+    "hints": {
+      "level1": "Break into atomic Unix steps using the 10-Step Framework.",
+      "level2": "Consult `man grep`, `man sort`, `man wc`, `man chmod`.",
+      "level3": "Test pipeline output before redirecting to `output/filtered.txt`."
+    },
+    "workedSolution": {
+      "commands": "mkdir -p output\ngrep -in \"priority\" input/records.txt | grep -iv \"ignored\" | sort -r > output/filtered.txt\ncat output/filtered.txt | wc -l > output/total.txt\nchmod 444 output/filtered.txt",
+      "reasoning": "Synthesizes manual discovery, piping, line-number preservation, sorting, counting, and permissions.",
+      "alternativeApproaches": "Equivalent multi-step intermediate-file solutions also pass.",
+      "commonMistakes": "Modifying `input/records.txt` or omitting `-i` / `-n` / `-v`."
+    },
+    "lessonLinks": [
+      {
+        "title": "CLI Fundamentals & Piping",
+        "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
+      },
+      {
+        "title": "How to Read Linux Manuals",
+        "href": "/notes/03-terminal-cli/reading-linux-manuals"
+      },
+      {
+        "title": "Filesystem & Permissions",
+        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+      }
+    ]
+  }
+]
