@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
+const optionalFields = ["snai-desk", "snai-doubts", "snai-last-lab"];
 const fields = [
+  ...optionalFields,
   "snai_evidence_v1",
   "snai_progress_v1",
   "snai_recall_v1",
@@ -99,9 +101,15 @@ export function Profile() {
         }
       } else {
         if (file && file.size > 12000000) throw Error();
-        const raw = file
-          ? await file.text()
-          : await (await fetch(url, { cache: "no-store" })).text();
+        const response = file ? null : await fetch(url, { cache: "no-store" });
+        if (response?.status === 404) {
+          S(
+            "No saved profile found for this name and passphrase on this computer.",
+          );
+          return;
+        }
+        if (response && !response.ok) throw Error();
+        const raw = file ? await file.text() : await response!.text();
         const data = JSON.parse(
           new TextDecoder().decode(
             await crypto.subtle.decrypt(
@@ -112,12 +120,17 @@ export function Profile() {
           ),
         );
         if (
-          !fields.every((k) => data[k] === null || typeof data[k] === "string")
+          !fields.every(
+            (k) =>
+              (optionalFields.includes(k) && data[k] === undefined) ||
+              data[k] === null ||
+              typeof data[k] === "string",
+          )
         )
           throw Error();
         if (
           !confirm(
-            "Restore this snapshot? It replaces study history, bookmarks, quiz scores and mock attempts in this browser. Save current work first.",
+            "Restore this snapshot? It replaces study history, dashboard preferences, doubt notes, bookmarks, quiz scores and mock attempts in this browser. Save current work first.",
           )
         )
           return;
@@ -129,7 +142,9 @@ export function Profile() {
           });
         }
         try {
-          replace(fields.map((k) => data[k]));
+          replace(
+            fields.map((k, i) => (data[k] === undefined ? old[i] : data[k])),
+          );
         } catch {
           replace(old);
           throw Error();
@@ -150,7 +165,8 @@ export function Profile() {
         Save or restore a study profile
       </summary>
       <p>
-        Guest progress stays in this browser. Save an encrypted snapshot on the
+        Snapshots include your doubt notes and dashboard preferences. Guest
+        progress stays in this browser. Save an encrypted snapshot on the
         computer running the preview, or download one to transfer progress
         between devices. Restore with the same name and passphrase. There is no
         password recovery or automatic sync. Draft scripts and active custom

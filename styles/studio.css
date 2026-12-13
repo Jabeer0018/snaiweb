@@ -325,8 +325,7 @@ html:has(.sMenu[open]) {
   background: #eee;
   border-radius: 50%;
 }
-.sWindow pre,
-.sModel {
+.sWindow pre {
   padding: 5% 9%;
   font: inherit;
   white-space: pre;
@@ -339,16 +338,12 @@ html:has(.sMenu[open]) {
   height: 78%;
   margin: auto;
 }
-.sModel div {
-  display: flex;
-  align-items: center;
-  gap: 4%;
-  margin-top: 4%;
-}
-.sModel i {
-  height: 5px;
-  background: #ccc;
-}
+ .sWindow{container-type:inline-size}
+.modelMap{padding:6% 8%;font:500 4.4cqw/1.4 var(--font-sans),sans-serif;display:grid;gap:3cqw}
+.modelMap strong{font-size:5.8cqw;letter-spacing:-.04em}
+.modelMap div{display:flex;align-items:center;gap:3cqw;border-top:1px solid #ffffff26;padding-top:2cqw}
+.modelMap span{font:3.3cqw var(--font-mono),monospace;color:#bebfc5}
+.sCarousel p.model-summary{max-width:min(52ch,82vw);text-wrap:balance}
 .snaiLanding h2 {
   font-weight: 700;
   text-transform: uppercase;

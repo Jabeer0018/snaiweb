@@ -6,7 +6,7 @@ const labs = [
   [
     "studio",
     "Model studio",
-    "Explore attention, bigrams, loss and reward with adjustable examples.",
+    "Model Studio is a guided introduction to how AI learns, makes predictions and improves with feedback.",
     dynamic(() => import("./ModelStudio")),
   ],
   [
@@ -104,12 +104,14 @@ export function VisualizersHub() {
           </button>
         ))}
       </div>
-      <p
-        className="border-l-2 border-foreground pl-4 text-sm"
-        aria-live="polite"
-      >
-        {prompt}
-      </p>
+      {key !== "studio" && (
+        <p
+          className="border-l-2 border-foreground pl-4 text-sm"
+          aria-live="polite"
+        >
+          {prompt}
+        </p>
+      )}
       <Lab />
     </div>
   );

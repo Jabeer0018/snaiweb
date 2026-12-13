@@ -1,8 +1,8 @@
-SNAI COURSE  |  CHARCOAL WORKSPACE
+SNAI COURSE  |  STUDY DESK
 
 1. Extract the entire ZIP before starting. Keep the out folder beside preview.mjs.
 2. Install Node.js 22 or 24 if you do not have it.
-3. On your Mac, open the extracted SNAI-Charcoal-Workspace folder in VS Code or Antigravity.
+3. On your Mac, open the extracted SNAI-Study-Desk folder in VS Code or Antigravity.
    Open Terminal > New Terminal and run
 
    node preview.mjs
@@ -16,7 +16,7 @@ and then up to 15 other ports. Each host and port has separate browser storage.
 Use the same browser and address to keep progress. On a Mac you can also run
 the included Start-SNAI.command launcher if the operating system permits.
 
-Charcoal Workspace
+Study Desk
 Use Playground to switch between Command Discovery, CLI labs, coding
 challenges, quizzes, visualizers and mock tests. Browse questions jumps
 to the bank. The difficulty filter groups levels 1–2, 3–4 and 5.
@@ -25,12 +25,14 @@ The ls shortcut fills the prompt. Press Enter to run the command.
 On a lesson, Focus mode hides the navigation and sidebars. Escape exits.
 The visualizer address now follows the selection, so reload keeps the lab.
 
-Charcoal Edition
-Scroll through the introduction, featured labs and study plan. Use the
-carousel arrows, swipe or focus an arrow and use Left and Right. Open Lab
-launches the selected activity. Menu opens the full directory and theme
-preferences. Press Escape to close it, or Command + K to search when closed.
-A new browser starts in dark mode. Your saved theme takes precedence.
+Dashboard
+Open Settings to add a display name and exam date. Progress shows your
+lesson checklist. Use the sidebar or phone menu to open each study area.
+Search with Command or Control + K. Your system theme is used unless you
+choose light or dark. The dashboard counts lessons marked complete, and
+accuracy uses the latest independent answer per recorded question.
+Use Settings to save an encrypted profile before moving to a new address.
+Coding drafts stay on this browser. Doubt notes can be copied for a tutor.
 The study plan uses this browser's reading history and scheduled reviews.
 
 Study Edition
@@ -63,3 +65,8 @@ Source editing
 For live edits run npm ci and npm run dev. Open the address printed by Next.js.
 Regenerate the bundled preview after edits with npm run build:preview.
 See README.md and VERIFICATION.md for tests, scope and limitations.
+
+Model Studio
+Choose Playground > Visualizers > Model studio.
+Each experiment includes an explanation, an activity and an ungraded
+question. Reset experiment restores the current example.

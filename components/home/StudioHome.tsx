@@ -9,7 +9,7 @@ const slides = [
   ["Playground", "Try a command. See what changes.", "/playground"],
   [
     "Model studio",
-    "Change the temperature. Watch the next word probabilities shift.",
+    "How does AI learn from examples? Change the training data and see why a model’s predictions change.",
     "/playground?tab=visualizers&lab=studio",
   ],
   [
@@ -29,15 +29,17 @@ function Preview({ id }: { id: number }) {
       {id === 0 ? (
         <pre>{"$ cat names.txt | sort\n\nAlice\nDev\nMaya"}</pre>
       ) : id === 1 ? (
-        <div className="sModel">
-          The sky is …
-          {["blue", "clear", "dark"].map((x, i) => (
-            <div key={x}>
-              {x}
-              <i style={{ width: [54, 29, 17][i] + "%" }} />
-              {[54, 29, 17][i]}%
-            </div>
-          ))}
+        <div className="modelMap">
+          <strong>How AI models work</strong>
+          <div>
+            <span>01</span>Learn patterns from data
+          </div>
+          <div>
+            <span>02</span>Predict what comes next
+          </div>
+          <div>
+            <span>03</span>Measure mistakes
+          </div>
         </div>
       ) : (
         <svg
@@ -114,7 +116,9 @@ function Carousel() {
       </div>
       <div aria-live="polite" aria-atomic="true">
         <h2>{name}</h2>
-        <p>{description}</p>
+        <p className={index === 1 ? "model-summary" : undefined}>
+          {description}
+        </p>
       </div>
       <Link className="sButton" href={url}>
         Open lab <ArrowUpRight />

@@ -80,9 +80,9 @@ with sync_playwright() as pw:
  assert evidence()['quiz-11-q01']['category']=='Concept'
  print("Encrypted profile save and restore passed")
  go('/')
- p.locator(".sPanel").wait_for()
+ p.locator(".deskGrid").wait_for()
  p.evaluate("localStorage.removeItem('snai_evidence_v1')")
  p.reload()
- assert 'question=count' in p.get_by_text("Start Challenge",exact=True).locator('..').get_attribute("href")
+ assert 'question=count' in p.locator(".plan a.task").first.get_attribute("href")
  assert not errors,errors
  print("Homepage target and browser error check passed")

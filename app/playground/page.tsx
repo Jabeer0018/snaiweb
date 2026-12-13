@@ -25,7 +25,7 @@ export default function PlaygroundPage() {
     <div className="lab-shell space-y-5">
       <header className="play-head">
         <div>
-          <p className="folio-label">03 &nbsp; / &nbsp; Practice studio</p>
+          <p className="folio-label">Hands-on practice</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Playground
           </h1>

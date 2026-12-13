@@ -129,8 +129,10 @@ export function PlaygroundClient({
   useEffect(() => {
     if (!activeId) return;
     try {
-      sessionStorage.setItem("snai_code_" + activeId, code);
-    } catch {}
+      localStorage.setItem("snai_code_" + activeId, code);
+    } catch {
+      window.dispatchEvent(new Event("snai-full"));
+    }
   }, [activeId, code]);
   useEffect(() => {
     if (!activeId) return;
@@ -151,11 +153,15 @@ export function PlaygroundClient({
       window.location.hash === "#labs"
     ) {
       setSection("visualizers");
+    } else {
+      setSection("discovery");
     }
 
     const diffParam = searchParams.get("difficulty");
     if (isValidDifficulty(diffParam)) {
       setDiffFilter(diffParam);
+    } else {
+      setDiffFilter("All");
     }
   }, [searchParams]);
 
@@ -264,7 +270,11 @@ export function PlaygroundClient({
     setLastCode(problem.id);
     try {
       sessionStorage.setItem("snai_last_code", problem.id);
-      setCode(sessionStorage.getItem("snai_code_" + problem.id) || "");
+      setCode(
+        localStorage.getItem("snai_code_" + problem.id) ??
+          sessionStorage.getItem("snai_code_" + problem.id) ??
+          "",
+      );
     } catch {
       setCode("");
     }
@@ -369,29 +379,45 @@ export function PlaygroundClient({
   const suggested =
     problems.find((p) => p.id === lastCode && !validSolvedSet.has(p.id)) ??
     problems.find((p) => !validSolvedSet.has(p.id));
+  const prompts = {
+    discovery:
+      "Use the manual to learn an unfamiliar command, then solve a file task.",
+    contest:
+      "Practise shell commands in a simulated filesystem. Each lab checks your result.",
+    coding:
+      "Write a script to solve a problem and run it against different inputs.",
+    quizzes:
+      "Choose a topic and check your understanding with multiple-choice questions.",
+    visualizers: "Change inputs and watch how a system or model responds.",
+    "mock-tests":
+      "Work through a timed paper, then review your answers and revisit weak topics.",
+  };
   const renderTabs = () => (
-    <div role="group" aria-label="Playground sections" className="lab-tabs">
-      {(
-        [
-          ["discovery", "Command Discovery", SquareTerminal],
-          ["contest", "CLI labs", Terminal],
-          ["coding", "Challenges", Code2],
-          ["quizzes", "Quizzes", BookOpen],
-          ["visualizers", "Visualizers", PanelsTopLeft],
-          ["mock-tests", "Mock Tests", ClipboardList],
-        ] as const
-      ).map(([id, label, Icon]) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={section === id}
-          onClick={() => selectSection(id)}
-        >
-          <Icon aria-hidden="true" size={17} />
-          {label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div role="group" aria-label="Playground sections" className="lab-tabs">
+        {(
+          [
+            ["discovery", "Command Discovery", SquareTerminal],
+            ["contest", "CLI labs", Terminal],
+            ["coding", "Challenges", Code2],
+            ["quizzes", "Quizzes", BookOpen],
+            ["visualizers", "Visualizers", PanelsTopLeft],
+            ["mock-tests", "Mock Tests", ClipboardList],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={section === id}
+            onClick={() => selectSection(id)}
+          >
+            <Icon aria-hidden="true" size={17} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="tab-purpose">{prompts[section]}</p>
+    </>
   );
   if (section === "discovery")
     return (

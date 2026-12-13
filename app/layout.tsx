@@ -1,25 +1,24 @@
 import "@/styles/study.css";
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "@/styles/globals.css";
 import "@/styles/interior.css";
 import { getAllModules, getSearchIndex } from "@/lib/content";
 import { AppShell } from "@/components/AppShell";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+import "@/styles/workspace.css";
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
 });
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/mono.woff2",
+  weight: "100 800",
   variable: "--font-mono",
   display: "swap",
 });
-
 export const metadata: Metadata = {
   title: {
     default: "SNAI. — Systems & AI Essentials",
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var theme = localStorage.getItem('snai-theme') || 'dark';
+    var theme = localStorage.getItem('snai-theme') || 'system';
     var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (isDark) {
       document.documentElement.classList.add('dark');

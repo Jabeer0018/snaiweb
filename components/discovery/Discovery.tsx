@@ -1,4 +1,5 @@
 "use client";
+import { Doubt } from "@/components/Doubt";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { recordBatch, get, put } from "@/lib/learning";
 import Link from "next/link";
@@ -415,6 +416,7 @@ export function LabPage() {
     }
     const viewed = get<Record<string, number>>("snai_levels_1", {});
     if (!viewed[q.id]) put("snai_levels_1", { ...viewed, [q.id]: 1 });
+    if (mode !== "Exam") put("snai-last-lab", { id: q.id, mode });
     document.title = q.title + " · " + mode + " | SNAI";
     const open = read<Session | null>(key + "_open", null),
       saved = read<{ draft: string } | null>(draftKey(q.id, mode), null, true);
@@ -904,6 +906,13 @@ function Workspace({
               datasets.
             </li>
           </ul>
+          {!exam && (
+            <Doubt
+              key={q.id}
+              id={"lab-" + q.id}
+              title={q.title + " — " + q.brief}
+            />
+          )}
           {mode === "Guided" && (
             <details>
               <summary>How to navigate the manual</summary>

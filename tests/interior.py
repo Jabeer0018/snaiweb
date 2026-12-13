@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  c.set_default_timeout(6000)
  p.goto(url+'/')
- p.locator('.sNav a[href="/playground"]').click()
+ p.locator('.rail a[href="/playground"]').click()
  p.locator('.dc-bank').wait_for()
  assert p.locator('.lab-tabs button').count()==6
  for mode,count in [('Easy',14),('Medium',12),('Hard',4)]:

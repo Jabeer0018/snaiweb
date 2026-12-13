@@ -24,7 +24,15 @@ export function getBookmarks(): BookmarkItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(BOOKMARKS_KEY);
-    return raw ? (JSON.parse(raw) as BookmarkItem[]) : [];
+    const list = raw && JSON.parse(raw);
+    return Array.isArray(list)
+      ? list.filter(
+          (x) =>
+            x &&
+            typeof x.href === "string" &&
+            /^\/(notes|commands)\//.test(x.href),
+        )
+      : [];
   } catch {
     return [];
   }
@@ -41,7 +49,12 @@ export function toggleBookmark(item: Omit<BookmarkItem, "savedAt">): boolean {
   const next = exists
     ? current.filter((b) => b.id !== item.id)
     : [{ ...item, savedAt: new Date().toISOString() }, ...current];
-  window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+  } catch {
+    window.dispatchEvent(new Event("snai-full"));
+    return exists;
+  }
   window.dispatchEvent(new Event("snai-storage-change"));
   return !exists;
 }
@@ -50,13 +63,23 @@ export function getReadingProgress(): ReadingProgressItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(PROGRESS_KEY);
-    return raw ? (JSON.parse(raw) as ReadingProgressItem[]) : [];
+    const list = raw && JSON.parse(raw);
+    return Array.isArray(list)
+      ? list.filter(
+          (x) =>
+            x &&
+            typeof x.href === "string" &&
+            /^\/(notes|commands)\//.test(x.href),
+        )
+      : [];
   } catch {
     return [];
   }
 }
 
-export function recordTopicVisit(item: Omit<ReadingProgressItem, "lastVisitedAt" | "completed">) {
+export function recordTopicVisit(
+  item: Omit<ReadingProgressItem, "lastVisitedAt" | "completed">,
+) {
   if (typeof window === "undefined") return;
   const current = getReadingProgress();
   const existing = current.find((p) => p.id === item.id);
@@ -65,8 +88,13 @@ export function recordTopicVisit(item: Omit<ReadingProgressItem, "lastVisitedAt"
     completed: existing?.completed ?? false,
     lastVisitedAt: new Date().toISOString(),
   };
-  const next = [updated, ...current.filter((p) => p.id !== item.id)].slice(0, 50);
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+  const next = [updated, ...current.filter((p) => p.id !== item.id)];
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+  } catch {
+    window.dispatchEvent(new Event("snai-full"));
+    return false;
+  }
   window.dispatchEvent(new Event("snai-storage-change"));
 }
 
@@ -77,9 +105,14 @@ export function toggleTopicCompleted(id: string): boolean {
   if (!existing) return false;
   const nextCompleted = !existing.completed;
   const next = current.map((p) =>
-    p.id === id ? { ...p, completed: nextCompleted } : p
+    p.id === id ? { ...p, completed: nextCompleted } : p,
   );
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+  } catch {
+    window.dispatchEvent(new Event("snai-full"));
+    return false;
+  }
   window.dispatchEvent(new Event("snai-storage-change"));
   return nextCompleted;
 }
@@ -87,12 +120,17 @@ export function toggleTopicCompleted(id: string): boolean {
 export type ThemePreference = "dark" | "light" | "system";
 
 export function getStoredTheme(): ThemePreference {
-  if (typeof window === "undefined") return "dark";
-  const stored = window.localStorage.getItem(THEME_KEY);
+  if (typeof window === "undefined") return "system";
+  let stored;
+  try {
+    stored = window.localStorage.getItem(THEME_KEY);
+  } catch {
+    return "system";
+  }
   if (stored === "light" || stored === "dark" || stored === "system") {
     return stored;
   }
-  return "dark";
+  return "system";
 }
 
 export function applyThemePreference(pref: ThemePreference) {
@@ -107,7 +145,11 @@ export function applyThemePreference(pref: ThemePreference) {
 
 export function setStoredTheme(theme: ThemePreference) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(THEME_KEY, theme);
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    window.dispatchEvent(new Event("snai-full"));
+  }
   applyThemePreference(theme);
   window.dispatchEvent(new Event("snai-theme-change"));
 }

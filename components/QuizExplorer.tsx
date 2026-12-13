@@ -1,4 +1,5 @@
 "use client";
+import { Doubt } from "@/components/Doubt";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -607,7 +608,7 @@ export function QuizExplorer({ quizzes }: QuizExplorerProps) {
           </div>
         )}
 
-        {/* Prev / Next */}
+        <Doubt key={currentQ.id} id={currentQ.id} title={currentQ.question} />
         <div className="flex flex-wrap gap-2 items-center justify-between border-t border-border pt-4">
           <button
             type="button"

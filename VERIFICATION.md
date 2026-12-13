@@ -1,3 +1,27 @@
+# Study Desk release
+
+The dashboard and sidebar replace the old homepage and carousel. Historical results below describe earlier releases only.
+
+## Checks for this build
+
+- Production export, TypeScript and link validation. The export has 156 HTML documents and 153 different internal link paths.
+- Run npm test for command, grading, alternative solution, syllabus and assessment checks.
+- Run python tests/preview.py to exercise a port conflict, the health endpoint and snapshot preservation on a malformed upload.
+- Start node preview.mjs and set TEST_URL to its printed address without a trailing slash. With Python Playwright and Chromium available, run the files in tests individually. Set CHROMIUM_PATH if using a standalone browser.
+- dashboard.py covers the system theme, sidebar, mobile menu, countdown and real lesson completion. studio.py covers search, resume, due review and doubt notes. interior.py covers 17 routes in both themes at five widths. study.py checks quiz retry, exam timing and encrypted restore. Use a temporary home directory for study.py because the preview writes a test profile. discovery.py exercises the terminal. labs.py checks coding and visualizers. model.py opens the seven AI experiments.
+
+## Scope
+
+Progress belongs to the local browser and origin. An encrypted profile is a manual snapshot. The terminal simulates a subset of shell behavior. This is a practice tool. The preview is loopback-only and is not a hosted assessment service. Browser tests used Chromium. Mac Safari and classroom usability remain unverified.
+
+---
+
+# Historical results
+
+# Model Studio verification
+
+The production export passed tests/model.py in Chromium for all seven guided experiments at 320, 390, 768 and 1366 pixels. Correct and incorrect feedback, lesson links, the homepage entry and live controls passed. The earlier Charcoal Workspace record follows.
+
 # Charcoal Workspace verification
 
 Next production export, lint and type checks passed. Browser tests used Chromium. No physical Safari test.
