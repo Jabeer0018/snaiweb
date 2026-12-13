@@ -1,5 +1,6 @@
 "use client";
 
+import { Folio } from "@/components/Folio";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -37,7 +38,7 @@ export default function SavedPage() {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-3 border-b border-border pb-8">
+      <header className="folio space-y-3 border-b border-border pb-8">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
           Local Study Workspace
         </p>
@@ -48,6 +49,7 @@ export default function SavedPage() {
           Bookmarked topics, commands, and your local reading progress. Stored
           in your browser without requiring an account.
         </p>
+        <Folio index={6} />
       </header>
 
       {/* Bookmarks */}
@@ -140,9 +142,9 @@ export default function SavedPage() {
                 <div className="min-w-0 flex-1">
                   <Link
                     href={item.href}
-                    className="group inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
+                    className="group flex min-w-0 items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
                   >
-                    <span className="truncate">{item.title}</span>
+                    <span className="min-w-0 break-words">{item.title}</span>
                     <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                   </Link>
                   <p className="truncate text-xs text-subtle">
@@ -156,7 +158,7 @@ export default function SavedPage() {
                   onClick={() => toggleTopicCompleted(item.id)}
                   className={
                     item.completed
-                      ? "inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400"
+                      ? "inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
                       : "inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-muted hover:text-foreground"
                   }
                 >

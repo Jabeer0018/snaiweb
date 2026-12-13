@@ -1,3 +1,7 @@
+import {ReadingMode} from "@/components/ReadingMode";
+import { AiPractice } from "@/components/AiPractice";
+import series from "@/content/ai-lessons.json";
+import prompts from "@/content/lesson-prompts.json";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, Clock } from "lucide-react";
@@ -21,7 +25,7 @@ export function generateStaticParams() {
     m.topics.map((t) => ({
       moduleSlug: m.slug,
       topicSlug: t.slug,
-    }))
+    })),
   );
 }
 
@@ -49,7 +53,11 @@ export default async function TopicPage({
   if (!topic) notFound();
 
   const { prev, next } = getAdjacentTopics(moduleSlug, topicSlug);
-  const knowledgeChecks = getModuleKnowledgeChecks(moduleSlug);
+  const lesson = series.find((x) => x.slug === topicSlug);
+  const knowledgeChecks = getModuleKnowledgeChecks(moduleSlug).filter(
+    (q) => !q.topic || q.topic === topicSlug,
+  );
+  const prompt = prompts[topicSlug as keyof typeof prompts];
   const topicHref = `/notes/${moduleSlug}/${topicSlug}`;
 
   return (
@@ -64,7 +72,10 @@ export default async function TopicPage({
             Dashboard
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-subtle" />
-          <Link href="/notes" className="hover:text-foreground transition-colors">
+          <Link
+            href="/notes"
+            className="hover:text-foreground transition-colors"
+          >
             Course Notes
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-subtle" />
@@ -124,13 +135,73 @@ export default async function TopicPage({
         </header>
 
         {/* Content */}
-        <MarkdownRenderer content={topic.content} />
+        <nav
+          aria-label="Lesson sections"
+          className="flex flex-wrap gap-2 border-b border-border pb-5 text-sm"
+        >
+          <ReadingMode/>
+          <a
+            href="#read"
+            className="rounded-full bg-foreground px-4 py-2 text-background"
+          >
+            01 · Read
+          </a>
+          {knowledgeChecks.length > 0 && (
+            <a
+              href="#recall"
+              className="rounded-full border border-border px-4 py-2 hover:bg-surface"
+            >
+              02 · Test yourself
+            </a>
+          )}
+          <Link
+            href="/revision"
+            className="rounded-full border border-border px-4 py-2 hover:bg-surface"
+          >
+            Revision plan ↗
+          </Link>
+        </nav>
+        {prompt && (
+          <section className="space-y-3 rounded-2xl border border-border bg-surface p-5">
+            <p className="font-mono text-xs uppercase tracking-wide text-muted">
+              Predict before reading
+            </p>
+            <details className="group">
+              <summary className="cursor-pointer text-lg font-semibold">
+                {prompt[0]}
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed">{prompt[1]}</p>
+            </details>
+            <p className="text-sm leading-relaxed text-muted">{prompt[2]}</p>
+            <Link
+              href={
+                lesson
+                  ? "/playground?tab=quizzes&quiz=" + lesson.quiz
+                  : prompt[3] === "contest" || prompt[3] === "quizzes"
+                    ? "/playground?tab=" + prompt[3]
+                    : "/playground?tab=visualizers&lab=" + prompt[3]
+              }
+              className="inline-block text-sm font-medium underline underline-offset-4"
+            >
+              {lesson ? "Open this lesson’s quiz →" : "Open related practice →"}
+            </Link>
+          </section>
+        )}
+        <div id="read" className="scroll-mt-24">
+          <MarkdownRenderer content={topic.content} />
+        </div>
 
         {/* In-Lesson Interactive Experiment */}
-        <LessonInteractiveLab moduleSlug={moduleSlug} />
+        {lesson ? (
+          <AiPractice key={topicSlug} slug={topicSlug} />
+        ) : (
+          <LessonInteractiveLab moduleSlug={moduleSlug} />
+        )}
 
         {/* Progressive Knowledge Checks (Beginner / Intermediate / Advanced) */}
-        <LessonKnowledgeChecks questions={knowledgeChecks} />
+        <div id="recall" className="scroll-mt-24">
+          <LessonKnowledgeChecks questions={knowledgeChecks} />
+        </div>
 
         {/* Prev / Next Navigation */}
         <nav

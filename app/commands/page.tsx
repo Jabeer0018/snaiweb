@@ -1,3 +1,4 @@
+import { Folio } from "@/components/Folio";
 import { getAllCommands } from "@/lib/content";
 import { CommandExplorer } from "@/components/CommandExplorer";
 
@@ -12,7 +13,7 @@ export default function CommandsPage() {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-3 border-b border-border pb-8">
+      <header className="folio space-y-3 border-b border-border pb-8">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
           Developer Reference · {commands.length} Verified Commands
         </p>
@@ -20,9 +21,10 @@ export default function CommandsPage() {
           Command Library
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Search by command name, flag, purpose, category, or module. Inspect
-          syntax, before-and-after states, common mistakes, and manual references.
+          Find a command or flag, check its syntax and try it in a temporary
+          terminal.
         </p>
+        <Folio index={2} />
       </header>
 
       <CommandExplorer commands={commands} />

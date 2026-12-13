@@ -36,15 +36,15 @@ export function Navbar({ onOpenMobileNav, onOpenSearch }: NavbarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 h-[62px] border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+        "interior-nav sticky top-0 z-30 h-[62px] border-b transition-[background-color,border-color,backdrop-filter] duration-300",
         scrolled
           ? "border-border bg-background/95 backdrop-blur-md"
           : "border-border/70 bg-background/95 backdrop-blur-sm"
       )}
     >
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-1 px-2 min-[360px]:gap-3 min-[360px]:px-4 sm:px-8 lg:px-10">
         {/* Left: Brand + Subtitle */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <button
             type="button"
             onClick={onOpenMobileNav}
@@ -54,11 +54,11 @@ export function Navbar({ onOpenMobileNav, onOpenSearch }: NavbarProps) {
             <Menu className="h-4 w-4" />
           </button>
 
-          <Link
+          <Link aria-label="SNAI home"
             href="/"
             className="flex shrink-0 items-center gap-3 text-foreground transition-opacity hover:opacity-80"
           >
-            <span className="text-xl font-bold tracking-[-0.04em]">SNAI.</span>
+            <span aria-label="SNAI" className="text-lg leading-[0.86] font-bold tracking-[-0.04em]">SN<br/>AI</span>
             <span className="hidden whitespace-nowrap border-l border-border pl-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-subtle xl:inline-block">
               Systems &amp; AI Essentials
             </span>
@@ -104,12 +104,12 @@ export function Navbar({ onOpenMobileNav, onOpenSearch }: NavbarProps) {
         </nav>
 
         {/* Right: Search, Saved, Theme */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Search course content"
-            className="flex h-9 items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground sm:w-48 sm:justify-between"
+            className="flex h-9 items-center gap-2 rounded-full border border-border bg-surface px-2.5 sm:px-3.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground sm:w-48 sm:justify-between"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" aria-hidden="true" />

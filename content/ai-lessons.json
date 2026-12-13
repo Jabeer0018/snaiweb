@@ -1,0 +1,42 @@
+[
+  {
+    "module": "18-transformers",
+    "title": "How a Transformer reads a sentence",
+    "description": "Trace a pronoun through attention, positional information and next-token prediction.",
+    "slug": "attention-and-transformers",
+    "quiz": "quiz-11",
+    "href": "/notes/18-transformers/attention-and-transformers"
+  },
+  {
+    "module": "19-bigrams-benchmarks",
+    "title": "How a language model learns from pairs",
+    "description": "Build a bigram table, calculate probabilities and see why a model can generate an unseen sentence.",
+    "slug": "training-and-bigrams",
+    "quiz": "quiz-12",
+    "href": "/notes/19-bigrams-benchmarks/training-and-bigrams"
+  },
+  {
+    "module": "19-bigrams-benchmarks",
+    "title": "Perplexity, hallucinations and benchmarks",
+    "description": "Calculate a surprise score, compare two marking schemes and audit a benchmark claim.",
+    "slug": "perplexity-and-benchmarks",
+    "quiz": "quiz-13",
+    "href": "/notes/19-bigrams-benchmarks/perplexity-and-benchmarks"
+  },
+  {
+    "module": "20-machine-learning",
+    "title": "What does it mean for a machine to learn?",
+    "description": "Define a prediction task, take a gradient step and spot overfitting on unseen examples.",
+    "slug": "models-and-learning",
+    "quiz": "quiz-14",
+    "href": "/notes/20-machine-learning/models-and-learning"
+  },
+  {
+    "module": "20-machine-learning",
+    "title": "From learning signals to AI agents",
+    "description": "Compare four learning methods, trace a reward loop and follow a prompt through latent diffusion.",
+    "slug": "learning-signals-and-agents",
+    "quiz": "quiz-15",
+    "href": "/notes/20-machine-learning/learning-signals-and-agents"
+  }
+]

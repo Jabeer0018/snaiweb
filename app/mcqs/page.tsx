@@ -1,10 +1,12 @@
+import {Folio} from "@/components/Folio";
+import { Suspense } from "react";
 import { getAllTheoryQuizzes } from "@/lib/content";
 import { QuizExplorer } from "@/components/QuizExplorer";
 
 export const metadata = {
   title: "Theory Quizzes",
   description:
-    "10 interactive theory quizzes (16 tricky MCQs each) covering all SNAI Course modules.",
+    "15 interactive theory quizzes with 210 questions covering all SNAI Course modules.",
 };
 
 export default function McqsPage() {
@@ -12,17 +14,16 @@ export default function McqsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2 border-b border-border pb-5">
+      <header className="folio space-y-2 border-b border-border pb-5">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Theory Quizzes
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          10 topic-based quizzes (16 tricky Easy, Medium, and Hard MCQs per
-          quiz) with instant explanations and score tracking.
+          {quizzes.length} topic quizzes from Easy to Hard with instant explanations and score tracking.
         </p>
-      </header>
+      <Folio index={3}/></header>
 
-      <QuizExplorer quizzes={quizzes} />
+      <Suspense fallback={<p>Loading quizzes…</p>}><QuizExplorer quizzes={quizzes} /></Suspense>
     </div>
   );
 }

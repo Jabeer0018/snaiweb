@@ -1,3 +1,4 @@
+import { Folio } from "@/components/Folio";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -34,7 +35,7 @@ const OFFICIAL_DOCS = [
     description:
       "Complete reference for commits, branching, merging, rebasing, and remote GitHub workflows.",
     href: "https://git-scm.com/doc",
-    internalHref: "/notes/09-git-version-control",
+    internalHref: "/notes/09-git-github",
     internalLabel: "Open Git Module Notes",
   },
   {
@@ -66,7 +67,7 @@ export default function ResourcesPage() {
   return (
     <div className="space-y-14">
       {/* Header */}
-      <header className="space-y-4 border-b border-border pb-8">
+      <header className="folio space-y-4 border-b border-border pb-8">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
           Academic Archive · Papers, Documentation &amp; Materials
         </p>
@@ -74,9 +75,9 @@ export default function ResourcesPage() {
           Resources &amp; Research Papers
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
-          Foundational computer science and AI papers from Turing (1936) to GPT-3
-          (2020), structured study guides, official documentation references, and
-          supplementary learning materials.
+          Foundational computer science and AI papers from Turing (1936) to
+          GPT-3 (2020), structured study guides, official documentation
+          references, and supplementary learning materials.
         </p>
 
         {/* Quick Category Anchors */}
@@ -106,6 +107,7 @@ export default function ResourcesPage() {
             <span>Supplementary Study Materials</span>
           </a>
         </nav>
+        <Folio index={5} />
       </header>
 
       {/* SECTION 1: FOUNDATIONAL RESEARCH PAPERS */}
@@ -145,7 +147,8 @@ export default function ResourcesPage() {
                   {paper.year}
                 </span>
                 <span className="mt-1 block text-[11px] leading-snug text-muted group-hover:text-foreground">
-                  #{paper.order} {paper.authors.split(",")[0].split(" ").slice(-1)[0]}
+                  #{paper.order}{" "}
+                  {paper.authors.split(",")[0].split(" ").slice(-1)[0]}
                 </span>
               </Link>
             ))}
@@ -156,12 +159,14 @@ export default function ResourcesPage() {
         {[
           {
             title: "Act I — Foundations (1936–1978)",
-            subtitle: "Module C15 · Computability, Information, Networks & Logic",
+            subtitle:
+              "Module C15 · Computability, Information, Networks & Logic",
             items: act1,
           },
           {
             title: "Act II — From Training to Scale (1986–2020)",
-            subtitle: "Module C16 · Neural Networks, Attention & Large Language Models",
+            subtitle:
+              "Module C16 · Neural Networks, Attention & Large Language Models",
             items: act2,
           },
         ].map((group) => (
@@ -176,18 +181,21 @@ export default function ResourcesPage() {
               </span>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {group.items.map((paper) => (
                 <div
                   key={paper.slug}
-                  className="flex flex-col justify-between rounded-2xl border border-border bg-elevated p-6 transition-colors hover:border-border-strong hover:bg-surface"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-border bg-elevated p-6 transition-colors hover:border-border-strong hover:bg-surface"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 font-mono text-xs text-subtle">
                       <span>
-                        PAPER {String(paper.order).padStart(2, "0")} · {paper.year}
+                        PAPER {String(paper.order).padStart(2, "0")} ·{" "}
+                        {paper.year}
                       </span>
-                      <span className="truncate">{paper.venue}</span>
+                      <span className="min-w-0 text-right text-[11px] leading-snug">
+                        {paper.venue}
+                      </span>
                     </div>
 
                     <h4 className="text-lg font-semibold leading-snug tracking-[-0.015em] text-foreground">
@@ -221,7 +229,10 @@ export default function ResourcesPage() {
                       className="inline-flex items-center gap-1.5 font-medium text-foreground hover:underline"
                     >
                       <span>Read full study guide</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
                     </Link>
                     <Link
                       href={paper.moduleHref}
@@ -238,7 +249,10 @@ export default function ResourcesPage() {
       </section>
 
       {/* SECTION 2: OFFICIAL DOCUMENTATION */}
-      <section id="documentation" className="scroll-mt-24 space-y-6 border-t border-border pt-12">
+      <section
+        id="documentation"
+        className="scroll-mt-24 space-y-6 border-t border-border pt-12"
+      >
         <div className="space-y-1.5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
             Technical Standards
@@ -248,11 +262,11 @@ export default function ResourcesPage() {
           </h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {OFFICIAL_DOCS.map((doc) => (
             <div
               key={doc.title}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-elevated p-5 transition-colors hover:border-border-strong"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-border bg-elevated p-5 transition-colors hover:border-border-strong"
             >
               <div className="space-y-2">
                 <span className="inline-block rounded border border-border bg-background px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-subtle">
@@ -288,7 +302,10 @@ export default function ResourcesPage() {
       </section>
 
       {/* SECTION 3: COURSE ARCHIVE & STUDY MATERIALS */}
-      <section id="materials" className="scroll-mt-24 space-y-6 border-t border-border pt-12">
+      <section
+        id="materials"
+        className="scroll-mt-24 space-y-6 border-t border-border pt-12"
+      >
         <div className="space-y-1.5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
             Supplementary Study Materials
@@ -299,7 +316,7 @@ export default function ResourcesPage() {
         </div>
 
         {resources.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {resources.map((res) => (
               <a
                 key={res.id}
@@ -313,10 +330,16 @@ export default function ResourcesPage() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded border border-border bg-background px-2 py-0.5 font-mono text-[11px] uppercase text-muted">
-                      <FileText className="h-3 w-3 text-foreground" aria-hidden="true" />
+                      <FileText
+                        className="h-3 w-3 text-foreground"
+                        aria-hidden="true"
+                      />
                       {res.type}
                     </span>
-                    <ExternalLink className="h-3.5 w-3.5 text-subtle group-hover:text-foreground" aria-hidden="true" />
+                    <ExternalLink
+                      className="h-3.5 w-3.5 text-subtle group-hover:text-foreground"
+                      aria-hidden="true"
+                    />
                   </div>
                   <h3 className="mt-3 text-base font-semibold text-foreground group-hover:underline">
                     {res.title}
@@ -326,7 +349,9 @@ export default function ResourcesPage() {
                   </p>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-subtle">
-                  <span>{res.moduleTitle || res.source || "Course resource"}</span>
+                  <span>
+                    {res.moduleTitle || res.source || "Course resource"}
+                  </span>
                   {res.addedAt && <span>{formatDate(res.addedAt)}</span>}
                 </div>
               </a>
@@ -334,7 +359,7 @@ export default function ResourcesPage() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Link
             href="/revision"
             className="group rounded-2xl border border-border bg-elevated p-5 transition-colors hover:border-border-strong hover:bg-surface"
@@ -346,7 +371,8 @@ export default function ResourcesPage() {
               Cheat Sheets &amp; Concept Comparisons
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              High-yield exam summaries, definitions, and side-by-side technical comparisons.
+              High-yield exam summaries, definitions, and side-by-side technical
+              comparisons.
             </p>
           </Link>
 
@@ -361,7 +387,8 @@ export default function ResourcesPage() {
               Five Foundational Papers (1936–1978)
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Complete lecture notes with expandable comparison tables and active recall checks.
+              Complete lecture notes with expandable comparison tables and
+              active recall checks.
             </p>
           </Link>
 
@@ -376,7 +403,8 @@ export default function ResourcesPage() {
               Next Five Papers (1986–2020)
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              From backpropagation and PageRank to AlexNet, Transformers, and GPT-3.
+              From backpropagation and PageRank to AlexNet, Transformers, and
+              GPT-3.
             </p>
           </Link>
         </div>

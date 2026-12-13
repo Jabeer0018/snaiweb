@@ -2,16 +2,16 @@
   "id": "mock-10",
   "number": 10,
   "title": "Mock Test 10",
-  "subtitle": "Capstone Comprehensive SNAI Assessment",
+  "subtitle": "Final simulation · Mixed systems and AI",
   "difficultyLabel": "Advanced",
-  "totalQuestions": 35,
-  "maxPoints": 124,
+  "totalQuestions": 40,
+  "maxPoints": 144,
   "recommendedMinutes": 75,
   "passages": [
     {
       "id": "mock-10-cs1",
       "title": "Case Study 1: GPU Inference Node Deployment",
-      "content": "The GPU Inference Node Deployment (Node #10) runs GNU/Linux on an embedded ARM board with `640 KiB` of RAM and a read-only flash boot partition. It captures `520 \u00d7 240` 8-bit RGB status snapshots, logs ASCII sensor tags (`'A' = 65`), and transmits JSON payloads over HTTPS to a central campus server. Inside the lab room, `30` terminals connect to a managed Switch (using MAC addresses), which links to a Router (using IPv4 `192.168.10.1`).",
+      "content": "The GPU Inference Node Deployment (Node #10) runs GNU/Linux on an embedded ARM board with `640 KiB` of RAM and a read-only flash boot partition. It captures `520 × 240` RGB with 8 bits per channel status snapshots, logs ASCII sensor tags (`'A' = 65`), and transmits JSON payloads over HTTPS to a central campus server. Inside the lab room, `30` terminals connect to a managed Switch (using MAC addresses), which links to a Router (using IPv4 `192.168.10.1`).",
       "tables": [
         {
           "caption": "Node #10 Specifications",
@@ -28,7 +28,7 @@
             ],
             [
               "Snapshot",
-              "520 \u00d7 240 RGB",
+              "520 × 240 RGB",
               "3 bytes per pixel (uncompressed)"
             ],
             [
@@ -89,9 +89,33 @@
   ],
   "questions": [
     {
-      "id": "mock-10-q01",
-      "testId": "mock-10",
+      "question": "Which chronological order of the first 5 papers (1936–1978) is exact?",
+      "options": [
+        "Turing -> Shannon -> Rosenblatt -> Minsky & Papert -> Lamport",
+        "Turing -> Rosenblatt -> Shannon -> Minsky & Papert -> Lamport",
+        "Turing -> Shannon -> Minsky & Papert -> Rosenblatt -> Lamport",
+        "Shannon -> Turing -> Rosenblatt -> Lamport -> Minsky & Papert"
+      ],
+      "correctAnswer": 0,
+      "explanation": "1936 Turing -> 1948 Shannon -> 1958 Rosenblatt -> 1969 Minsky & Papert -> 1978 Lamport.",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q15",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Advanced",
       "number": 1,
+      "id": "mock-10-q01",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "id": "mock-10-q02",
+      "testId": "mock-10",
+      "number": 2,
       "type": "mcq",
       "primaryConcept": "System Logs & Privacy (C12)",
       "secondaryConcepts": [
@@ -103,29 +127,389 @@
       "question": "A student runs log show --last 2h > debug.txt on macOS to investigate why their laptop woke up at 3:00 a.m. Before pushing debug.txt to a public GitHub repository for peer review, what is the critical Step 5 check taught in Lecture 12?",
       "codeBlock": null,
       "options": [
-        "Compress debug.txt with gzip so GitHub accepts the commit",
-        "Inspect and redact Personally Identifiable Information (usernames, hostnames, MAC/IP addresses, Wi-Fi SSIDs) from the log lines",
+        "Run chmod 444 debug.txt so GitHub marks the file read-only on remote",
         "Convert the file to .md so git diff renders timestamps cleanly",
-        "Run chmod 444 debug.txt so GitHub marks the file read-only on remote"
+        "Compress debug.txt with gzip so GitHub accepts the commit",
+        "Inspect and redact Personally Identifiable Information (usernames, hostnames, MAC/IP addresses, Wi-Fi SSIDs) from the log lines"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 3,
       "explanation": "System logs routinely record machine hostnames, local usernames, Wi-Fi SSIDs, and IP/MAC addresses. Worksheet 12a emphasizes inspecting and redacting identifying information before sharing or committing logs.",
       "incorrectOptionExplanations": [
-        "Compressing with `gzip` does not remove sensitive PII; anyone cloning the repo can decompress it.",
-        "Correct \u2014 redacting PII prevents leaking private machine, network, and user identifiers.",
+        "`chmod 444` only sets local read-only permissions; GitHub commits remain publicly readable.",
         "File extension changes do not sanitize sensitive values inside log lines.",
-        "`chmod 444` only sets local read-only permissions; GitHub commits remain publicly readable."
+        "Compressing with `gzip` does not remove sensitive PII; anyone cloning the repo can decompress it.",
+        "Correct — redacting PII prevents leaking private machine, network, and user identifiers."
       ],
       "noteRef": {
-        "title": "C12 \u2014 System Logs & Privacy",
+        "title": "C12 — System Logs & Privacy",
         "href": "/notes/12-system-logs-releases/system-logs-and-analysis"
       },
       "sourceRef": "worksheet-12a.pdf (Lecture 12, Step 5)"
     },
     {
-      "id": "mock-10-q02",
+      "question": "What are the default permissions of a newly created file via `touch hello.txt`?",
+      "options": [
+        "`000` (`---------`)",
+        "`644` (`rw-r--r--`) — NOT executable by default",
+        "`755` (`rwxr-xr-x`)",
+        "`777` (`rwxrwxrwx`)"
+      ],
+      "correctAnswer": 1,
+      "explanation": "New files default to `644` (`rw-r--r--`) so they are not accidentally executable.",
+      "primaryConcept": "The OS & the Filesystem",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-04-q03",
+      "noteRef": {
+        "title": "C06 — The OS & the Filesystem",
+        "href": "/notes/06-os-filesystem"
+      },
+      "difficulty": "Foundational",
+      "number": 3,
+      "id": "mock-10-q03",
+      "points": 2,
       "testId": "mock-10",
-      "number": 2,
+      "type": "mcq"
+    },
+    {
+      "question": "What three ingredients came together in AlexNet (2012)?",
+      "options": [
+        "HTML, CSS, and JavaScript",
+        "Hubs, Switches, and Routers",
+        "Turing machines, ELIZA, and Lamport clocks",
+        "Deep multilayer networks, large labelled data (ImageNet), and parallel GPUs"
+      ],
+      "correctAnswer": 3,
+      "explanation": "AlexNet succeeded by combining better deep networks + ImageNet labelled data + GPU parallelism.",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q09",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Intermediate",
+      "number": 4,
+      "id": "mock-10-q04",
+      "points": 2,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "What is the key difference between Training and Few-Shot Prompting (GPT-3, 2020)?",
+      "options": [
+        "Training updates internal parameters across many examples; prompting uses examples as context WITHOUT updating learned parameters.",
+        "Prompting requires re-compiling GPT-3 in C.",
+        "Prompting permanently rewrites all 175B parameters.",
+        "Training only happens in `chmod 755`."
+      ],
+      "correctAnswer": 0,
+      "explanation": "Few-shot prompting guides behaviour via context without updating internal parameters.",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q12",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Advanced",
+      "number": 5,
+      "id": "mock-10-q05",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Which of these statements is a FALSE exam trap?",
+      "options": [
+        "Lamport's logical clocks give causal ordering, not exact physical time.",
+        "PageRank directly trains LLMs on Google's search index.",
+        "Turing Test measures conversational behaviour, not consciousness.",
+        "Fluent LLM text is not guaranteed to be factually correct."
+      ],
+      "correctAnswer": 1,
+      "explanation": "PageRank ranks web pages; it did not produce training datasets or train LLMs (its link is historical web text growth).",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q14",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Advanced",
+      "number": 6,
+      "id": "mock-10-q06",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Which 2017 paper introduced the Transformer and self-attention mechanism?",
+      "options": [
+        "Krizhevsky et al. (AlexNet)",
+        "Vaswani et al. ('Attention Is All You Need')",
+        "Brown et al. (GPT-3)",
+        "Page & Brin (PageRank)"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Vaswani et al. (2017) introduced the Transformer and attention.",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q05",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Foundational",
+      "number": 7,
+      "id": "mock-10-q07",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "How many bits are in a nibble and in a byte?",
+      "options": [
+        "Nibble = 2 bits, Byte = 4 bits",
+        "Nibble = 1 bit, Byte = 4 bits",
+        "Nibble = 8 bits, Byte = 16 bits",
+        "Nibble = 4 bits, Byte = 8 bits (2 nibbles)"
+      ],
+      "correctAnswer": 3,
+      "explanation": "1 bit = crumb, 1 nibble = 4 bits, 1 byte = 8 bits = 2 nibbles.",
+      "primaryConcept": "Number Systems & Data Encoding",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-06-q02",
+      "noteRef": {
+        "title": "C08 — Number Systems & Data Encoding",
+        "href": "/notes/08-number-systems-encoding"
+      },
+      "difficulty": "Foundational",
+      "number": 8,
+      "id": "mock-10-q08",
+      "points": 2,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Which package manager belongs to macOS vs Debian-based Linux?",
+      "options": [
+        "macOS = `pacman`, Debian Linux = `brew`",
+        "macOS = `apt`, Linux = `chocolatey`",
+        "macOS = `yum`, Debian Linux = `flatpak` only",
+        "macOS = `homebrew` (`brew`), Debian Linux = `apt`"
+      ],
+      "correctAnswer": 3,
+      "explanation": "macOS uses Homebrew (`brew`), Windows uses Chocolatey, Debian/Ubuntu Linux uses `apt`.",
+      "primaryConcept": "Terminal & CLI Commands",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-05-q15",
+      "noteRef": {
+        "title": "C03 — Terminal & CLI Commands",
+        "href": "/notes/03-terminal-cli"
+      },
+      "difficulty": "Advanced",
+      "number": 9,
+      "id": "mock-10-q09",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Computer A (counter 3) sends a message stamped 3 to Computer B (counter 7). What is B's new Lamport logical clock?",
+      "options": [
+        "`7`",
+        "`10`",
+        "`4`",
+        "`8`"
+      ],
+      "correctAnswer": 3,
+      "explanation": "`New counter = max(local, received) + 1` = `max(7, 3) + 1 = 8`.",
+      "primaryConcept": "Five Foundational Papers (1936–1978)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q08",
+      "noteRef": {
+        "title": "C15 — Five Foundational Papers (1936–1978)",
+        "href": "/notes/15-five-foundational-papers"
+      },
+      "difficulty": "Intermediate",
+      "number": 10,
+      "id": "mock-10-q10",
+      "points": 2,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Why did ELIZA (1966) NOT qualify as a learning system?",
+      "options": [
+        "It only spoke binary hex.",
+        "It used manually written pattern-matching rules without learning from conversations or using neural networks.",
+        "It failed to connect to GitHub.",
+        "It ran too slowly on GPUs."
+      ],
+      "correctAnswer": 1,
+      "explanation": "ELIZA's DOCTOR script relied on hand-written rules—giving rise to the 'ELIZA effect'.",
+      "primaryConcept": "Five Foundational Papers (1936–1978)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q06",
+      "noteRef": {
+        "title": "C15 — Five Foundational Papers (1936–1978)",
+        "href": "/notes/15-five-foundational-papers"
+      },
+      "difficulty": "Intermediate",
+      "number": 11,
+      "id": "mock-10-q11",
+      "points": 6,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "What is the key difference between a Program and a Process?",
+      "options": [
+        "A process is stored on disk; a program runs only in the GPU.",
+        "A program is hardware; a process is software.",
+        "A program is instructions stored on disk; a process is a program currently executing in RAM.",
+        "There is no difference; both terms mean the same thing."
+      ],
+      "correctAnswer": 2,
+      "explanation": "Program on disk = file/instructions; Process = program loaded into RAM and currently executing.",
+      "primaryConcept": "The OS & Process Management",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-03-q02",
+      "noteRef": {
+        "title": "C05 — The OS & Process Management",
+        "href": "/notes/05-os-process-management"
+      },
+      "difficulty": "Foundational",
+      "number": 12,
+      "id": "mock-10-q12",
+      "points": 6,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Which statement about Primary Memory is TRUE?",
+      "options": [
+        "Primary memory retains all data permanently without power.",
+        "Primary memory (like RAM) is directly accessed by the CPU as a working space for active data and instructions.",
+        "Primary memory is slower than magnetic tape.",
+        "Primary memory is another name for an external USB drive."
+      ],
+      "correctAnswer": 1,
+      "explanation": "Primary memory is directly accessible by the CPU and holds active data/instructions for running programs.",
+      "primaryConcept": "Hardware & Software",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-01-q16",
+      "noteRef": {
+        "title": "C02 — Hardware & Software",
+        "href": "/notes/02-hardware-software"
+      },
+      "difficulty": "Advanced",
+      "number": 13,
+      "id": "mock-10-q13",
+      "points": 2,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "In the 3-layer Software Stack (bottom to top), what is the correct order?",
+      "options": [
+        "OS -> Hardware -> Applications",
+        "Applications -> OS -> Hardware",
+        "Compiler -> Hardware -> Browser",
+        "Hardware -> Operating System -> Applications"
+      ],
+      "correctAnswer": 3,
+      "explanation": "The stack is built bottom-up: Hardware -> Operating System -> Applications.",
+      "primaryConcept": "Hardware & Software",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q01",
+      "noteRef": {
+        "title": "C02 — Hardware & Software",
+        "href": "/notes/02-hardware-software"
+      },
+      "difficulty": "Foundational",
+      "number": 14,
+      "id": "mock-10-q14",
+      "points": 6,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "What does `HEAD` point to in Git?",
+      "options": [
+        "Your GitHub password",
+        "The router's MAC address",
+        "The first line of a bash script",
+        "The version (checkpoint) you are currently looking at"
+      ],
+      "correctAnswer": 3,
+      "explanation": "`HEAD` is Git's marker for your current checkpoint/version.",
+      "primaryConcept": "Version Control System (Git)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-08-q02",
+      "noteRef": {
+        "title": "C09 — Version Control System (Git)",
+        "href": "/notes/09-git-github"
+      },
+      "difficulty": "Foundational",
+      "number": 15,
+      "id": "mock-10-q15",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Which statement about Alan Turing's 1936 paper is FALSE?",
+      "options": [
+        "It was a theoretical model of computation.",
+        "One general-purpose machine can imitate others given instructions.",
+        "It proved some questions cannot be decided by any step-by-step procedure.",
+        "Turing built a physical electronic computer and modern LLM in that 1936 paper."
+      ],
+      "correctAnswer": 3,
+      "explanation": "Exam trap: Turing did NOT build a physical computer or create modern AI in his 1936 paper.",
+      "primaryConcept": "From Training to Scale (1986–2020)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q11",
+      "noteRef": {
+        "title": "C16 — From Training to Scale (1986–2020)",
+        "href": "/notes/16-next-five-papers"
+      },
+      "difficulty": "Advanced",
+      "number": 16,
+      "id": "mock-10-q16",
+      "points": 2,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "question": "Why does `67 65 84` in ASCII decode to `CAT`?",
+      "options": [
+        "67='A', 65='C', 84='T'",
+        "67='C', 65='A', 84='T'",
+        "It is hexadecimal",
+        "67='c', 65='a', 84='t'"
+      ],
+      "correctAnswer": 1,
+      "explanation": "`A=65`, `C=67`, `T=84` -> `CAT`.",
+      "primaryConcept": "Number Systems & Data Encoding",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-07-q14",
+      "noteRef": {
+        "title": "C08 — Number Systems & Data Encoding",
+        "href": "/notes/08-number-systems-encoding"
+      },
+      "difficulty": "Advanced",
+      "number": 17,
+      "id": "mock-10-q17",
+      "points": 4,
+      "testId": "mock-10",
+      "type": "mcq"
+    },
+    {
+      "id": "mock-10-q18",
+      "testId": "mock-10",
+      "number": 18,
       "type": "mcq",
       "primaryConcept": "Iterative Releases & CLI Arguments (C12)",
       "secondaryConcepts": [
@@ -137,557 +521,24 @@
       "question": "A log analyzer script runs position = sys.argv[2] and is invoked via python3 summary.py mylog.txt 4. Using position directly to index fields[position] raises a TypeError. Why, and what real-world failure lesson does Worksheet 12b pair with cross-machine release discipline?",
       "codeBlock": null,
       "options": [
-        "sys.argv[2] is None until chmod +x is set; paired with Turing's Halting Problem",
-        "sys.argv[2] arrives as the string \"4\" requiring int(sys.argv[2]); paired with Knight Capital Group's 2012 $460M loss from an un-updated 8th server",
         "sys.argv is 0-indexed so 4 is at sys.argv[1]; paired with PageRank link drift",
+        "sys.argv[2] arrives as the string \"4\" requiring int(sys.argv[2]); paired with Knight Capital Group's 2012 $460M loss from an un-updated 8th server",
+        "sys.argv[2] is None until chmod +x is set; paired with Turing's Halting Problem",
         "Python dictionaries cannot store integer keys; paired with ELIZA's pattern rules"
       ],
       "correctAnswer": 1,
       "explanation": "All CLI arguments in `sys.argv` arrive as strings (`\"4\"`), so `int(sys.argv[2])` is required before indexing a list. Worksheet 12b uses Knight Capital Group (August 2012, 1 of 8 servers missed -> dormant Power Peg woke -> $460M loss) to prove why version-controlled, verified releases matter.",
       "incorrectOptionExplanations": [
-        "`chmod +x` does not change `sys.argv` types.",
-        "Correct \u2014 CLI arguments arrive as strings, and Knight Capital demonstrated the catastrophic cost of inconsistent server deployments.",
         "`sys.argv[0]` is `summary.py`, `sys.argv[1]` is `mylog.txt`, and `sys.argv[2]` is `\"4\"`.",
+        "Correct — CLI arguments arrive as strings, and Knight Capital demonstrated the catastrophic cost of inconsistent server deployments.",
+        "`chmod +x` does not change `sys.argv` types.",
         "Python dictionaries can store integer keys; the `TypeError` comes from list indexing with a string."
       ],
       "noteRef": {
-        "title": "C12 \u2014 Iterative Releases & sys.argv",
+        "title": "C12 — Iterative Releases & sys.argv",
         "href": "/notes/12-system-logs-releases/iterative-releases-and-shipping"
       },
-      "sourceRef": "worksheet-12b.pdf (Lecture 12, pp. 1\u20133)"
-    },
-    {
-      "id": "mock-10-q03",
-      "testId": "mock-10",
-      "number": 3,
-      "type": "mcq",
-      "primaryConcept": "Tool Discovery & Python Libraries (C13)",
-      "secondaryConcepts": [
-        "5-Step Method",
-        "pip show",
-        "3 AI Rules"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "In Worksheet 13a/13b, students learn unfamiliar CLI tools (ffmpeg, qrencode) and Python libraries (qrcode, Pillow) without tutorials. Why does Step 5 instruct students to 'break it on purpose' while calm, and what does pip show qrcode reveal?",
-      "options": [
-        "To corrupt site-packages so pip reinstalls faster; pip show prints the PyPI password",
-        "To learn how the tool reports invalid inputs/flags before an emergency, and pip show reveals version, dependencies (like Pillow), and disk Location:",
-        "To bypass sudo prompts during apt install; pip show compiles C extensions",
-        "To let AI auto-rewrite the library source; pip show opens a browser GUI"
-      ],
-      "correctAnswer": 1,
-      "explanation": "Deliberately passing a bad filename or missing flag teaches you how a tool reports errors while nothing is at stake. `pip show <pkg>` prints metadata including dependencies (`Requires: pillow`) and the exact `Location:` on disk.",
-      "incorrectOptionExplanations": [
-        "Step 5 is about reading error output, not corrupting packages.",
-        "Correct \u2014 deliberate failure builds error-reading fluency, and `pip show` reveals disk location and dependencies.",
-        "Neither `pip show` nor Step 5 bypasses `sudo` or compiles C code.",
-        "`pip show` outputs plain-text metadata in the terminal."
-      ],
-      "noteRef": {
-        "title": "C13 \u2014 Python Libraries & 3 AI Rules",
-        "href": "/notes/13-learning-new-tools/python-libraries-and-ai-rules"
-      },
-      "sourceRef": "worksheet-13a.pdf & worksheet-13b.pdf (Lecture 13)",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q04",
-      "testId": "mock-10",
-      "number": 4,
-      "type": "mcq",
-      "primaryConcept": "Inside the Modern LLM (C17)",
-      "secondaryConcepts": [
-        "Tokenization",
-        "Next-Token Prediction",
-        "Parameters"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "According to Lecture 17 (Inside the Modern LLM), which statement accurately describes what a Large Language Model is trained to do and why 'Large' has no fixed parameter cutoff?",
-      "options": [
-        "An LLM is officially defined as any model with >= 10 billion parameters that searches an internal database of memorized web pages",
-        "An LLM is a Transformer neural network trained to predict the next token using numerical Token IDs and billions of learned parameters; 'Large' is a moving label as compute scales",
-        "An LLM converts English directly into ASCII bytes and runs if/else grammar rules without numerical embeddings",
-        "An LLM updates its parameters permanently every time a user writes a few-shot prompt"
-      ],
-      "correctAnswer": 1,
-      "explanation": "C17 defines an LLM as a very large Transformer trained on massive text corpora to predict the next token, converting text to numeric tokens/IDs/embeddings. 'Large' is a moving label rather than a fixed scientific boundary.",
-      "incorrectOptionExplanations": [
-        "There is no fixed parameter threshold, and LLMs generate token-by-token rather than querying a text database.",
-        "Correct \u2014 next-token prediction over numerical tokens/embeddings with moving scale.",
-        "LLMs use learned embeddings and billions of parameters (Coding 2.0), not `if/else` grammar rules.",
-        "Prompting conditions in-context predictions without updating trained weights."
-      ],
-      "noteRef": {
-        "title": "C17 \u2014 Inside the Modern LLM",
-        "href": "/notes/17-modern-llm/inside-the-modern-llm"
-      },
-      "sourceRef": "Inside the Modern LLM Part 1- Presentation.pdf (pp. 7\u201315)",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q05",
-      "testId": "mock-10",
-      "number": 5,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "ASCII",
-        "Bits & Bytes"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "In `labsvc_10`, uppercase ASCII character `'K'` has decimal code `75`. If a developer flips bit 5 (adds `32`) to store lowercase `'k'` in 1 byte, what is its decimal code and how many bits remain unused if standard ASCII only needs 7 bits?",
-      "options": [
-        "Decimal `43`; 2 padding bits",
-        "Decimal `108`; 0 padding bits",
-        "Decimal `107`; 4 padding bits",
-        "Decimal `107`; 1 padding bit in an 8-bit byte"
-      ],
-      "correctAnswer": 3,
-      "explanation": "In ASCII, `lowercase = uppercase + 32`: `75 + 32 = 107`. Standard ASCII uses 7 bits, so storing it in 1 byte (8 bits) leaves 1 padding bit.",
-      "incorrectOptionExplanations": [
-        "Subtracting 32 moves away from lowercase codes.",
-        "Adding 33 gives the wrong letter.",
-        "1 byte is 8 bits, so 8 - 7 = 1 padding bit, not 4.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Number Systems & Data Encoding"
-    },
-    {
-      "id": "mock-10-q06",
-      "testId": "mock-10",
-      "number": 6,
-      "type": "mcq",
-      "primaryConcept": "Foundational Papers: Turing & Shannon (C15)",
-      "secondaryConcepts": [
-        "Universal Turing Machine",
-        "Bit & Entropy"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "How do Alan Turing's 1936 paper and Claude Shannon's 1937/1948 work together to form the theoretical foundation of modern digital computers?",
-      "options": [
-        "Turing built the first electronic GPU in 1936, while Shannon invented Python compilers in 1948",
-        "Turing proved one Universal Machine can simulate any computable algorithm from stored instructions, while Shannon mapped Boolean logic to switches and defined the 'bit' for all digital data",
-        "Turing solved the Halting Problem for all programs, while Shannon proved text compression cannot work on images",
-        "Turing created PageRank for libraries, while Shannon designed 3-layer neural networks"
-      ],
-      "correctAnswer": 1,
-      "explanation": "Turing (1936) formalized computation and the Universal Turing Machine (and proved the Entscheidungsproblem/Halting Problem unsolvable), while Shannon (1937/1948) bridged Boolean algebra to physical switches and defined the bit as the universal unit of information.",
-      "incorrectOptionExplanations": [
-        "Turing's 1936 machine was a mathematical model, not a physical GPU; Python appeared in 1991.",
-        "Correct \u2014 stored-program universal computation (Turing) + Boolean switches & universal bit (Shannon).",
-        "Turing proved the Halting Problem is UNSOLVABLE, and Shannon's bit applies universally to all data.",
-        "PageRank was 1998 (Brin & Page), and multi-layer neural nets came decades later."
-      ],
-      "noteRef": {
-        "title": "Paper 1 \u2014 Turing (1936)",
-        "href": "/papers/turing-1936-computable-numbers"
-      },
-      "sourceRef": "Paper 1 Turing (1936) & Paper 2 Shannon (1948)",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q07",
-      "testId": "mock-10",
-      "number": 7,
-      "type": "mcq",
-      "primaryConcept": "Perceptrons & XOR Limit (C15)",
-      "secondaryConcepts": [
-        "Rosenblatt 1958",
-        "Minsky & Papert 1969",
-        "Backpropagation 1986"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "A student trains a single-layer Perceptron (Rosenblatt, 1958) on the 2-input XOR truth table: (0,0)->0, (0,1)->1, (1,0)->1, (1,1)->0. After 10,000 iterations, accuracy remains stuck below 100%. Why?",
-      "options": [
-        "The learning rate was too small; 1,000,000 iterations will always solve XOR in a single layer",
-        "As Minsky & Papert (1969) proved, a single-layer perceptron draws one linear boundary and XOR is not linearly separable\u2014requiring hidden layers trained via Backpropagation (1986)",
-        "Perceptrons only accept ASCII characters, not binary 0 and 1 inputs",
-        "The Halting Problem forbids neural networks from evaluating Boolean gates like AND and OR"
-      ],
-      "correctAnswer": 1,
-      "explanation": "A single-layer perceptron computes a linear threshold boundary. Because XOR places 1s and 0s on opposite diagonals, no straight line can separate them (Minsky & Papert, 1969). Hidden layers + non-linear activations trained with Backpropagation (Rumelhart, Hinton & Williams, 1986) solve XOR cleanly.",
-      "incorrectOptionExplanations": [
-        "No number of iterations can make a single straight line separate XOR's opposite diagonals.",
-        "Correct \u2014 single-layer linear separability limit proved by Minsky & Papert (1969).",
-        "Perceptrons operate on numeric vectors including 0 and 1.",
-        "Single-layer perceptrons solve AND and OR easily; only non-linear functions like XOR fail."
-      ],
-      "noteRef": {
-        "title": "Paper 5 \u2014 Minsky & Papert (1969)",
-        "href": "/papers/minsky-papert-1969-perceptrons"
-      },
-      "sourceRef": "Paper 3 (1958), Paper 5 (1969), Paper 6 (1986)",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q08",
-      "testId": "mock-10",
-      "number": 8,
-      "type": "mcq",
-      "primaryConcept": "Distributed Ordering: Lamport Clocks (C15)",
-      "secondaryConcepts": [
-        "Happened-Before",
-        "Logical Clocks"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "Two servers in a distributed cluster log events using their local quartz wall clocks. Server B's timestamp for receiving a message is 2 milliseconds EARLIER than Server A's timestamp for sending it. How did Leslie Lamport (1978) solve this?",
-      "options": [
-        "By shutting down Server B whenever its physical clock differs from Server A",
-        "By defining causal 'happened-before' ordering via message passing and maintaining integer logical clock counters updated as max(local, msg) + 1",
-        "By converting all timestamps to hexadecimal UTF-8 strings",
-        "By running git push --force across both servers every millisecond"
-      ],
-      "correctAnswer": 1,
-      "explanation": "Physical clocks drift across machines. Lamport (1978) defined causal 'happened-before' (->) ordering and logical integer counters so receiving a message forces the receiver's logical clock strictly past the sender's counter.",
-      "incorrectOptionExplanations": [
-        "Shutting down drifting servers would halt the cluster; logical clocks work despite physical drift.",
-        "Correct \u2014 Lamport's happened-before partial order and logical counters track causality without needing synced physical clocks.",
-        "Formatting timestamps in hex does not fix clock skew.",
-        "Git does not synchronize distributed runtime events."
-      ],
-      "noteRef": {
-        "title": "Paper 4 \u2014 Lamport (1978)",
-        "href": "/papers/lamport-1978-logical-clocks"
-      },
-      "sourceRef": "Paper 4 time-clocks Leslie Lampert.pdf (1978)",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q09",
-      "testId": "mock-10",
-      "number": 9,
-      "type": "mcq",
-      "primaryConcept": "Modern AI: AlexNet, Transformers & GPT-3 (C16)",
-      "secondaryConcepts": [
-        "Self-Attention",
-        "Parallel GPUs",
-        "Few-Shot Prompting"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "Which progression accurately connects AlexNet (2012), Transformers (2017), and GPT-3 (2020) in Lectures 16\u201317?",
-      "options": [
-        "AlexNet proved GPUs + deep CNNs + ImageNet (~15% vs ~26% top-5 error); Transformers replaced sequential RNNs with parallel Self-Attention; GPT-3 scaled to 175B parameters unlocking few-shot prompting without weight updates",
-        "AlexNet introduced PageRank; Transformers removed GPUs in favor of single-core CPUs; GPT-3 retrained its 175B weights after every user chat prompt",
-        "AlexNet solved language translation via RNNs; Transformers introduced the 1969 XOR proof; GPT-3 used hand-written ELIZA rules",
-        "AlexNet, Transformers, and GPT-3 all achieved ~15% error on ImageNet by memorizing 3-word rules"
-      ],
-      "correctAnswer": 0,
-      "explanation": "AlexNet (2012) launched GPU deep learning on ImageNet (~26% -> ~15% top-5 error). Vaswani et al. (2017) introduced Self-Attention to process tokens in parallel without RNN sequential bottlenecks. Brown et al. (2020) scaled GPT-3 to 175B parameters, enabling zero/few-shot in-context learning with frozen weights.",
-      "incorrectOptionExplanations": [
-        "Correct \u2014 accurately summarizes Papers 8, 9, and 10.",
-        "PageRank was 1998; Transformers depend heavily on GPUs; GPT-3 weights stay frozen during prompting.",
-        "Those dates and contributions are mismatched.",
-        "ImageNet ~15% top-5 error was AlexNet (2012) specifically."
-      ],
-      "noteRef": {
-        "title": "Paper 9 \u2014 Attention Is All You Need (2017)",
-        "href": "/papers/vaswani-2017-transformer"
-      },
-      "sourceRef": "Papers 8\u201310 & Lecture 16 Notes",
-      "codeBlock": null
-    },
-    {
-      "id": "mock-10-q10",
-      "testId": "mock-10",
-      "number": 10,
-      "type": "mcq",
-      "primaryConcept": "Git & GitHub",
-      "secondaryConcepts": [
-        "Collaboration"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "Developer `dev10` already cloned `https://github.com/NST/labsvc_10.git` yesterday and has local commits. Today, a teammate pushed new commits to `main`. Which command fetches and integrates the teammate's updates into the existing local folder?",
-      "options": [
-        "`git clone https://github.com/NST/{svc}.git`",
-        "`git pull`",
-        "`git init`",
-        "`git remote -v`"
-      ],
-      "correctAnswer": 1,
-      "explanation": "`git clone` downloads a repository for the first time; `git pull` updates an already-existing local repository with the latest remote changes.",
-      "incorrectOptionExplanations": [
-        "`git clone` creates a new separate copy rather than updating the existing working repo.",
-        "Correct explanation.",
-        "`git init` initializes an empty local repo.",
-        "`git remote -v` only displays remote URLs."
-      ],
-      "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
-        "href": "/notes/09-git-github/git-workflow-and-github"
-      },
-      "sourceRef": "C09 \u2014 Git & GitHub Collaboration"
-    },
-    {
-      "id": "mock-10-q11",
-      "testId": "mock-10",
-      "number": 11,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Overflow",
-        "Binary Arithmetic"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "An embedded counter on `labsvc_10` uses an unsigned `6`-bit integer (maximum value `63`). Currently it holds `63`. If `13` events occur, what value does the counter store after overflow wraparound, and why?",
-      "options": [
-        "`0`, because any overflow always resets to `0` regardless of the increment.",
-        "`63`, because unsigned counters saturate at their maximum.",
-        "`12`, because adding `13` exceeds `63`, drops the extra high bit, and wraps modulo `64`.",
-        "`76`, because the OS automatically upgrades it to 16 bits."
-      ],
-      "correctAnswer": 2,
-      "explanation": "An unsigned `6`-bit counter holds `0` to `63` (`2^6 = 64` values). `63 + 13 = 76`; dropping the overflow bit yields `(76) mod 64 = 12`.",
-      "incorrectOptionExplanations": [
-        "Adding 1 to max wraps to 0; adding more wraps to the remainder.",
-        "Unsigned binary counters wrap around rather than clamping/saturating.",
-        "Correct explanation.",
-        "Fixed-width hardware/register integers do not auto-resize."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Bits, Bytes & Overflow",
-        "href": "/notes/08-number-systems-encoding/bits-bytes-and-overflow"
-      },
-      "sourceRef": "C08 \u2014 Bits, Bytes & Overflow"
-    },
-    {
-      "id": "mock-10-q12",
-      "testId": "mock-10",
-      "number": 12,
-      "type": "mcq",
-      "primaryConcept": "Linux Permissions",
-      "secondaryConcepts": [
-        "Gzip",
-        "File Management"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "Directory `logs_10/` has mode `755` and contains `app.log` (`644`). User `dev10` runs `gzip -k app.log`, then `chmod 444 app.log`, and finally `cp app.log.gz /tmp/`. Which statement is TRUE about the final state?",
-      "options": [
-        "`chmod 444 app.log` prevents anyone from reading `app.log`.",
-        "`gzip -k` bundles the entire `logs_{t}/` folder into one `.gz` file.",
-        "`app.log` was deleted by `gzip`, and `cp` fails because `app.log` is `444`.",
-        "Both `app.log` (`444`) and `app.log.gz` (`644`) remain in `logs_{t}/`, and `/tmp/app.log.gz` exists."
-      ],
-      "correctAnswer": 3,
-      "explanation": "`gzip -k` keeps the original `app.log` while creating `app.log.gz`. `chmod 444` makes `app.log` read-only (`r--r--r--`), and `cp` copies `app.log.gz` to `/tmp/`.",
-      "incorrectOptionExplanations": [
-        "`444` grants read permission (`4`) to owner, group, and others.",
-        "`gzip` compresses individual files; `tar` bundles directories.",
-        "`-k` preserves the original file, and `444` allows reading.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
-      },
-      "sourceRef": "C06 / C03 \u2014 File Management & Permissions"
-    },
-    {
-      "id": "mock-10-q13",
-      "testId": "mock-10",
-      "number": 13,
-      "type": "mcq",
-      "primaryConcept": "Networking",
-      "secondaryConcepts": [
-        "Addressing"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "In `labsvc_10`'s office, `28` computers are wired to a central Switch, which connects to a Router leading to the ISP. Which address type does the Switch inspect vs the Router?",
-      "options": [
-        "Switch uses MAC addresses inside the local network; Router uses IP addresses to direct traffic between networks.",
-        "Both use only DNS domain names.",
-        "Switch uses TCP ports; Router uses ASCII codes.",
-        "Switch uses IP addresses; Router uses MAC addresses."
-      ],
-      "correctAnswer": 0,
-      "explanation": "Memory rule from Lecture 11: Switch = MAC address (local network); Router = IP address (between networks).",
-      "incorrectOptionExplanations": [
-        "Correct explanation.",
-        "DNS translates domains to IPs before routing.",
-        "Neither uses ASCII codes for forwarding.",
-        "The roles are reversed."
-      ],
-      "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
-        "href": "/notes/11-the-network/networks-devices-and-ip"
-      },
-      "sourceRef": "C11 \u2014 The Network"
-    },
-    {
-      "id": "mock-10-q14",
-      "testId": "mock-10",
-      "number": 14,
-      "type": "mcq",
-      "primaryConcept": "Git & GitHub",
-      "secondaryConcepts": [
-        "Branching",
-        "Collaboration"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "On `labsvc_10`, `main` has 1 commit. `dev10` runs `git checkout -b feat-auth-10`, creates `api.py`, runs `git add api.py && git commit -m \"Add API\"`, switches back with `git checkout main`, merges `feat-auth-10`, and runs `git push -u origin main`. Which statement is FALSE?",
-      "options": [
-        "`main` on `origin` now includes the `Add API` changes.",
-        "Future pushes from `main` can simply use `git push` because `-u` set upstream tracking.",
-        "Because `{user}` forgot `git init`, all commits were lost.",
-        "Working on `{branch}` kept `main` isolated until the merge."
-      ],
-      "correctAnswer": 2,
-      "explanation": "The repo already had 1 commit on `main` (so it was already initialized). All steps succeeded and `origin/main` received the merged changes.",
-      "incorrectOptionExplanations": [
-        "This is true\u2014`main` was merged and pushed.",
-        "This is true\u2014`-u` remembers the upstream branch link.",
-        "Correctly identified as FALSE\u2014the repo was already initialized.",
-        "This is true\u2014feature branches isolate work until merge."
-      ],
-      "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
-        "href": "/notes/09-git-github/git-workflow-and-github"
-      },
-      "sourceRef": "C09 \u2014 Git & GitHub Collaboration"
-    },
-    {
-      "id": "mock-10-q15",
-      "testId": "mock-10",
-      "number": 15,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Storage Units"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "An uncompressed `140 \u00d7 80` image is stored first as 8-bit RGB (`33600` bytes) and then converted to RGBA (`44800` bytes) by adding an Alpha channel. What does the Alpha channel control, and how many bytes per pixel does RGBA use?",
-      "options": [
-        "Alpha stores the PNG `IHDR` magic number; 8 bytes per pixel.",
-        "Alpha controls brightness; 3 bytes per pixel.",
-        "Alpha controls transparency (`0` transparent, `255` opaque); 4 bytes per pixel.",
-        "Alpha compresses the image; 2 bytes per pixel."
-      ],
-      "correctAnswer": 2,
-      "explanation": "RGB uses 3 bytes/pixel (R, G, B). RGBA adds a 4th Alpha byte/pixel for transparency (`0` to `255`), totaling 4 bytes/pixel.",
-      "incorrectOptionExplanations": [
-        "Magic numbers are file-header bytes, not per-pixel channels.",
-        "RGB is 3 bytes/pixel; RGBA adds a 4th channel for transparency.",
-        "Correct explanation.",
-        "RGBA is uncompressed 4 bytes/pixel."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Images: Pixels, RGB & RGBA"
-    },
-    {
-      "id": "mock-10-q16",
-      "testId": "mock-10",
-      "number": 16,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Security"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "A student converts `labsvc_10`'s config text into UTF-8 hexadecimal bytes and claims it is now encrypted. Why is this incorrect?",
-      "options": [
-        "Hexadecimal automatically deletes spaces.",
-        "Encryption only works on PNG images.",
-        "UTF-8 only works on English uppercase letters.",
-        "Encoding uses a known, public rule so anyone can decode it; encryption requires a secret key."
-      ],
-      "correctAnswer": 3,
-      "explanation": "Encoding (ASCII, UTF-8, Hex) represents data using a public rule. Encryption protects data using a secret key.",
-      "incorrectOptionExplanations": [
-        "Spaces have their own byte value (`0x20`).",
-        "Encryption protects any plaintext data.",
-        "UTF-8 covers all Unicode characters worldwide.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Encoding vs Encryption"
-    },
-    {
-      "id": "mock-10-q17",
-      "testId": "mock-10",
-      "number": 17,
-      "type": "mcq",
-      "primaryConcept": "AI Foundations",
-      "secondaryConcepts": [
-        "Coding 1.0 vs 2.0"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "Team `labsvc_10` builds a spam filter using labelled emails (Experience `E`) and measures success solely by 'emails scanned per second' (`P`). Even if `P` is 10,000/sec, why can the system still fail in production?",
-      "options": [
-        "Because Coding 2.0 does not use labelled examples.",
-        "Because spam filters must be written in C (1972).",
-        "Because `E` is irrelevant once `P` is high.",
-        "Because `P` does not measure the actual Task `T` (catching spam accurately); a fast model could misclassify every email."
-      ],
-      "correctAnswer": 3,
-      "explanation": "In `(T, P, E)`, the performance measure `P` must match the real objective `T`. Throughput alone ignores classification accuracy.",
-      "incorrectOptionExplanations": [
-        "Coding 2.0 relies directly on labelled examples.",
-        "Language choice is not the issue; the metric is.",
-        "All three (`T, P, E`) matter together.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C15 \u2014 Five Foundational Papers",
-        "href": "/notes/15-five-foundational-papers/five-papers-1936-1978"
-      },
-      "sourceRef": "C15 \u2014 What Does It Mean for a Machine to Learn?"
-    },
-    {
-      "id": "mock-10-q18",
-      "testId": "mock-10",
-      "number": 18,
-      "type": "mcq",
-      "primaryConcept": "AI Foundations",
-      "secondaryConcepts": [
-        "Transformers",
-        "GPT-3"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "When a user gives a large language model 3 examples in a prompt (`cat -> tac, dog -> god, kat -> ?`) and it answers correctly, what happened inside the model?",
-      "options": [
-        "Backpropagation permanently updated the model's 175B parameters during that prompt.",
-        "The model used the examples purely as context (few-shot prompting) without updating its learned parameters.",
-        "A single perceptron drew a straight line in 2D.",
-        "PageRank re-ranked the prompt words."
-      ],
-      "correctAnswer": 1,
-      "explanation": "Few-shot prompting uses instructions and examples as input context without updating the model's internal parameters.",
-      "incorrectOptionExplanations": [
-        "Training updates parameters; prompting does not.",
-        "Correct explanation.",
-        "Single perceptrons cannot perform sequence reversal.",
-        "PageRank ranks web pages, not prompt tokens."
-      ],
-      "noteRef": {
-        "title": "C16 \u2014 Next Five Papers",
-        "href": "/notes/16-next-five-papers/next-five-papers-1986-2020"
-      },
-      "sourceRef": "C16 \u2014 Brown et al. (2020) Few-Shot Learning"
+      "sourceRef": "worksheet-12b.pdf (Lecture 12, pp. 1–3)"
     },
     {
       "id": "mock-10-q19",
@@ -700,18 +551,18 @@
       ],
       "difficulty": "Foundational",
       "points": 2,
-      "question": "Convert the unsigned binary number `111011\u2082` into decimal.",
+      "question": "Convert the unsigned binary number `111011₂` into decimal.",
       "correctAnswer": "59",
       "acceptedAnswers": [
         "59"
       ],
       "answerFormatHint": "Enter an integer in decimal (e.g. 25).",
-      "explanation": "Multiply each bit of `111011\u2082` by its power of 2 from right to left and sum the active bits to get `59`.",
+      "explanation": "Multiply each bit of `111011₂` by its power of 2 from right to left and sum the active bits to get `59`.",
       "noteRef": {
-        "title": "C08 \u2014 Number Systems & Conversions",
+        "title": "C08 — Number Systems & Conversions",
         "href": "/notes/08-number-systems-encoding/number-systems-and-conversions"
       },
-      "sourceRef": "C08 \u2014 Binary to Decimal"
+      "sourceRef": "C08 — Binary to Decimal"
     },
     {
       "id": "mock-10-q20",
@@ -733,12 +584,12 @@
         "0xF0"
       ],
       "answerFormatHint": "Enter hex digits (case-insensitive, e.g. D6).",
-      "explanation": "`240 / 16 = 15` remainder `0` -> `F0` (`15\u00d716 + 0 = 240`).",
+      "explanation": "`240 / 16 = 15` remainder `0` -> `F0` (`15×16 + 0 = 240`).",
       "noteRef": {
-        "title": "C08 \u2014 Number Systems & Conversions",
+        "title": "C08 — Number Systems & Conversions",
         "href": "/notes/08-number-systems-encoding/number-systems-and-conversions"
       },
-      "sourceRef": "C08 \u2014 Hexadecimal"
+      "sourceRef": "C08 — Hexadecimal"
     },
     {
       "id": "mock-10-q21",
@@ -760,10 +611,10 @@
       "answerFormatHint": "Enter a 3-digit octal number (e.g. 755).",
       "explanation": "Use `r=4, w=2, x=1` for each 3-character group (Owner, Group, Others) in `rwxr--r--` -> `744`.",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
-      "sourceRef": "C06 \u2014 Permission Flags"
+      "sourceRef": "C06 — Permission Flags"
     },
     {
       "id": "mock-10-q22",
@@ -776,7 +627,7 @@
       ],
       "difficulty": "Intermediate",
       "points": 4,
-      "question": "Calculate the uncompressed pixel data size in **bytes** of a `150 \u00d7 90` 8-bit **RGBA** image.",
+      "question": "Calculate the uncompressed pixel data size in **bytes** of a `150 × 90` 8-bit **RGBA** image.",
       "correctAnswer": "54000",
       "acceptedAnswers": [
         "54000",
@@ -784,12 +635,12 @@
         "54000 bytes"
       ],
       "answerFormatHint": "Enter the integer number of bytes.",
-      "explanation": "An 8-bit RGBA pixel uses `4` bytes. `150 \u00d7 90 \u00d7 4 = 54000` bytes.",
+      "explanation": "An RGB with 8 bits per channelA pixel uses `4` bytes. `150 × 90 × 4 = 54000` bytes.",
       "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
+        "title": "C08 — Text, Images & Encryption",
         "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
       },
-      "sourceRef": "C08 \u2014 Images: Pixels, RGB & RGBA"
+      "sourceRef": "C08 — Images: Pixels, RGB & RGBA"
     },
     {
       "id": "mock-10-q23",
@@ -810,12 +661,12 @@
         "7168 bytes"
       ],
       "answerFormatHint": "Enter an integer number of bytes.",
-      "explanation": "Binary unit `1 KiB = 1,024 bytes` (unlike decimal `1 kB = 1,000 bytes`). `7 \u00d7 1024 = 7168` bytes.",
+      "explanation": "Binary unit `1 KiB = 1,024 bytes` (unlike decimal `1 kB = 1,000 bytes`). `7 × 1024 = 7168` bytes.",
       "noteRef": {
-        "title": "C08 \u2014 Bits, Bytes & Overflow",
+        "title": "C08 — Bits, Bytes & Overflow",
         "href": "/notes/08-number-systems-encoding/bits-bytes-and-overflow"
       },
-      "sourceRef": "C08 \u2014 Decimal vs Binary Storage Units"
+      "sourceRef": "C08 — Decimal vs Binary Storage Units"
     },
     {
       "id": "mock-10-q24",
@@ -831,21 +682,21 @@
       "points": 4,
       "question": "Why is the GPU Inference Node Deployment classified as an embedded system rather than a general-purpose desktop PC?",
       "options": [
-        "It cannot execute stored programs.",
-        "It uses a GPU instead of an OS.",
         "It contains a small dedicated computer built into a device to control its specific operation.",
-        "It has no CPU or memory."
+        "It uses a GPU instead of an OS.",
+        "It has no CPU or memory.",
+        "It cannot execute stored programs."
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "Embedded systems are small computers built inside machines/devices to control how they work.",
       "incorrectOptionExplanations": [
-        "Does not match the system specifications in the passage.",
-        "Does not match the system specifications in the passage.",
         "Embedded systems are small computers built inside machines/devices to control how they work.",
+        "Does not match the system specifications in the passage.",
+        "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -862,23 +713,23 @@
       ],
       "difficulty": "Intermediate",
       "points": 4,
-      "question": "How many bytes does one uncompressed `520 \u00d7 240` RGB status snapshot require?",
+      "question": "How many bytes does one uncompressed `520 × 240` RGB status snapshot require?",
       "options": [
-        "374400 bytes",
         "499200 bytes",
         "760 bytes",
-        "124800 bytes"
+        "124800 bytes",
+        "374400 bytes"
       ],
-      "correctAnswer": 0,
-      "explanation": "Uncompressed RGB size = `width \u00d7 height \u00d7 3` = `520 \u00d7 240 \u00d7 3 = 374400` bytes.",
+      "correctAnswer": 3,
+      "explanation": "Uncompressed RGB size = `width × height × 3` = `520 × 240 × 3 = 374400` bytes.",
       "incorrectOptionExplanations": [
-        "Uncompressed RGB size = `width \u00d7 height \u00d7 3` = `520 \u00d7 240 \u00d7 3 = 374400` bytes.",
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Does not match the system specifications in the passage."
+        "Does not match the system specifications in the passage.",
+        "Uncompressed RGB size = `width × height × 3` = `520 × 240 × 3 = 374400` bytes."
       ],
       "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
+        "title": "C08 — Text, Images & Encryption",
         "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -904,15 +755,15 @@
         "900"
       ],
       "correctAnswer": 2,
-      "explanation": "Direct mesh cabling requires `n(n-1)/2 = 30\u00d729/2 = 435` cables.",
+      "explanation": "Direct mesh cabling requires `n(n-1)/2 = 30×29/2 = 435` cables.",
       "incorrectOptionExplanations": [
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Direct mesh cabling requires `n(n-1)/2 = 30\u00d729/2 = 435` cables.",
+        "Direct mesh cabling requires `n(n-1)/2 = 30×29/2 = 435` cables.",
         "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
+        "title": "C11 — Networks & IPv4",
         "href": "/notes/11-the-network/networks-devices-and-ip"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -933,20 +784,20 @@
       "question": "When Node #10 sends JSON payloads over HTTPS to the central server without a screen, which interface and protocol property apply?",
       "options": [
         "Desktop Metaphor",
+        "CLI via `htop`",
         "GUI over unencrypted HTTP",
-        "API communication over encrypted HTTPS",
-        "CLI via `htop`"
+        "API communication over encrypted HTTPS"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 3,
       "explanation": "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication.",
       "incorrectOptionExplanations": [
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication.",
-        "Does not match the system specifications in the passage."
+        "Does not match the system specifications in the passage.",
+        "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -965,21 +816,21 @@
       "points": 4,
       "question": "If the node loses power before flushing its `640 KiB` RAM buffer to flash storage, what happens to unsaved logs in RAM?",
       "options": [
-        "They automatically upload to GitHub.",
-        "They wrap around to `255`.",
+        "They are lost because RAM is volatile working memory that clears on power loss.",
         "They are preserved in RAM because KiB units are non-volatile.",
-        "They are lost because RAM is volatile working memory that clears on power loss."
+        "They wrap around to `255`.",
+        "They automatically upload to GitHub."
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 0,
       "explanation": "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off.",
       "incorrectOptionExplanations": [
+        "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off.",
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Does not match the system specifications in the passage.",
-        "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off."
+        "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -998,21 +849,21 @@
       "points": 4,
       "question": "On `node-10`, why did the engineer run `ps aux` instead of plain `ps`?",
       "options": [
-        "Plain `ps` deletes child processes.",
         "`ps aux` automatically kills high-CPU scripts.",
-        "`ps` only works on Windows.",
-        "Plain `ps` only shows processes in the current terminal session; `ps aux` shows all system-wide processes."
+        "Plain `ps` deletes child processes.",
+        "Plain `ps` only shows processes in the current terminal session; `ps aux` shows all system-wide processes.",
+        "`ps` only works on Windows."
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 2,
       "explanation": "Plain `ps` is limited to the current terminal session; `ps aux` shows system-wide processes with USER, PID, %CPU, %MEM, COMMAND.",
       "incorrectOptionExplanations": [
         "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state.",
-        "Incorrect based on the incident log and system state.",
-        "Plain `ps` is limited to the current terminal session; `ps aux` shows system-wide processes with USER, PID, %CPU, %MEM, COMMAND."
+        "Plain `ps` is limited to the current terminal session; `ps aux` shows system-wide processes with USER, PID, %CPU, %MEM, COMMAND.",
+        "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C05 \u2014 OS & Process Management",
+        "title": "C05 — OS & Process Management",
         "href": "/notes/05-os-process-management/processes-timeslicing-memory"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1032,9 +883,9 @@
       "question": "If `kill 4330` (`SIGTERM`) fails to stop `loop_10.py`, which command forces immediate termination?",
       "options": [
         "`kill -9 4330`",
-        "`chmod 000 4330`",
         "`rm -rf 4330`",
-        "`ps -9`"
+        "`ps -9`",
+        "`chmod 000 4330`"
       ],
       "correctAnswer": 0,
       "explanation": "`kill -9 <PID>` sends `SIGKILL (9)`, forcing immediate termination without cleanup.",
@@ -1045,7 +896,7 @@
         "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C05 \u2014 OS & Process Management",
+        "title": "C05 — OS & Process Management",
         "href": "/notes/05-os-process-management/processes-timeslicing-memory"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1065,9 +916,9 @@
       "question": "The engineer tries `./fix.sh` inside `/srv/app_10/scripts` and gets `Permission denied`. Which command fixes this?",
       "options": [
         "`which fix.sh`",
-        "`mv fix.sh fix.py`",
+        "`cat fix.sh`",
         "`chmod +x fix.sh` (or `chmod 755 fix.sh`)",
-        "`cat fix.sh`"
+        "`mv fix.sh fix.py`"
       ],
       "correctAnswer": 2,
       "explanation": "`fix.sh` has mode `644` (`-rw-r--r--`), lacking the execute bit (`x`). `chmod +x` enables execution.",
@@ -1078,7 +929,7 @@
         "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1097,21 +948,21 @@
       "points": 4,
       "question": "Before patching, the engineer tries `touch /srv/app_10/scripts/new.sh`. Why does this fail?",
       "options": [
-        "Because `fix.sh` is `644`.",
-        "Because `node server.js` locks all folders.",
         "Because `scripts/` has mode `555` (`dr-xr-xr-x`), which lacks write (`w`) permission to create new entries.",
-        "Because `touch` cannot create `.sh` files."
+        "Because `touch` cannot create `.sh` files.",
+        "Because `fix.sh` is `644`.",
+        "Because `node server.js` locks all folders."
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "Creating a file inside `scripts/` requires write permission on the `scripts/` directory itself.",
       "incorrectOptionExplanations": [
-        "Incorrect based on the incident log and system state.",
-        "Incorrect based on the incident log and system state.",
         "Creating a file inside `scripts/` requires write permission on the `scripts/` directory itself.",
+        "Incorrect based on the incident log and system state.",
+        "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1131,20 +982,20 @@
       "question": "After fixing `fix.sh` on branch `hotfix-10`, the engineer runs `git add fix.sh && git commit -m \"Fix\"` and opens a Pull Request on GitHub. What is the purpose of the Pull Request?",
       "options": [
         "To compress the `.git` folder with `gzip`.",
+        "To let teammates review, leave feedback, and approve changes before merging into `main`.",
         "To bypass `chmod` permissions on Linux.",
-        "To convert Python into C.",
-        "To let teammates review, leave feedback, and approve changes before merging into `main`."
+        "To convert Python into C."
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 1,
       "explanation": "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`.",
       "incorrectOptionExplanations": [
         "Incorrect based on the incident log and system state.",
+        "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`.",
         "Incorrect based on the incident log and system state.",
-        "Incorrect based on the incident log and system state.",
-        "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`."
+        "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
+        "title": "C09 — Git & GitHub Workflow",
         "href": "/notes/09-git-github/git-workflow-and-github"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1154,78 +1005,198 @@
       "testId": "mock-10",
       "number": 34,
       "type": "matching",
-      "primaryConcept": "CLI & Permissions",
-      "secondaryConcepts": [
-        "Git",
-        "File Management"
-      ],
+      "primaryConcept": "Landmarks in computing",
+      "secondaryConcepts": [],
       "difficulty": "Intermediate",
       "points": 2,
-      "question": "Match each scenario (Column A) in Lab 10 to the exact command or mode (Column B) that resolves it.",
+      "question": "Match each term to its meaning in landmarks in computing.",
       "pairs": [
         {
-          "left": "Make a script executable for owner only while keeping read/write",
-          "right": "chmod 700 script.sh"
+          "left": "Backpropagation",
+          "right": "Computes gradients through layers"
         },
         {
-          "left": "Append a status line without erasing existing log content",
-          "right": "echo \"OK\" >> app.log"
+          "left": "Perceptron",
+          "right": "Linear threshold classifier"
         },
         {
-          "left": "Force-stop a frozen process ignoring SIGTERM",
-          "right": "kill -9 <PID>"
+          "left": "Attention",
+          "right": "Weights relevant context"
         },
         {
-          "left": "Update an already-cloned local repository from GitHub",
-          "right": "git pull"
+          "left": "Logical clock",
+          "right": "Orders causally related events"
         }
       ],
       "correctAnswer": "0:0,1:1,2:2,3:3",
-      "explanation": "`chmod 700` sets `rwx------`; `>>` appends; `kill -9` sends `SIGKILL`; `git pull` updates an existing local repo.",
+      "explanation": "Backpropagation → Computes gradients through layers. Perceptron → Linear threshold classifier. Attention → Weights relevant context. Logical clock → Orders causally related events.",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+        "title": "C15 — Five Foundational Papers (1936–1978)",
+        "href": "/notes/15-five-foundational-papers"
       },
-      "sourceRef": "C03, C05, C06, C09"
+      "sourceRef": "C15 — Five Foundational Papers (1936–1978)"
     },
     {
       "id": "mock-10-q35",
       "testId": "mock-10",
       "number": 35,
       "type": "matching",
-      "primaryConcept": "Architecture & AI",
-      "secondaryConcepts": [
-        "Networks",
-        "Encoding"
-      ],
+      "primaryConcept": "Processes and signals",
+      "secondaryConcepts": [],
       "difficulty": "Foundational",
       "points": 2,
-      "question": "Match each computing concept (Column A) in Assessment 10 to its accurate technical behaviour (Column B).",
+      "question": "Identify the term for each description in processes and signals.",
       "pairs": [
         {
-          "left": "Switch (LAN)",
-          "right": "Forwards frames to intended device using MAC address"
+          "left": "Exited child awaiting collection",
+          "right": "Zombie"
         },
         {
-          "left": "Router",
-          "right": "Directs packets between networks using IP address"
+          "left": "Identifies a running process",
+          "right": "PID"
         },
         {
-          "left": "UTF-8",
-          "right": "Encodes Unicode code points into 1\u20134 bytes"
+          "left": "Chooses what runs next",
+          "right": "Scheduler"
         },
         {
-          "left": "Backpropagation",
-          "right": "Computes each weight's contribution to error"
+          "left": "Requests termination",
+          "right": "SIGTERM"
         }
       ],
       "correctAnswer": "0:0,1:1,2:2,3:3",
-      "explanation": "Switch uses MAC; Router uses IP; UTF-8 encodes Unicode code points into 1\u20134 bytes; Backpropagation computes error gradients per weight.",
+      "explanation": "Exited child awaiting collection → Zombie. Identifies a running process → PID. Chooses what runs next → Scheduler. Requests termination → SIGTERM.",
       "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
-        "href": "/notes/11-the-network/networks-devices-and-ip"
+        "title": "C05 — The OS & Process Management",
+        "href": "/notes/05-os-process-management"
       },
-      "sourceRef": "C08, C11, C16"
+      "sourceRef": "C05 — The OS & Process Management"
+    },
+    {
+      "testId": "mock-10",
+      "id": "mock-10-q36",
+      "number": 36,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "How a Transformer reads a sentence",
+      "secondaryConcepts": [
+        "C18"
+      ],
+      "noteRef": {
+        "title": "C18 — How a Transformer reads a sentence",
+        "href": "/notes/18-transformers/attention-and-transformers"
+      },
+      "sourceRef": "C18 · attention-and-transformers",
+      "type": "mcq",
+      "question": "A decoder takes a different second token on two runs despite identical weights. Which explanation is compatible with this?",
+      "options": [
+        "The learned weights must be erased",
+        "Sampling selected different continuations",
+        "A tokenizer must be broken",
+        "One model necessarily retrained"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Sampling can lead to different trajectories for the same starting prompt."
+    },
+    {
+      "testId": "mock-10",
+      "id": "mock-10-q37",
+      "number": 37,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "Perplexity, hallucinations and benchmarks",
+      "secondaryConcepts": [
+        "C19"
+      ],
+      "noteRef": {
+        "title": "C19 — Perplexity, hallucinations and benchmarks",
+        "href": "/notes/19-bigrams-benchmarks/perplexity-and-benchmarks"
+      },
+      "sourceRef": "C19 · perplexity-and-benchmarks",
+      "type": "mcq",
+      "question": "A company ranks chatbots using anonymous human votes. Which outcome is measured most directly?",
+      "options": [
+        "Which reply voters prefer",
+        "Robustness to every unseen task",
+        "Guaranteed factual correctness",
+        "Training energy alone"
+      ],
+      "correctAnswer": 0,
+      "explanation": "Preference tests measure judgements under the presented conditions."
+    },
+    {
+      "testId": "mock-10",
+      "id": "mock-10-q38",
+      "number": 38,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "From learning signals to AI agents",
+      "secondaryConcepts": [
+        "C20"
+      ],
+      "noteRef": {
+        "title": "C20 — From learning signals to AI agents",
+        "href": "/notes/20-machine-learning/learning-signals-and-agents"
+      },
+      "sourceRef": "C20 · learning-signals-and-agents",
+      "type": "mcq",
+      "question": "A model learns to produce polite but unsupported claims after preference tuning. What should the evaluation add?",
+      "options": [
+        "More elaborate wording",
+        "Only politeness votes",
+        "A larger font",
+        "Independent factual checks"
+      ],
+      "correctAnswer": 3,
+      "explanation": "Preferred style does not guarantee a claim is supported."
+    },
+    {
+      "testId": "mock-10",
+      "id": "mock-10-q39",
+      "number": 39,
+      "points": 4,
+      "difficulty": "Advanced",
+      "primaryConcept": "How a language model learns from pairs",
+      "secondaryConcepts": [
+        "C19"
+      ],
+      "noteRef": {
+        "title": "C19 — How a language model learns from pairs",
+        "href": "/notes/19-bigrams-benchmarks/training-and-bigrams"
+      },
+      "sourceRef": "C19 · training-and-bigrams",
+      "type": "numerical",
+      "question": "Of 55 transitions after “class”, 12 go to “ends”. How many go to other words?",
+      "correctAnswer": "43",
+      "answerFormatHint": "Enter a whole number.",
+      "acceptedAnswers": [
+        "43"
+      ],
+      "explanation": "Subtract the target count from all outgoing pairs. 55 − 12 = 43."
+    },
+    {
+      "testId": "mock-10",
+      "id": "mock-10-q40",
+      "number": 40,
+      "points": 4,
+      "difficulty": "Advanced",
+      "primaryConcept": "What does it mean for a machine to learn?",
+      "secondaryConcepts": [
+        "C20"
+      ],
+      "noteRef": {
+        "title": "C20 — What does it mean for a machine to learn?",
+        "href": "/notes/20-machine-learning/models-and-learning"
+      },
+      "sourceRef": "C20 · models-and-learning",
+      "type": "numerical",
+      "question": "A predictor uses 10 + w × distance with w = 11 and distance 2. The target is 14. Find the squared loss.",
+      "correctAnswer": "324",
+      "answerFormatHint": "Enter a whole number.",
+      "acceptedAnswers": [
+        "324"
+      ],
+      "explanation": "The prediction is 32. Square the difference from 14 to obtain 324."
     }
   ]
 }

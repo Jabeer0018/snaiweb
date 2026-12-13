@@ -328,8 +328,14 @@ export function getAllMockExams(): MockExam[] {
   return exams.sort((a, b) => a.number - b.number);
 }
 
+export function getExamSummaries() {
+  return getAllMockExams().map(({id,number,title,subtitle,difficultyLabel,totalQuestions,maxPoints,recommendedMinutes}) =>
+    ({id,number,title,subtitle,difficultyLabel,totalQuestions,maxPoints,recommendedMinutes}));
+}
+
 export function getMockExamById(id: string): MockExam | null {
-  return getAllMockExams().find((e) => e.id === id) || null;
+  if (!/^mock-(0[1-9]|10)$/.test(id)) return null;
+  return safeReadJson<MockExam | null>(path.join(MOCK_EXAMS_DIR, id + ".json"), null);
 }
 
 export function getAllPapers(): ResearchPaper[] {
@@ -353,6 +359,7 @@ export function getModuleKnowledgeChecks(moduleSlug: string) {
       options: [string, string, string, string];
       correctIndex: 0 | 1 | 2 | 3;
       explanation: string;
+      topic?: string;
       optionFeedback?: [string, string, string, string];
     }[]
   >(filePath, []);

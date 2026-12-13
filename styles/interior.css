@@ -1,0 +1,568 @@
+/* Shared course pages */
+[data-room] {
+  --rule: var(--border-subtle);
+  --silver: #e7e7e9;
+  --slate: #1c1d21;
+  --halo: rgba(100, 100, 110, 0.065);
+  background:
+    radial-gradient(ellipse 60% 450px at 26% 0, var(--halo), transparent),
+    var(--bg-primary);
+}
+.dark [data-room] {
+  --halo: rgba(169, 169, 177, 0.125);
+  --border-strong: #5c5d64;
+  --text-secondary: #bcbcc4;
+}
+[data-room] .interior-wrap {
+  padding-top: clamp(24px, 3vw, 50px);
+  padding-bottom: 80px;
+}
+.interior-nav {
+  height: 72px;
+}
+.interior-nav nav {
+  gap: clamp(4px, 1vw, 24px);
+}
+.interior-nav nav a,
+.folio-label,
+.folio > p:first-child,
+.play-links a,
+.study-eyebrow {
+  font:
+    600 11px/1.5 var(--font-sans),
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.interior-nav nav a {
+  padding: 11px 6px;
+}
+.interior-nav nav a span {
+  inset-inline: 6px;
+}
+.interior-nav [aria-label="SNAI home"] > span:first-child {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.05em;
+}
+.interior-nav [aria-label="SNAI home"] > span + span {
+  letter-spacing: 0.17em;
+  font-family: inherit;
+  font-size: 10px;
+}
+.interior-nav [aria-label="Search course content"],
+.interior-nav [aria-label="Saved content"],
+.interior-nav [aria-label="Theme preference"] {
+  background: transparent;
+  border-radius: 5px;
+}
+[data-room] footer {
+  background: #141519;
+}
+[data-room] main :is(.rounded-3xl, .rounded-2xl, .rounded-xl) {
+  border-radius: 9px;
+}
+[data-room] main :is(input, select, button, a):focus-visible,
+.discovery :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+[data-room] main :is(button, a) {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+[data-room] :is(.folio, .play-head) {
+  position: relative;
+  isolation: isolate;
+}
+.folio {
+  padding: 16px 0 32px;
+  overflow: hidden;
+}
+.folio > p:first-child,
+.folio-label {
+  color: var(--text-secondary);
+}
+[data-room] .folio h1,
+.play-head h1,
+[data-room] .study-frame > h1 {
+  font:
+    700 clamp(32px, 4vw, 60px)/1.07 var(--font-sans),
+    sans-serif;
+  letter-spacing: -0.047em;
+  text-wrap: balance;
+}
+.folio h1 {
+  max-width: 74%;
+}
+.folio > p:not(:first-child) {
+  max-width: min(58ch, 65%);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.folio-art {
+  width: 32%;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+  pointer-events: none;
+  margin: 0 !important;
+  color: var(--text-tertiary);
+}
+.folio-art svg {
+  opacity: 0.55;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 40%,
+    #000 74%,
+    transparent
+  );
+}
+.folio-art b {
+  position: absolute;
+  right: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(55px, 6vw, 90px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+  letter-spacing: -0.06em;
+}
+[data-room] .folio nav {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+[data-room] .folio nav a {
+  border-radius: 5px;
+  padding: 10px 14px;
+}
+[data-room] .lesson-series {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  border: 1px solid var(--rule);
+  background: var(--bg-primary);
+}
+.lesson-series > div:first-child {
+  grid-row: span 5;
+  background:
+    radial-gradient(ellipse at 5% 0, #44454c, transparent 85%), #1a1b1f;
+  padding: clamp(24px, 3vw, 56px);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.lesson-series > div:first-child p {
+  color: #d2d2d6;
+}
+.lesson-series > div:first-child h2 {
+  font-size: clamp(27px, 3vw, 44px);
+  line-height: 1.08;
+  margin: 20px 0;
+  max-width: 13ch;
+  font-weight: 650;
+}
+.lesson-series > div:hover:not(:first-child) {
+  background: var(--bg-surface);
+}
+.lesson-series > div:nth-child(2) {
+  border-top: none;
+}
+.reference-browser > div:first-child {
+  padding: 0;
+  background: none;
+  border: none;
+}
+.reference-browser > div:first-child :is(input, select) {
+  min-height: 46px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+}
+.reference-cards > div {
+  padding: 24px;
+  position: relative;
+  background: var(--bg-primary);
+  box-shadow: 0 8px 22px #00000009;
+}
+.reference-cards > div:hover {
+  background: var(--bg-surface);
+}
+.reference-cards h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.reference-cards h3:before {
+  content: "$ ";
+  color: var(--text-tertiary);
+}
+.reference-cards pre {
+  border-left: 2px solid var(--text-tertiary);
+  border-radius: 0;
+}
+[data-room] .study-link {
+  color: var(--text-primary);
+  text-underline-offset: 4px;
+}
+[data-room] article > header {
+  padding-top: 8px;
+}
+[data-room] article > header h1 {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+[data-room] article > header p {
+  line-height: 1.7;
+}
+[data-room] article :is(h2, h3) {
+  scroll-margin-top: 100px;
+}
+[data-room]
+  :is(.study-card, .study-form, .study-hero, .study-band, .study-metric) {
+  border-radius: 8px;
+}
+[data-room] :is(.study-hero, .study-band, .lab-intro) {
+  background:
+    radial-gradient(ellipse at 15% 0, #37383e, transparent 80%), #191a1e;
+  color: #f4f4f5;
+  box-shadow: 0 14px 32px #0001;
+  border: 1px solid #ffffff24;
+}
+[data-room]
+  :is(.study-hero, .study-band, .lab-intro)
+  :is(p, .study-eyebrow, .study-metric span, .text-emerald-300) {
+  color: #d2d2d8;
+}
+[data-room] .study-hero .study-switch > *:first-child,
+[data-room] .study-band > a,
+[data-room] .study-band > button {
+  background: #f1f1f3;
+  color: #191a1e;
+  border-radius: 5px;
+}
+[data-room] .study-hero .study-switch > *:last-child {
+  background: transparent;
+  color: white;
+}
+[data-room]
+  :is(
+    .study-switch > *[aria-pressed="true"],
+    .study-answer[aria-pressed="true"],
+    .study-primary
+  ) {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+[data-room] .study-frame :is(button, .study-answer, .study-form select):hover {
+  border-color: var(--text-secondary);
+}
+[data-room] .study-metric {
+  border: none;
+  border-left: 1px solid #ffffff42;
+  padding: 8px 20px;
+  background: none;
+  border-radius: 0;
+}
+[data-room] .study-hero {
+  padding: clamp(20px, 3vw, 44px);
+}
+[data-room] .study-hero h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+[data-room] .study-form {
+  background: var(--bg-surface);
+  padding: clamp(18px, 3vw, 42px);
+}
+[data-room] .study-form select {
+  border-radius: 5px;
+  min-height: 46px;
+}
+[data-room] .study-card {
+  background: var(--bg-primary);
+}
+[data-room] .study-card h2 {
+  letter-spacing: -0.025em;
+}
+[data-room] main .shadow-card {
+  box-shadow: 0 10px 24px #0000000a;
+}
+@media (max-width: 1190px) {
+  .interior-nav nav a {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+  .interior-nav nav {
+    gap: 3px;
+  }
+}
+@media (max-width: 850px) {
+  .folio-art {
+    display: none;
+  }
+  .folio h1,
+  .folio > p:not(:first-child) {
+    max-width: 100%;
+  }
+  [data-room] .lesson-series {
+    display: block;
+  }
+  .folio {
+    padding-top: 4px;
+    padding-bottom: 22px;
+  }
+  .interior-nav {
+    height: 62px;
+  }
+}
+@media (max-width: 639px) {
+  [data-room] .interior-wrap {
+    padding-inline: 16px;
+  }
+  [data-room] .study-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border: none;
+    border-bottom: 1px solid #ffffff24;
+  }
+  [data-room] .study-metric b {
+    font-size: 18px;
+  }
+  .reference-cards > div {
+    padding: 17px;
+  }
+}
+/* Practice navigation */
+[data-room="playground"] .interior-wrap {
+  padding-top: 28px;
+}
+.play-head,
+.play-links,
+.lab-tabs button {
+  display: flex;
+  align-items: center;
+}
+.play-head {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.play-head h1 {
+  margin-top: 8px;
+  font-size: clamp(36px, 3.6vw, 56px);
+}
+.play-links {
+  gap: 10px;
+}
+.play-links a {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-weight: 550;
+  padding: 12px 16px;
+  letter-spacing: 0.08em;
+}
+.play-links a:hover {
+  background: var(--bg-surface);
+}
+.lab-tabs {
+  display: flex;
+  gap: clamp(12px, 2vw, 36px);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 24px;
+}
+.lab-tabs button {
+  padding: 14px 3px 16px;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.lab-tabs button[aria-pressed="true"],
+.lab-tabs button:hover {
+  color: var(--text-primary);
+  border-color: currentColor;
+}
+.lab-tabs svg {
+  stroke-width: 1.6;
+}
+[data-room="mock-tests"] main > div:first-child > div:has(> div > h1) {
+  background: var(--bg-primary);
+  box-shadow: 0 20px 55px #0002;
+}
+[data-room="mock-tests"] main h1 {
+  font-size: clamp(28px, 3vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+[data-room="mock-tests"] main input {
+  accent-color: var(--text-primary);
+}
+@media (max-width: 980px) {
+  .lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .lab-tabs button {
+    justify-content: center;
+    padding: 12px 0;
+    line-height: 1.25;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .play-links a {
+    font-size: 10px;
+    padding: 10px 11px;
+  }
+  .lab-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 9px;
+  }
+  .lab-tabs button {
+    font-size: 12px;
+    justify-content: flex-start;
+  }
+  .lab-tabs button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    padding-left: 7px;
+    border-radius: 4px;
+  }
+  .lab-tabs button svg {
+    width: 15px;
+    flex-shrink: 0;
+  }
+  .play-head {
+    gap: 12px;
+  }
+}
+@media (max-width: 640px) {
+  [data-room="saved"] section:last-child .divide-y > div {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-room="saved"] section:last-child .divide-y a {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  [data-room="saved"] section:last-child .divide-y button {
+    width: fit-content;
+  }
+}
+.play-links a,
+.read-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-room] .lab-shell .coding-next {
+  padding: clamp(20px, 2vw, 34px);
+  background: linear-gradient(120deg, #393a40, #191a1e);
+  color: white;
+}
+.coding-next p {
+  color: #d3d3d7;
+}
+.coding-next h2,
+.lab-shell .study-band b {
+  font-size: clamp(24px, 2.2vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.coding-next > button {
+  border-radius: 4px;
+  background: #fff;
+  color: #191a1e;
+}
+.lab-shell .exam-stats {
+  gap: 0;
+  border-block: 1px solid var(--border-subtle);
+}
+.lab-shell .exam-stats > div {
+  padding: 10px 18px;
+  border: none;
+  background: transparent;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-shell .exam-stats > div p:last-child {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 20px;
+  margin: 0;
+}
+.lab-shell .exam-stats > div p:first-child {
+  font-size: 14px;
+}
+.lab-shell .lab-index button {
+  border-radius: 5px;
+  padding: 14px 18px;
+  min-width: 0;
+}
+.lab-index button:not([aria-pressed="true"]) {
+  background: var(--bg-surface);
+}
+.lab-index button span {
+  font-size: 12px;
+}
+.read-mode,
+[aria-label="Lesson sections"] > a {
+  padding: 10px 15px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+}
+.read-mode:hover {
+  background: var(--bg-surface);
+}
+[data-room="notes"]:has(.read-mode[aria-pressed="true"])
+  :is(.interior-wrap > aside, article + aside, .interior-nav) {
+  display: none;
+}
+[data-room="notes"]:has(.read-mode[aria-pressed="true"]) main {
+  max-width: 810px;
+  margin-inline: auto;
+}
+.read-mode[aria-pressed="true"] {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 30;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 4px 12px #0002;
+}
+@media (max-width: 850px) {
+  [data-room="notes"]:has(.read-mode[aria-pressed="true"]) main {
+    padding-top: 48px;
+  }
+  .lab-shell .exam-stats > div {
+    padding: 6px 9px;
+  }
+  .lab-shell .lab-index button {
+    padding: 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 420px) {
+  .play-links a {
+    padding: 9px 8px;
+    letter-spacing: 0.03em;
+  }
+}

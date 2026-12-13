@@ -1,9 +1,10 @@
+import {Folio} from "@/components/Folio";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
   title: "Privacy Policy",
-  description: "How SNAI Course handles authentication and student learning data.",
+  description: "How SNAI Course handles student learning data.",
 };
 
 export default function PrivacyPage() {
@@ -17,75 +18,50 @@ export default function PrivacyPage() {
         Back
       </Link>
 
-      <header className="space-y-2 border-b border-border pb-6">
+      <header className="folio space-y-2 border-b border-border pb-6">
         <p className="font-mono text-xs uppercase tracking-wider text-subtle">
           Privacy &amp; Data Minimization
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Privacy Policy
         </h1>
-      </header>
+      <Folio index={7}/></header>
 
       <div className="space-y-6 text-sm leading-relaxed text-muted">
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-foreground">
-            1. Why Authentication Is Required
+            Public access
           </h2>
           <p>
-            SNAI Course requires sign-in so only authorized students can access
-            course lessons, interactive laboratories, command guides, and mock
-            examinations, and so each student&apos;s progress stays separated on
-            shared devices.
+            Lessons, practice and tests are available without an account. Anyone
+            using this browser profile can see its saved progress. Use a
+            separate profile on a shared device.
           </p>
         </section>
-
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-foreground">
-            2. Minimum Profile Information Collected
+            What stays in this browser
           </h2>
           <p>
-            We authenticate exclusively through official OAuth 2.0 / OpenID
-            Connect providers (Google and, when configured, Apple) requesting
-            only basic identity scopes (<code>openid email profile</code>):
+            The site uses local storage for your theme, bookmarks, reading
+            history, exercise progress, review dates, mock answers and results.
+            Simulated files, terminal history and solution drafts use this tab’s
+            session storage. The revision plan is calculated here. Progress does
+            not sync across devices.
           </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Provider-scoped account identifier (used to isolate your progress).</li>
-            <li>Display name (optional fallback if hidden by Apple).</li>
-            <li>Email address (including Apple Private Relay emails).</li>
-            <li>Profile avatar URL, when supplied by the provider.</li>
-          </ul>
           <p>
-            We never request access to Gmail, Google Drive, Contacts, Photos,
-            Calendar, or unrelated account data, and we do not run third-party
-            advertising trackers.
+            Opening a practice set requests the selected module from this site.
+            The request does not include your answers or scores.
           </p>
         </section>
-
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-foreground">
-            3. How Progress &amp; Mock Test Data Are Stored
+            Removing progress
           </h2>
           <p>
-            Session state is stored in an encrypted, <code>HttpOnly</code>{" "}
-            session cookie. Your lesson completions, bookmarks, playground
-            progress, and mock examination history are stored locally in your
-            browser, scoped strictly to your signed-in account ID. Progress does
-            not automatically synchronize across different devices or browsers.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">
-            4. Sign-Out &amp; Data Deletion
-          </h2>
-          <p>
-            You can sign out at any time from your account menu, and you can
-            permanently clear your account&apos;s locally stored progress and
-            examination history from the{" "}
-            <Link href="/settings" className="text-foreground underline">
-              Settings
-            </Link>{" "}
-            page.
+            Clear this site&apos;s data in your browser settings to remove saved
+            progress on this device. This also removes unfinished attempts and
+            your preferences.
           </p>
         </section>
       </div>

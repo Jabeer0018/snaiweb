@@ -26,7 +26,7 @@
         "label": "Folder vault/ created"
       },
       {
-        "type": "fileContains",
+        "type": "fileEquals",
         "path": "vault/keys.txt",
         "expected": "API_KEY=12345",
         "label": "keys.txt has expected text"
@@ -66,7 +66,7 @@
         "label": "Folder scripts/ created"
       },
       {
-        "type": "fileContains",
+        "type": "fileEquals",
         "path": "scripts/health.sh",
         "expected": "echo OK",
         "label": "health.sh has expected text"
@@ -151,6 +151,12 @@
         "type": "notExists",
         "path": "draft.txt",
         "label": "draft.txt removed"
+      },
+      {
+        "type": "fileEquals",
+        "label": "final_report.txt has the required contents",
+        "path": "final_report.txt",
+        "expected": "Report v1"
       }
     ]
   },
@@ -209,7 +215,7 @@
     "directoryTree": "system.log",
     "preExistingNotes": [],
     "actions": [
-      "Search system.log for \"error\" (ignore uppercase/lowercase)."
+      "Print only the lines matching error in system.log, ignoring case. Preserve the original order."
     ],
     "hint": "Check grep flags (-i ignores case distinctions when matching patterns).",
     "solution": "grep -i \"error\" system.log",
@@ -217,13 +223,13 @@
       "system.log": {
         "type": "file",
         "perm": 644,
-        "content": "INFO ok\nERROR disk full\nINFO done"
+        "content": "INFO ok\nERROR disk full\nINFO done\nerror timeout"
       }
     },
     "checks": [
       {
-        "type": "stdoutContains",
-        "expected": "ERROR disk full",
+        "type": "stdoutEquals",
+        "expected": "ERROR disk full\nerror timeout",
         "label": "Found ERROR line"
       }
     ]
@@ -254,7 +260,7 @@
     },
     "checks": [
       {
-        "type": "stdoutContains",
+        "type": "stdoutEquals",
         "expected": "2",
         "label": "Count is 2"
       }
@@ -294,6 +300,12 @@
         "type": "fileExists",
         "path": "access.log",
         "label": "Original access.log kept"
+      },
+      {
+        "type": "fileEquals",
+        "label": "access.log.gz has the required contents",
+        "path": "access.log.gz",
+        "expected": "GET /index.html 200"
       }
     ]
   },
@@ -357,6 +369,14 @@
         "type": "gitHasCommit",
         "messageSubstr": "Add notes",
         "label": "Committed"
+      },
+      {
+        "type": "gitWork",
+        "branch": "main",
+        "expected": {
+          "notes.md": "# Notes"
+        },
+        "label": "Commit the requested files on main"
       }
     ]
   },
@@ -437,8 +457,8 @@
       "locked_ws/ is read-only (555). You must unlock it before deleting files inside."
     ],
     "actions": [
-      "Inspect why locked_workspace/ and its files resist deletion.",
-      "Adjust directory/file permissions so you have write access, then remove locked_workspace/ completely."
+      "Remove locked_ws/stale.log without changing keep.conf.",
+      "Restore locked_ws to mode 555."
     ],
     "hint": "Deleting files inside a read-only (555) directory requires adding write permission (755) to the directory first.",
     "solution": "chmod 755 locked_ws\nrm locked_ws/stale.log\nchmod 555 locked_ws",
@@ -493,10 +513,11 @@
     "directoryTree": "(empty workspace)",
     "preExistingNotes": [],
     "actions": [
-      "Create a project tree under app/ with subdirectories src/, tests/, and docs/.",
-      "Create app/src/main.py and app/README.md."
+      "Create webapp/src and webapp/public.",
+      "Put <html></html> in webapp/public/index.html.",
+      "Put console.log(1) in webapp/src/app.js."
     ],
-    "hint": "Use mkdir -p with multiple paths, then touch or echo > to initialize the files.",
+    "hint": "Create both directories first. Quote the HTML so the angle brackets stay literal.",
     "solution": "mkdir -p webapp/src webapp/public\necho \"<html></html>\" > webapp/public/index.html\necho \"console.log(1)\" > webapp/src/app.js",
     "initialFs": {},
     "checks": [
@@ -540,10 +561,10 @@
       "vault.log has normal logs mixed with a TOKEN line."
     ],
     "actions": [
-      "Inspect vault/ and resolve any permission restriction blocking reads.",
-      "Extract the line containing TOKEN and save it to recovered_token.txt."
+      "Extract the TOKEN line from recovery/vault.log into recovery/token.txt.",
+      "Restrict the result to mode 600."
     ],
-    "hint": "Check permissions with ls -l; grant read access with chmod before filtering with grep >.",
+    "hint": "Use grep to select one line. Change the output permissions after writing.",
     "solution": "grep \"TOKEN\" recovery/vault.log > recovery/token.txt\nchmod 600 recovery/token.txt",
     "initialFs": {
       "recovery": {
@@ -560,7 +581,7 @@
     },
     "checks": [
       {
-        "type": "fileContains",
+        "type": "fileEquals",
         "path": "recovery/token.txt",
         "expected": "TOKEN=SNAI-9941",
         "label": "Saved TOKEN to token.txt"
@@ -582,17 +603,17 @@
       "Grep",
       "File Management"
     ],
-    "description": "Find the secret TOKEN line in incident/events.log, save it to incident/key_out.txt, and lock it.",
+    "description": "The events log contains an expired value. Keep only the current TOKEN record.",
     "directoryTree": "incident/\n\u2514\u2500\u2500 events.log",
     "preExistingNotes": [
       "events.log has normal logs mixed with a TOKEN line."
     ],
     "actions": [
-      "Search the workspace files for the recovery key marker.",
-      "Save the matching line to final_key.txt."
+      "Read incident/events.log and select only TOKEN records, excluding entries marked EXPIRED.",
+      "Save the remaining line to incident/key_out.txt with mode 600."
     ],
-    "hint": "Use grep across files or inspect candidate files, then redirect the matching line to final_key.txt.",
-    "solution": "grep \"TOKEN\" incident/events.log > incident/key_out.txt\nchmod 600 incident/key_out.txt",
+    "hint": "Pipe the matches through an inverted filter.",
+    "solution": "grep TOKEN incident/events.log | grep -v EXPIRED > incident/key_out.txt\nchmod 600 incident/key_out.txt",
     "initialFs": {
       "incident": {
         "type": "dir",
@@ -601,16 +622,16 @@
           "events.log": {
             "type": "file",
             "perm": 644,
-            "content": "INFO boot\nTOKEN=SNAI-9941\nINFO exit"
+            "content": "INFO start\nTOKEN=OLD EXPIRED\nTOKEN=CURRENT-57\nINFO done"
           }
         }
       }
     },
     "checks": [
       {
-        "type": "fileContains",
+        "type": "fileEquals",
         "path": "incident/key_out.txt",
-        "expected": "TOKEN=SNAI-9941",
+        "expected": "TOKEN=CURRENT-57",
         "label": "Saved TOKEN to key_out.txt"
       },
       {
@@ -636,11 +657,11 @@
     "directoryTree": "svc_01/\n\u251c\u2500\u2500 active.log (644)\n\u2514\u2500\u2500 archive/",
     "preExistingNotes": [],
     "actions": [
-      "Copy service_01/raw.log to service_01/backup.log.",
-      "Compress service_01/backup.log while keeping the uncompressed backup.log intact.",
-      "Lock service_01/backup.log as read-only for everyone (444)."
+      "Copy svc_01/active.log into svc_01/archive/.",
+      "Compress the copy into svc_01/archive/active.log.gz and remove the uncompressed copy.",
+      "Keep the original svc_01/active.log at mode 444."
     ],
-    "hint": "Check gzip -k (keep original) and chmod 444.",
+    "hint": "Compress the copy without the keep flag. Apply chmod to the original.",
     "solution": "cp svc_01/active.log svc_01/archive/active.log\ngzip svc_01/archive/active.log\nchmod 444 svc_01/active.log",
     "initialFs": {
       "svc_01": {
@@ -671,13 +692,24 @@
         "path": "svc_01/active.log",
         "perm": 444,
         "label": "Original log set to 444"
+      },
+      {
+        "type": "fileEquals",
+        "label": "svc_01/archive/active.log.gz has the required contents",
+        "path": "svc_01/archive/active.log.gz",
+        "expected": "LOG svc_01 OK"
+      },
+      {
+        "type": "notExists",
+        "label": "Only the compressed backup remains",
+        "path": "svc_01/archive/active.log"
       }
     ]
   },
   {
     "id": "med-git-flow-62",
     "number": 17,
-    "title": "Feature Branch & Merge #1",
+    "title": "Ship a feature branch",
     "difficulty": "Medium",
     "tags": [
       "Git",
@@ -690,11 +722,11 @@
       "Git is already initialized on branch main."
     ],
     "actions": [
-      "Create and switch to branch feature-1.",
-      "Create feature_1.txt with content feature 1, stage it, and commit.",
-      "Switch back to main and merge feature-1."
+      "Create and switch to feature-task-1.",
+      "Write done to feature_1.txt, stage it and commit with the message \"Implement task 1\".",
+      "Merge feature-task-1 into main. Add origin https://github.com/NST/module-1.git and push main."
     ],
-    "hint": "Use git checkout -b feature-1, commit your change, then git checkout main && git merge feature-1.",
+    "hint": "Switch back to main before merging. Push only after the merge.",
     "solution": "git checkout -b feature-task-1\necho \"done\" > feature_1.txt\ngit add .\ngit commit -m \"Implement task 1\"\ngit checkout main\ngit merge feature-task-1\ngit remote add origin https://github.com/NST/module-1.git\ngit push -u origin main",
     "initialFs": {
       "src": {
@@ -735,6 +767,14 @@
         "type": "gitPushed",
         "branch": "main",
         "label": "Pushed main"
+      },
+      {
+        "type": "gitWork",
+        "branch": "feature-task-1",
+        "expected": {
+          "feature_1.txt": "done"
+        },
+        "label": "Commit the requested files on feature-task-1 and merge into main"
       }
     ],
     "initialGit": {
@@ -751,15 +791,15 @@
       "CLI",
       "File Management"
     ],
-    "description": "Decompress data.txt.gz and inspect its contents to ensure data.txt is restored.",
+    "description": "Restore a database backup and check its contents before handing it back.",
     "directoryTree": "backup.sql.gz",
     "preExistingNotes": [],
     "actions": [
-      "Decompress data.txt.gz back into data.txt.",
-      "Verify the restored content on stdout."
+      "Restore backup.sql from backup.sql.gz and remove the compressed file.",
+      "Print the restored SQL on screen."
     ],
-    "hint": "Use gzip -d (or gunzip) followed by cat to inspect the restored file.",
-    "solution": "gzip -d backup.sql.gz",
+    "hint": "Use gzip -d or gunzip, then inspect the file with cat.",
+    "solution": "gzip -d backup.sql.gz\ncat backup.sql",
     "initialFs": {
       "backup.sql.gz": {
         "type": "file",
@@ -772,6 +812,22 @@
         "type": "fileExists",
         "path": "backup.sql",
         "label": "backup.sql restored"
+      },
+      {
+        "type": "fileEquals",
+        "label": "backup.sql has the required contents",
+        "path": "backup.sql",
+        "expected": "SELECT 1;"
+      },
+      {
+        "type": "notExists",
+        "label": "Compressed file removed",
+        "path": "backup.sql.gz"
+      },
+      {
+        "type": "stdoutEquals",
+        "label": "Restored SQL printed",
+        "expected": "SELECT 1;"
       }
     ]
   },
@@ -788,7 +844,7 @@
     "directoryTree": "app.log",
     "preExistingNotes": [],
     "actions": [
-      "Append 'WARN retry' to app.log while preserving all existing lines."
+      "Append 'Session closed' as a new line in app.log, preserving the original line."
     ],
     "hint": "Use >> instead of > so existing log entries are preserved.",
     "solution": "echo \"Session closed\" >> app.log",
@@ -811,6 +867,12 @@
         "path": "app.log",
         "expected": "Session closed",
         "label": "New line appended"
+      },
+      {
+        "type": "fileEquals",
+        "label": "app.log has the required contents",
+        "path": "app.log",
+        "expected": "Session started\nSession closed"
       }
     ]
   },
@@ -834,9 +896,8 @@
     "initialFs": {},
     "checks": [
       {
-        "type": "stdoutContains",
-        "expected": "up to date",
-        "label": "Pulled updates"
+        "type": "gitPulled",
+        "label": "Pull origin main"
       }
     ],
     "initialGit": {
@@ -855,12 +916,12 @@
       "Chmod",
       "File Ownership and Permissions"
     ],
-    "description": "Configure a shared notice directory where announcements are world-readable while private drafts remain locked.",
+    "description": "Publish an announcement the whole class can read.",
     "directoryTree": "(empty workspace)",
     "preExistingNotes": [],
     "actions": [
-      "Create public_board/ with standard directory permissions (755).",
-      "Create public_board/notice.txt containing 'Exam starts at 09:00' with permissions 644."
+      "Create public_board with mode 755.",
+      "Write 'Exam starts at 9 AM' into public_board/notice.txt with mode 644."
     ],
     "hint": "Directories need execute (+x) permission to be traversed (755), while regular public files use 644.",
     "solution": "mkdir public_board\necho \"Exam starts at 9 AM\" > public_board/notice.txt\nchmod 644 public_board/notice.txt",
@@ -872,7 +933,7 @@
         "label": "Folder public_board/ created"
       },
       {
-        "type": "fileContains",
+        "type": "fileEquals",
         "path": "public_board/notice.txt",
         "expected": "Exam starts at 9 AM",
         "label": "notice.txt has expected text"
@@ -882,6 +943,12 @@
         "path": "public_board/notice.txt",
         "perm": 644,
         "label": "notice.txt permission is 644"
+      },
+      {
+        "type": "permEquals",
+        "label": "Directory mode 755",
+        "path": "public_board",
+        "perm": 755
       }
     ]
   },
@@ -944,6 +1011,12 @@
         "path": "logs/warnings.txt",
         "label": "Exact 2 warning lines",
         "expectedCount": 2
+      },
+      {
+        "type": "fileEquals",
+        "label": "logs/daemon.log has the required contents",
+        "path": "logs/daemon.log",
+        "expected": "INFO boot complete\nWARN disk usage 85%\nDEBUG cache warm\nWARN high memory"
       }
     ]
   },
@@ -1224,8 +1297,8 @@
       },
       {
         "type": "gitMinCommits",
-        "count": 3,
-        "label": "At least 3 commits"
+        "count": 2,
+        "label": "Two file commits before the merge"
       },
       {
         "type": "gitRemote",
@@ -1237,6 +1310,18 @@
         "type": "gitPushed",
         "branch": "main",
         "label": "Pushed main"
+      },
+      {
+        "type": "gitWork",
+        "branch": "release",
+        "expected": {
+          "release_v1/VERSION": "v1.0"
+        },
+        "label": "Commit the requested files on release and merge into main",
+        "baseline": {
+          "release_v1/bin/start.sh": "echo running",
+          "release_v1/config/prod.env": "TOKEN=123"
+        }
       }
     ]
   },
@@ -1447,6 +1532,17 @@
         "type": "gitPushed",
         "branch": "main",
         "label": "Main pushed to origin"
+      },
+      {
+        "type": "gitWork",
+        "branch": "hotfix-auth",
+        "expected": {
+          "service.conf": "AUTH=strict"
+        },
+        "label": "Commit the requested files on hotfix-auth and merge into main",
+        "baseline": {
+          "service.conf": "AUTH=relaxed"
+        }
       }
     ]
   },
@@ -1513,6 +1609,18 @@
         "path": "web/archive/errors_500.txt",
         "label": "Isolated 2 HTTP 500 entries",
         "expectedCount": 2
+      },
+      {
+        "type": "fileEquals",
+        "label": "web/archive/errors_500.txt has the required contents",
+        "path": "web/archive/errors_500.txt",
+        "expected": "POST /api 500\nPOST /pay 500"
+      },
+      {
+        "type": "fileEquals",
+        "label": "web/archive/access.log.gz has the required contents",
+        "path": "web/archive/access.log.gz",
+        "expected": "GET / 200\nPOST /api 500\nGET /health 200\nPOST /pay 500"
       }
     ]
   },

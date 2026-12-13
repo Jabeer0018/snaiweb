@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getAllMockExams } from "@/lib/content";
+import { getExamSummaries } from "@/lib/content";
 import { MockTestsHub } from "@/components/MockTestsHub";
 
 export const metadata = {
   title: "Mock Tests",
   description:
-    "10 full-length SNAI mock examinations (350 original questions, 124 points each) with Real Exam Mode, Practice Mode, and concept analytics.",
+    "10 full-length SNAI mock examinations (350 questions, 124 points each) with Real Exam Mode, Practice Mode, and concept analytics.",
 };
 
 export default function MockTestsPage() {
-  const exams = getAllMockExams();
+  const exams = getExamSummaries();
 
   return (
     <div className="space-y-8">

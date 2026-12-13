@@ -33,7 +33,7 @@ const TABS: ExperienceTab[] = [
     label: "Practise",
     headline: "Master the terminal.",
     description:
-      "Explore verified commands, flags, before-and-after states, and solve 20 university-style CLI contest challenges with built-in manual pages.",
+      "Explore verified commands, flags, before-and-after states, and solve 30 command discovery exercises with built-in manual pages.",
     ctaLabel: "Open command library",
     ctaHref: "/commands",
     icon: Terminal,

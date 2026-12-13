@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import coverage from "@/content/coverage.json";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,7 +18,7 @@ import { loadMockStorage, MockStorageState } from "@/lib/mock-storage";
 import { cn } from "@/lib/utils";
 
 interface MockTestsHubProps {
-  exams: MockExam[];
+  exams: Omit<MockExam, "questions" | "passages">[];
 }
 
 export function MockTestsHub({ exams }: MockTestsHubProps) {
@@ -31,30 +32,68 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
   }, []);
 
   const completedExamsCount = exams.filter(
-    (e) => (storage.completed[e.id] || []).length > 0
+    (e) => (storage.completed[e.id] || []).length > 0,
   ).length;
 
   const totalAttemptsCount = Object.values(storage.completed).reduce(
     (acc, list) => acc + list.length,
-    0
+    0,
   );
 
   return (
     <div className="space-y-6">
-      {/* Local Persistence & Benchmark Notice */}
-      <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4 text-xs leading-relaxed text-muted">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+      <div className="study-band">
+        <div>
+          <b>Mock exams</b>
+          <p>40 questions · 144 marks · 75 minutes per paper</p>
+        </div>
+        <Link href="/practice">Custom exam →</Link>
+      </div>
+      <div className="flex gap-3 text-sm text-muted">
+        <Info className="h-4 w-4 shrink-0 mt-0.5" />
         <p>
-          All 10 mock tests follow the 35-question / 124-point blueprint
-          (Sections A–E). Progress, timers, and analytics are saved locally in
-          this browser and are not automatically synced across devices. These
-          tests are practice simulations, not official college papers or a
-          proctored examination environment.
+          Practice papers for self-study. Attempts and timers stay in this
+          browser.
         </p>
       </div>
-
+      <details className="rounded-xl border border-border p-4">
+        <summary className="cursor-pointer font-medium">
+          AI coverage by paper · questions 36–40
+        </summary>
+        <div className="overflow-x-auto">
+          <table className="mt-4 w-full text-sm text-left">
+            <thead>
+              <tr>
+                {[
+                  "Paper",
+                  "Attention",
+                  "Training & pairs",
+                  "Evaluation",
+                  "ML basics",
+                  "Agents & rewards",
+                ].map((x) => (
+                  <th key={x} className="p-2">
+                    {x}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {coverage.map((row, i) => (
+                <tr key={i} className="border-t border-border">
+                  {row.map((v, j) => (
+                    <td key={j} className="p-2">
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
       {/* Overview Stats */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="exam-stats grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
           <p className="text-xs text-muted">Full-Length Mock Tests</p>
           <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
@@ -88,15 +127,15 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
           const bestAttempt =
             attempts.length > 0
               ? attempts.reduce((best, curr) =>
-                  curr.score > best.score ? curr : best
+                  curr.percentage > best.percentage ? curr : best,
                 )
               : null;
 
           const statusLabel = inProg
             ? "In Progress"
             : attempts.length > 0
-            ? "Completed"
-            : "Not Started";
+              ? "Completed"
+              : "Not Started";
 
           return (
             <div
@@ -115,8 +154,8 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
                       inProg
                         ? "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:text-amber-400"
                         : attempts.length > 0
-                        ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
-                        : "border-border bg-elevated text-muted"
+                          ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
+                          : "border-border bg-elevated text-muted",
                     )}
                   >
                     {statusLabel}
@@ -147,7 +186,7 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
                   <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-background/70 px-3.5 py-2.5 font-mono text-xs">
                     {prevAttempt && (
                       <span className="text-muted">
-                        Previous:{" "}
+                        Previous{prevAttempt.subset ? " retry" : ""}:{" "}
                         <strong className="text-foreground">
                           {prevAttempt.score}/{prevAttempt.maxPoints}
                         </strong>{" "}
@@ -157,7 +196,8 @@ export function MockTestsHub({ exams }: MockTestsHubProps) {
                     {bestAttempt && (
                       <span className="inline-flex items-center gap-1 text-emerald-400">
                         <Award className="h-3.5 w-3.5" />
-                        Best: {bestAttempt.score}/{bestAttempt.maxPoints} (
+                        Best{bestAttempt.subset ? " retry" : ""}:{" "}
+                        {bestAttempt.score}/{bestAttempt.maxPoints} (
                         {bestAttempt.percentage}%)
                       </span>
                     )}

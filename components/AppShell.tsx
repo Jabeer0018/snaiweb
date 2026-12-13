@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { ModuleMeta, SearchDocument } from "@/lib/types";
+import { StudioNav } from "./home/StudioNav";
 import { Navbar } from "./Navbar";
 import { MobileNav } from "./MobileNav";
 import { SearchModal } from "./SearchModal";
@@ -32,6 +33,7 @@ export function AppShell({
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      if (pathname === "/lab" || document.querySelector("dialog[open]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -39,14 +41,16 @@ export function AppShell({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [pathname]);
 
+  if (pathname === "/lab") return <main id="main-content">{children}</main>;
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar
+    <div data-room={isHome?undefined:pathname.split("/")[1]} className="flex min-h-screen flex-col bg-background text-foreground">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-foreground focus:p-3 focus:text-background">Skip to content</a>
+      {isHome ? <StudioNav search={()=>setSearchOpen(true)}/> : <Navbar
         onOpenMobileNav={() => setMobileOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
-      />
+      />}
 
       <MobileNav
         open={mobileOpen}
@@ -55,16 +59,16 @@ export function AppShell({
       />
 
       {isHome ? (
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
       ) : (
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-8 px-5 py-8 sm:px-8 lg:px-10">
+        <div className="interior-wrap mx-auto flex w-full max-w-[1440px] flex-1 gap-8 px-5 py-8 sm:px-8 lg:px-10">
           {isInsideModule && <ContextualModuleSidebar modules={modules} />}
-          <main className="min-w-0 flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
         </div>
       )}
 
       {/* Primero-inspired Editorial Footer */}
-      <footer className="border-t border-border bg-[#171717] text-[#FAFAFA] dark:bg-[#050505]">
+      {!isHome && <footer className="border-t border-border bg-[#171717] text-[#FAFAFA] dark:bg-[#050505]">
         <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-16 sm:px-8 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-12">
             {/* Left Statement & CTA */}
@@ -74,7 +78,7 @@ export function AppShell({
                   SNAI. — Systems &amp; AI Essentials
                 </p>
                 <h2 className="max-w-md text-2xl font-medium leading-[1.15] tracking-[-0.03em] text-white sm:text-3xl">
-                  From your first command to understanding modern intelligence.
+                  Explore how computers work. Learn by running commands.
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -211,7 +215,7 @@ export function AppShell({
             </div>
           </div>
         </div>
-      </footer>
+      </footer>}
 
       <SearchModal
         open={searchOpen}

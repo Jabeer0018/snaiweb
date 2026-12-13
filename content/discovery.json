@@ -1,0 +1,1083 @@
+[
+  {
+    "id": "count",
+    "title": "The lab inventory",
+    "commands": [
+      "wc"
+    ],
+    "brief": "A lab tracks one item per line. Produce just the number of lines in inventory.txt, without a filename. All records end with a newline.",
+    "target": "count.txt",
+    "solution": "wc -l < inventory.txt > count.txt",
+    "why": "Count newline characters. Reading through standard input avoids the extra filename.",
+    "hint": "Look for the option that counts newline characters, then compare a file operand with standard input.",
+    "cases": [
+      {
+        "files": {
+          "inventory.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "5\n"
+      },
+      {
+        "files": {
+          "inventory.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "3\n"
+      },
+      {
+        "files": {
+          "inventory.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "6\n"
+      }
+    ],
+    "normal": "trim",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "front",
+    "title": "First arrivals",
+    "commands": [
+      "head"
+    ],
+    "brief": "An event desk needs the first three arrivals in queue.txt in their original order.",
+    "target": "first.txt",
+    "solution": "head -n 3 queue.txt > first.txt",
+    "why": "The line limit selects a prefix of the queue.",
+    "hint": "Find how to replace the default line limit.",
+    "cases": [
+      {
+        "files": {
+          "queue.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Alice\nDev\nIdris\n"
+      },
+      {
+        "files": {
+          "queue.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Uma\nEve\nIsha\n"
+      },
+      {
+        "files": {
+          "queue.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Zoya\nSid\nAda\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "back",
+    "title": "Latest updates",
+    "commands": [
+      "tail"
+    ],
+    "brief": "A status board shows only the two newest records. updates.txt is ordered from oldest to newest. Preserve that order.",
+    "target": "recent.txt",
+    "solution": "tail -n 2 updates.txt > recent.txt",
+    "why": "The last two records are already in chronological order.",
+    "hint": "Look for the option controlling the number of lines from the end.",
+    "cases": [
+      {
+        "files": {
+          "updates.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Maya\nRavi\n"
+      },
+      {
+        "files": {
+          "updates.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Eve\nIsha\n"
+      },
+      {
+        "files": {
+          "updates.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Ben\nHamid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "reverse",
+    "title": "Mirror labels",
+    "commands": [
+      "rev"
+    ],
+    "brief": "A scanner saved every label backwards. Reverse the characters within each line of labels.txt while keeping the rows in place.",
+    "target": "fixed.txt",
+    "solution": "rev labels.txt > fixed.txt",
+    "why": "Each line is reversed separately. Reversing the list of lines would solve a different task.",
+    "hint": "Check whether the command acts on characters or on rows.",
+    "cases": [
+      {
+        "files": {
+          "labels.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "ecilA\nveD\nsirdI\nayaM\nivaR\n"
+      },
+      {
+        "files": {
+          "labels.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "amU\nevE\nahsI\n"
+      },
+      {
+        "files": {
+          "labels.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "ayoZ\ndiS\nadA\nitirP\nneB\ndimaH\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "number",
+    "title": "Number the roll call",
+    "commands": [
+      "nl"
+    ],
+    "brief": "Add a line number starting from 1 to each row of names.txt. Use a colon with no spaces or padding between the number and the name.",
+    "target": "roll.txt",
+    "solution": "nl -w1 -s: names.txt > roll.txt",
+    "why": "A width of one drops initial padding. The separator changes the default tab to a colon.",
+    "hint": "Search for width and separator in the manual.",
+    "cases": [
+      {
+        "files": {
+          "names.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "1:Alice\n2:Dev\n3:Idris\n4:Maya\n5:Ravi\n"
+      },
+      {
+        "files": {
+          "names.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "1:Uma\n2:Eve\n3:Isha\n"
+      },
+      {
+        "files": {
+          "names.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "1:Zoya\n2:Sid\n3:Ada\n4:Priti\n5:Ben\n6:Hamid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "words",
+    "title": "Abstract length",
+    "commands": [
+      "wc"
+    ],
+    "brief": "The conference desk needs the number of whitespace-separated words in abstract.txt. Print just one integer into the file.",
+    "target": "words.txt",
+    "solution": "wc -w < abstract.txt > words.txt",
+    "why": "A word is a run of non-whitespace characters. Standard input keeps the filename out of the report.",
+    "hint": "Look for the difference between lines, bytes and words.",
+    "cases": [
+      {
+        "files": {
+          "abstract.txt": "A small  model\nlearns from data.\n"
+        },
+        "expected": "6\n"
+      },
+      {
+        "files": {
+          "abstract.txt": "Two words\n"
+        },
+        "expected": "2\n"
+      },
+      {
+        "files": {
+          "abstract.txt": "one   two three\nfour\nfive six seven eight\n"
+        },
+        "expected": "8\n"
+      }
+    ],
+    "normal": "trim",
+    "level": 1,
+    "minutes": 6
+  },
+  {
+    "id": "placements",
+    "title": "University placement report",
+    "commands": [
+      "cut"
+    ],
+    "brief": "placements.txt contains student ID, name, department and annual package. Retain only the name and package, separated by a comma. Keep every record in its original order.",
+    "target": "report.txt",
+    "solution": "cut -d ',' -f 2,4 placements.txt > report.txt",
+    "why": "The comma separates fields. Field positions start at one, so columns two and four contain the requested data.",
+    "hint": "Look up the input delimiter and how a list of fields is written.",
+    "cases": [
+      {
+        "files": {
+          "placements.txt": "101,Jabeer,CSE,1200000\n102,Arjun,ECE,850000\n103,Sarah,AI,1500000\n104,Rahul,CSE,950000\n105,David,IT,1100000\n"
+        },
+        "expected": "Jabeer,1200000\nArjun,850000\nSarah,1500000\nRahul,950000\nDavid,1100000\n"
+      },
+      {
+        "files": {
+          "placements.txt": "298,Nila,EE,712000\n304,Max,CS,931000\n"
+        },
+        "expected": "Nila,712000\nMax,931000\n"
+      },
+      {
+        "files": {
+          "placements.txt": "11,Kim,Math,700000\n25,Tina,Art,600000\n94,Jia,AI,2000000\n"
+        },
+        "expected": "Kim,700000\nTina,600000\nJia,2000000\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "case",
+    "title": "Normalise course codes",
+    "commands": [
+      "tr"
+    ],
+    "brief": "The catalogue needs uppercase ASCII course codes. Convert lowercase letters in codes.txt to uppercase. Preserve digits, punctuation and line breaks.",
+    "target": "upper.txt",
+    "solution": "tr 'a-z' 'A-Z' < codes.txt > upper.txt",
+    "why": "Two corresponding ranges define the translation. The input comes from standard input.",
+    "hint": "Inspect how this command reads its data and maps one character range onto another.",
+    "cases": [
+      {
+        "files": {
+          "codes.txt": "cs-1\nai_2\nSys\n"
+        },
+        "expected": "CS-1\nAI_2\nSYS\n"
+      },
+      {
+        "files": {
+          "codes.txt": "aBc\nZy9\n"
+        },
+        "expected": "ABC\nZY9\n"
+      },
+      {
+        "files": {
+          "codes.txt": "math-03\neee\nx1\nnet\n"
+        },
+        "expected": "MATH-03\nEEE\nX1\nNET\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "rank",
+    "title": "Examination rankings",
+    "commands": [
+      "sort"
+    ],
+    "brief": "Each row in marks.txt contains a name and a numerical score separated by a colon. Rank by score from highest to lowest. Keep the complete rows. Scores are distinct.",
+    "target": "rank.txt",
+    "solution": "sort -t: -k2,2nr marks.txt > rank.txt",
+    "why": "The key is the second colon-separated field. Numerical comparison handles 100 and 9 correctly. Reverse order puts the highest score first.",
+    "hint": "Find the options for a field separator, a key and numerical order.",
+    "cases": [
+      {
+        "files": {
+          "marks.txt": "Jabeer:78\nArjun:92\nSarah:85\nRahul:100\nDavid:9\n"
+        },
+        "expected": "Rahul:100\nArjun:92\nSarah:85\nJabeer:78\nDavid:9\n"
+      },
+      {
+        "files": {
+          "marks.txt": "Tim:0\nAnn:20\nJay:3\n"
+        },
+        "expected": "Ann:20\nJay:3\nTim:0\n"
+      },
+      {
+        "files": {
+          "marks.txt": "Xi:11\nUma:77\nKim:4\nLia:101\n"
+        },
+        "expected": "Lia:101\nUma:77\nXi:11\nKim:4\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "attendance",
+    "title": "Duplicate attendance",
+    "commands": [
+      "uniq"
+    ],
+    "brief": "Consecutive badge scans appear in attendance.txt. Produce one count and name per consecutive group. Preserve group order. Leading count padding is accepted.",
+    "target": "groups.txt",
+    "solution": "uniq -c attendance.txt > groups.txt",
+    "why": "Only adjacent equal lines form a group. Sorting first would change the original group order.",
+    "hint": "Look for an option that prefixes the size of each group.",
+    "cases": [
+      {
+        "files": {
+          "attendance.txt": "Alice\nAlice\nBob\nBob\nBob\nDavid\nSarah\nSarah\n"
+        },
+        "expected": "2 Alice\n3 Bob\n1 David\n2 Sarah\n"
+      },
+      {
+        "files": {
+          "attendance.txt": "P\nQ\nQ\nP\n"
+        },
+        "expected": "1 P\n2 Q\n1 P\n"
+      },
+      {
+        "files": {
+          "attendance.txt": "R\nR\nR\nS\nR\nR\n"
+        },
+        "expected": "3 R\n1 S\n2 R\n"
+      }
+    ],
+    "normal": "counts",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "pair",
+    "title": "Pair seats with students",
+    "commands": [
+      "paste"
+    ],
+    "brief": "The first row of seats.txt belongs to the first row of students.txt and so on. Combine each pair as seat,name with no spaces.",
+    "target": "pairs.txt",
+    "solution": "paste -d, seats.txt students.txt > pairs.txt",
+    "why": "Parallel mode takes one line from each input at a time. A comma separates the results.",
+    "hint": "Find how to replace the default tab between files.",
+    "cases": [
+      {
+        "files": {
+          "seats.txt": "S1\nS2\nS3\nS4\nS5\n",
+          "students.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "S1,Alice\nS2,Dev\nS3,Idris\nS4,Maya\nS5,Ravi\n"
+      },
+      {
+        "files": {
+          "seats.txt": "S1\nS2\nS3\n",
+          "students.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "S1,Uma\nS2,Eve\nS3,Isha\n"
+      },
+      {
+        "files": {
+          "seats.txt": "S1\nS2\nS3\nS4\nS5\nS6\n",
+          "students.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "S1,Zoya\nS2,Sid\nS3,Ada\nS4,Priti\nS5,Ben\nS6,Hamid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "roster",
+    "title": "One-line roster",
+    "commands": [
+      "paste"
+    ],
+    "brief": "Turn the rows of team.txt into one comma-separated line in the same order, with no trailing comma.",
+    "target": "team.csv",
+    "solution": "paste -sd, team.txt > team.csv",
+    "why": "Serial mode joins lines of one file. The delimiter is inserted only between items.",
+    "hint": "Find how to work on one file serially.",
+    "cases": [
+      {
+        "files": {
+          "team.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Alice,Dev,Idris,Maya,Ravi\n"
+      },
+      {
+        "files": {
+          "team.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Uma,Eve,Isha\n"
+      },
+      {
+        "files": {
+          "team.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Zoya,Sid,Ada,Priti,Ben,Hamid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "unique",
+    "title": "Course catalogue",
+    "commands": [
+      "sort"
+    ],
+    "brief": "Write a sorted catalogue of distinct lowercase course codes from courses.txt. Repeated entries may be far apart.",
+    "target": "catalogue.txt",
+    "solution": "sort -u courses.txt > catalogue.txt",
+    "why": "Sorting brings equal entries together. Unique output retains a single copy.",
+    "hint": "Find the option that suppresses equal entries.",
+    "cases": [
+      {
+        "files": {
+          "courses.txt": "os\nai\nnet\nai\nos\n"
+        },
+        "expected": "ai\nnet\nos\n"
+      },
+      {
+        "files": {
+          "courses.txt": "z\nz\na\n"
+        },
+        "expected": "a\nz\n"
+      },
+      {
+        "files": {
+          "courses.txt": "c\nb\nc\na\nb\n"
+        },
+        "expected": "a\nb\nc\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "digits",
+    "title": "Clean phone records",
+    "commands": [
+      "tr"
+    ],
+    "brief": "Remove every hyphen from phones.txt. Leave leading zeros and all other characters unchanged.",
+    "target": "clean.txt",
+    "solution": "tr -d '-' < phones.txt > clean.txt",
+    "why": "Deletion removes occurrences of the specified character without interpreting each row as a number.",
+    "hint": "Search for deletion rather than translation.",
+    "cases": [
+      {
+        "files": {
+          "phones.txt": "001-22-33\n098-77\n"
+        },
+        "expected": "0012233\n09877\n"
+      },
+      {
+        "files": {
+          "phones.txt": "123-4\n00-0\n"
+        },
+        "expected": "1234\n000\n"
+      },
+      {
+        "files": {
+          "phones.txt": "555\n0-5-4-1\n98-0\n"
+        },
+        "expected": "555\n0541\n980\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 2,
+    "minutes": 9
+  },
+  {
+    "id": "errors",
+    "title": "Mixed-case logs",
+    "commands": [
+      "grep"
+    ],
+    "brief": "Extract every line in app.log containing error, regardless of case. Keep the original text and order.",
+    "target": "errors.txt",
+    "solution": "grep -i error app.log > errors.txt",
+    "why": "Case-insensitive matching changes which rows qualify while preserving their original spelling.",
+    "hint": "Look for a case comparison option.",
+    "cases": [
+      {
+        "files": {
+          "app.log": "OK\nError disk\nERROR cache\nok\nerror db\n"
+        },
+        "expected": "Error disk\nERROR cache\nerror db\n"
+      },
+      {
+        "files": {
+          "app.log": "error 1\nOK\nretry\n"
+        },
+        "expected": "error 1\n"
+      },
+      {
+        "files": {
+          "app.log": "OK\nERROR cpu\neRrOr io\nOK\n"
+        },
+        "expected": "ERROR cpu\neRrOr io\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "exclude",
+    "title": "Ignore test requests",
+    "commands": [
+      "grep"
+    ],
+    "brief": "Exclude log entries containing health from server.log, regardless of case. Keep the remaining rows in order.",
+    "target": "real.txt",
+    "solution": "grep -iv health server.log > real.txt",
+    "why": "Invert the case-insensitive match to keep only non-matching records.",
+    "hint": "Combine the ideas of ignoring case and inverting a match.",
+    "cases": [
+      {
+        "files": {
+          "server.log": "GET /health\nGET /\nGET /Health\nGET /signup\n"
+        },
+        "expected": "GET /\nGET /signup\n"
+      },
+      {
+        "files": {
+          "server.log": "post\nHEALTH\n"
+        },
+        "expected": "post\n"
+      },
+      {
+        "files": {
+          "server.log": "ok\nhealth\nlogin\nuser\n"
+        },
+        "expected": "ok\nlogin\nuser\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "missing",
+    "title": "Missing assignments",
+    "commands": [
+      "comm"
+    ],
+    "brief": "registered.txt and submitted.txt are sorted. List registered students who did not submit. Keep alphabetical order, with one name per line.",
+    "target": "result.txt",
+    "solution": "comm -23 registered.txt submitted.txt > result.txt",
+    "why": "Columns represent first-file only, second-file only and shared rows. Suppress the two columns you do not need.",
+    "hint": "Identify which of the three columns contains the requested names.",
+    "cases": [
+      {
+        "files": {
+          "registered.txt": "Alice\nDev\nIdris\nMaya\nRavi\n",
+          "submitted.txt": "Alice\nIdris\nRavi\nZzz\n"
+        },
+        "expected": "Dev\nMaya\n"
+      },
+      {
+        "files": {
+          "registered.txt": "Eve\nIsha\nUma\n",
+          "submitted.txt": "Isha\nZzz\n"
+        },
+        "expected": "Eve\nUma\n"
+      },
+      {
+        "files": {
+          "registered.txt": "Ada\nBen\nHamid\nPriti\nSid\nZoya\n",
+          "submitted.txt": "Ada\nHamid\nSid\nZzz\n"
+        },
+        "expected": "Ben\nPriti\nZoya\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "submitted",
+    "title": "Confirmed submissions",
+    "commands": [
+      "comm"
+    ],
+    "brief": "registered.txt and submitted.txt are sorted. List students present in both files. Keep alphabetical order, with one name per line.",
+    "target": "result.txt",
+    "solution": "comm -12 registered.txt submitted.txt > result.txt",
+    "why": "Columns represent first-file only, second-file only and shared rows. Suppress the two columns you do not need.",
+    "hint": "Identify which of the three columns contains the requested names.",
+    "cases": [
+      {
+        "files": {
+          "registered.txt": "Alice\nDev\nIdris\nMaya\nRavi\n",
+          "submitted.txt": "Alice\nIdris\nRavi\nZzz\n"
+        },
+        "expected": "Alice\nIdris\nRavi\n"
+      },
+      {
+        "files": {
+          "registered.txt": "Eve\nIsha\nUma\n",
+          "submitted.txt": "Isha\nZzz\n"
+        },
+        "expected": "Isha\n"
+      },
+      {
+        "files": {
+          "registered.txt": "Ada\nBen\nHamid\nPriti\nSid\nZoya\n",
+          "submitted.txt": "Ada\nHamid\nSid\nZzz\n"
+        },
+        "expected": "Ada\nHamid\nSid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "find",
+    "title": "Locate submissions",
+    "commands": [
+      "find"
+    ],
+    "brief": "Search projects and its subdirectories for regular files ending in .py. Save paths starting with projects/ in ascending alphabetical order.",
+    "target": "files.txt",
+    "solution": "find projects -type f -name '*.py' | sort > files.txt",
+    "why": "Select regular files and quote the wildcard to pass it to the search tool. Sort paths to make their order predictable.",
+    "hint": "Find the tests for type and name. You may pipe the result into sort.",
+    "cases": [
+      {
+        "files": {
+          "projects/alice.py": "pass\n",
+          "projects/lib/test.py": "pass\n",
+          "projects/lib/note.md": "pass\n",
+          "projects/more/code.py.old": "pass\n",
+          "projects/lib/dev.py": "pass\n"
+        },
+        "expected": "projects/alice.py\nprojects/lib/dev.py\nprojects/lib/test.py\n"
+      },
+      {
+        "files": {
+          "projects/uma.py": "pass\n",
+          "projects/lib/test.py": "pass\n",
+          "projects/lib/note.md": "pass\n",
+          "projects/more/code.py.old": "pass\n",
+          "projects/lib/eve.py": "pass\n"
+        },
+        "expected": "projects/lib/eve.py\nprojects/lib/test.py\nprojects/uma.py\n"
+      },
+      {
+        "files": {
+          "projects/zoya.py": "pass\n",
+          "projects/lib/test.py": "pass\n",
+          "projects/lib/note.md": "pass\n",
+          "projects/more/code.py.old": "pass\n",
+          "projects/lib/sid.py": "pass\n"
+        },
+        "expected": "projects/lib/sid.py\nprojects/lib/test.py\nprojects/zoya.py\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "changes",
+    "title": "Compare two revisions",
+    "commands": [
+      "diff"
+    ],
+    "brief": "Compare old.txt with new.txt in that order. Save the standard line-by-line difference in normal format, including its change marker. A difference is an expected result.",
+    "target": "changes.txt",
+    "solution": "diff old.txt new.txt > changes.txt",
+    "why": "Normal format identifies the changed line. The old text follows < and the replacement follows >. Exit status 1 means the files differ.",
+    "hint": "Read the exit status section. The first file is the baseline.",
+    "cases": [
+      {
+        "files": {
+          "old.txt": "Alice\nDev\nIdris\nMaya\nRavi\n",
+          "new.txt": "Nova\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "1c1\n< Alice\n---\n> Nova\n"
+      },
+      {
+        "files": {
+          "old.txt": "Uma\nEve\nIsha\n",
+          "new.txt": "Uma\nNova\nIsha\n"
+        },
+        "expected": "2c2\n< Eve\n---\n> Nova\n"
+      },
+      {
+        "files": {
+          "old.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n",
+          "new.txt": "Zoya\nSid\nNova\nPriti\nBen\nHamid\n"
+        },
+        "expected": "3c3\n< Ada\n---\n> Nova\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "line",
+    "title": "Locate errors by line",
+    "commands": [
+      "grep"
+    ],
+    "brief": "A reviewer needs each error entry in app.log prefixed by its original line number and a colon. Match error regardless of case.",
+    "target": "located.txt",
+    "solution": "grep -in error app.log > located.txt",
+    "why": "Line numbers refer to the original input. Adding numbers after a filter would renumber the shorter list.",
+    "hint": "Look for a way to include a line number during matching.",
+    "cases": [
+      {
+        "files": {
+          "app.log": "OK\nError disk\nERROR cache\nok\nerror db\n"
+        },
+        "expected": "2:Error disk\n3:ERROR cache\n5:error db\n"
+      },
+      {
+        "files": {
+          "app.log": "error 1\nOK\nretry\n"
+        },
+        "expected": "1:error 1\n"
+      },
+      {
+        "files": {
+          "app.log": "OK\nERROR cpu\neRrOr io\nOK\n"
+        },
+        "expected": "2:ERROR cpu\n3:eRrOr io\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 3,
+    "minutes": 12
+  },
+  {
+    "id": "usage",
+    "title": "Folder footprint",
+    "commands": [
+      "du"
+    ],
+    "brief": "Produce one summary line for the folder cache in the default units of this lab, including the directory name. The lab models logical sizes in KiB rounded upward.",
+    "target": "size.txt",
+    "solution": "du -s cache > size.txt",
+    "why": "Summary mode prints one total for the argument. Physical disk usage on a different filesystem can vary.",
+    "hint": "Find the option that suppresses individual file and child totals.",
+    "cases": [
+      {
+        "files": {
+          "cache/x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "cache/sub/y": "abc\n"
+        },
+        "expected": "1\tcache\n"
+      },
+      {
+        "files": {
+          "cache/x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "cache/sub/y": "abc\n"
+        },
+        "expected": "2\tcache\n"
+      },
+      {
+        "files": {
+          "cache/x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "cache/sub/y": "abc\n"
+        },
+        "expected": "3\tcache\n"
+      }
+    ],
+    "normal": "space",
+    "level": 4,
+    "minutes": 14
+  },
+  {
+    "id": "archive",
+    "title": "Archive index",
+    "commands": [
+      "tar"
+    ],
+    "brief": "Inspect the supplied course.tar archive without extracting files. Save the member names in archive order, one per line.",
+    "target": "index.txt",
+    "solution": "tar -tf course.tar > index.txt",
+    "why": "List mode reads the archive named by the file option. No extraction is necessary.",
+    "hint": "Search the manual for listing members and specifying the archive file.",
+    "cases": [
+      {
+        "files": {
+          "course.tar": "@tar:Alice.txt,Dev.txt,Idris.txt,Maya.txt,Ravi.txt"
+        },
+        "expected": "Alice.txt\nDev.txt\nIdris.txt\nMaya.txt\nRavi.txt\n"
+      },
+      {
+        "files": {
+          "course.tar": "@tar:Uma.txt,Eve.txt,Isha.txt"
+        },
+        "expected": "Uma.txt\nEve.txt\nIsha.txt\n"
+      },
+      {
+        "files": {
+          "course.tar": "@tar:Zoya.txt,Sid.txt,Ada.txt,Priti.txt,Ben.txt,Hamid.txt"
+        },
+        "expected": "Zoya.txt\nSid.txt\nAda.txt\nPriti.txt\nBen.txt\nHamid.txt\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 4,
+    "minutes": 14
+  },
+  {
+    "id": "gzip",
+    "title": "Keep an original",
+    "commands": [
+      "gzip"
+    ],
+    "brief": "Compress records.txt into records.txt.gz while preserving records.txt. The grader expands the archive and compares the original bytes.",
+    "target": "records.txt.gz",
+    "solution": "gzip -k records.txt",
+    "why": "The keep option prevents deletion of the input file after compression.",
+    "hint": "Find an option that retains the source.",
+    "cases": [
+      {
+        "files": {
+          "records.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Alice\nDev\nIdris\nMaya\nRavi\n"
+      },
+      {
+        "files": {
+          "records.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Uma\nEve\nIsha\n"
+      },
+      {
+        "files": {
+          "records.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+      }
+    ],
+    "normal": "gzip",
+    "level": 4,
+    "minutes": 14
+  },
+  {
+    "id": "mirror",
+    "title": "Two destinations",
+    "commands": [
+      "tee"
+    ],
+    "brief": "Save all the contents of notice.txt in copy.txt and print the same text to the terminal in this submission.",
+    "target": "copy.txt",
+    "solution": "tee copy.txt < notice.txt",
+    "why": "The input arrives on standard input. The command sends it to both the named file and standard output.",
+    "hint": "Find how the command receives input. Leave standard output visible.",
+    "cases": [
+      {
+        "files": {
+          "notice.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Alice\nDev\nIdris\nMaya\nRavi\n"
+      },
+      {
+        "files": {
+          "notice.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Uma\nEve\nIsha\n"
+      },
+      {
+        "files": {
+          "notice.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+      }
+    ],
+    "normal": "tee",
+    "level": 4,
+    "minutes": 14
+  },
+  {
+    "id": "append",
+    "title": "Append an update",
+    "commands": [
+      "tee"
+    ],
+    "brief": "Append update.txt to the existing journal.txt. Preserve the first line of the journal and print the appended lines to the terminal.",
+    "target": "journal.txt",
+    "solution": "tee -a journal.txt < update.txt",
+    "why": "Append mode retains existing content. Standard output receives only the new lines.",
+    "hint": "Look for the option that avoids truncating the destination.",
+    "cases": [
+      {
+        "files": {
+          "journal.txt": "Start\n",
+          "update.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Start\nAlice\nDev\nIdris\nMaya\nRavi\n"
+      },
+      {
+        "files": {
+          "journal.txt": "Start\n",
+          "update.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Start\nUma\nEve\nIsha\n"
+      },
+      {
+        "files": {
+          "journal.txt": "Start\n",
+          "update.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Start\nZoya\nSid\nAda\nPriti\nBen\nHamid\n"
+      }
+    ],
+    "normal": "append",
+    "level": 4,
+    "minutes": 14
+  },
+  {
+    "id": "totals",
+    "title": "Compute credits",
+    "commands": [
+      "awk"
+    ],
+    "brief": "Each line in credits.csv is student,credits. Calculate the sum of the second column across all records. Write one integer.",
+    "target": "total.txt",
+    "solution": "awk -F, '{sum += $2} END {print sum}' credits.csv > total.txt",
+    "why": "The comma defines fields. Add field two once per record and print the accumulator after the final record.",
+    "hint": "Find how to set the input field separator and run an action at the end.",
+    "cases": [
+      {
+        "files": {
+          "credits.csv": "Alice,1\nDev,2\nIdris,3\nMaya,4\nRavi,5\n"
+        },
+        "expected": "15\n"
+      },
+      {
+        "files": {
+          "credits.csv": "Uma,2\nEve,3\nIsha,4\n"
+        },
+        "expected": "9\n"
+      },
+      {
+        "files": {
+          "credits.csv": "Zoya,3\nSid,4\nAda,5\nPriti,6\nBen,7\nHamid,8\n"
+        },
+        "expected": "33\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 5,
+    "minutes": 18
+  },
+  {
+    "id": "replace",
+    "title": "Migrate status labels",
+    "commands": [
+      "sed"
+    ],
+    "brief": "Replace every occurrence of PENDING with READY in jobs.txt, including repeated occurrences on the same line. Preserve the source and all other text.",
+    "target": "updated.txt",
+    "solution": "sed 's/PENDING/READY/g' jobs.txt > updated.txt",
+    "why": "Substitution normally changes the first match per line. The global modifier handles the remaining matches.",
+    "hint": "Read about substitution and repeated matches within a line.",
+    "cases": [
+      {
+        "files": {
+          "jobs.txt": "PENDING PENDING\nSTOP\nPENDING\n"
+        },
+        "expected": "READY READY\nSTOP\nREADY\n"
+      },
+      {
+        "files": {
+          "jobs.txt": "PENDING-X\nY\n"
+        },
+        "expected": "READY-X\nY\n"
+      },
+      {
+        "files": {
+          "jobs.txt": "OK\nPENDING\nPENDING PENDING PENDING\n"
+        },
+        "expected": "OK\nREADY\nREADY READY READY\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 5,
+    "minutes": 18
+  },
+  {
+    "id": "batch",
+    "title": "Batch tickets",
+    "commands": [
+      "xargs"
+    ],
+    "brief": "Each whitespace-separated word in tickets.txt is a ticket ID. Print groups of at most two IDs per line, separated by one space. Preserve input order. Use echo as the operation.",
+    "target": "batches.txt",
+    "solution": "xargs -n 2 echo < tickets.txt > batches.txt",
+    "why": "The argument limit starts another invocation for each group. The last one may contain a single item.",
+    "hint": "Find the option limiting the number of input arguments per invocation.",
+    "cases": [
+      {
+        "files": {
+          "tickets.txt": "Alice\nDev\nIdris\nMaya\nRavi\n"
+        },
+        "expected": "Alice Dev\nIdris Maya\nRavi\n"
+      },
+      {
+        "files": {
+          "tickets.txt": "Uma\nEve\nIsha\n"
+        },
+        "expected": "Uma Eve\nIsha\n"
+      },
+      {
+        "files": {
+          "tickets.txt": "Zoya\nSid\nAda\nPriti\nBen\nHamid\n"
+        },
+        "expected": "Zoya Sid\nAda Priti\nBen Hamid\n"
+      }
+    ],
+    "normal": "exact",
+    "level": 5,
+    "minutes": 18
+  },
+  {
+    "id": "feedback",
+    "title": "University feedback analysis",
+    "commands": [
+      "tr",
+      "uniq"
+    ],
+    "brief": "Normalise ASCII responses in feedback.txt to lowercase, group identical responses and count them. Sort by descending frequency, breaking ties alphabetically. Leading count padding is accepted. You may also use sort.",
+    "target": "feedback-report.txt",
+    "solution": "tr 'A-Z' 'a-z' < feedback.txt | sort | uniq -c | sort -k1,1nr -k2,2 > feedback-report.txt",
+    "why": "Translate first. Sorting makes equal responses adjacent for counting. The last sort uses a descending numeric count and ascending word key.",
+    "hint": "Why must equivalent responses be adjacent before counting? Compare numeric and text sorting.",
+    "cases": [
+      {
+        "files": {
+          "feedback.txt": "Excellent\nGOOD\nexcellent\nAverage\nGood\nEXCELLENT\naverage\nPoor\n"
+        },
+        "expected": "3 excellent\n2 average\n2 good\n1 poor\n"
+      },
+      {
+        "files": {
+          "feedback.txt": "A\nB\nb\nc\nA\nd\n"
+        },
+        "expected": "2 a\n2 b\n1 c\n1 d\n"
+      },
+      {
+        "files": {
+          "feedback.txt": "Fine\nok\nFINE\nOK\nok\nYes\nYes\nok\n"
+        },
+        "expected": "4 ok\n2 fine\n2 yes\n"
+      }
+    ],
+    "normal": "counts",
+    "level": 5,
+    "minutes": 18
+  }
+]

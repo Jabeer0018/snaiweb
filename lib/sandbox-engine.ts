@@ -13,6 +13,8 @@ export interface GitCommit {
   message: string;
   branch: string;
   files: string[];
+  snapshot?: Record<string, string>;
+  mergedFrom?: string;
 }
 
 export interface GitState {
@@ -20,6 +22,11 @@ export interface GitState {
   branch: string;
   branches: string[];
   staged: string[];
+  index?: Record<string, string>;
+  trees?: Record<string, Record<string, string>>;
+  forkPoints?: Record<string, Record<string, string>>;
+  pushedHeads?: Record<string, string>;
+  pulled?: boolean;
   commits: GitCommit[];
   remotes: Record<string, string>;
   pushedBranches: string[];
@@ -36,17 +43,44 @@ export type ChallengeCheck =
   | { type: "dirExists"; path: string; label: string }
   | { type: "notExists"; path: string; label: string }
   | { type: "fileEquals"; path: string; expected: string; label: string }
+  | {
+      type: "countOutput";
+      path: string;
+      count: number;
+      source: string;
+      label: string;
+    }
   | { type: "fileContains"; path: string; expected: string; label: string }
   | { type: "fileNotContains"; path: string; forbidden: string; label: string }
-  | { type: "fileLineCount"; path: string; expectedCount: number; label: string }
-  | { type: "fileSorted"; path: string; reverse?: boolean; numeric?: boolean; label: string }
+  | {
+      type: "fileLineCount";
+      path: string;
+      expectedCount: number;
+      label: string;
+    }
+  | {
+      type: "fileSorted";
+      path: string;
+      reverse?: boolean;
+      numeric?: boolean;
+      label: string;
+    }
   | { type: "permEquals"; path: string; perm: number; label: string }
+  | { type: "gitPulled"; label: string }
+  | {
+      type: "gitWork";
+      branch: string;
+      expected: Record<string, string>;
+      baseline?: Record<string, string>;
+      label: string;
+    }
   | { type: "gitInitialized"; label: string }
   | { type: "gitBranch"; branch: string; label: string }
   | { type: "gitMinCommits"; count: number; label: string }
   | { type: "gitHasCommit"; messageSubstr: string; label: string }
   | { type: "gitRemote"; name: string; url: string; label: string }
   | { type: "gitPushed"; branch: string; label: string }
+  | { type: "stdoutEquals"; expected: string; label: string }
   | { type: "stdoutContains"; expected: string; label: string };
 
 export interface PlaygroundProblem {
@@ -172,7 +206,7 @@ export function getNode(root: FsNode, parts: string[]): FsNode | null {
 
 function getParentAndName(
   root: FsNode,
-  parts: string[]
+  parts: string[],
 ): { parent: FsNode | null; name: string } {
   if (parts.length === 0) return { parent: null, name: "" };
   const name = parts[parts.length - 1];
@@ -259,11 +293,60 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// The teaching model tracks file contents for simple branch switches and clean merges.
+function branchTree(
+  git: GitState,
+  branch = git.branch,
+): Record<string, string> {
+  return git.trees?.[branch] ?? {};
+}
+function applyTrackedTree(
+  state: SandboxState,
+  target: Record<string, string>,
+  errors: string[],
+) {
+  const previous = branchTree(state.git);
+  const paths = new Set([...Object.keys(previous), ...Object.keys(target)]);
+  for (const path of paths) {
+    if (previous[path] === target[path]) continue;
+    const node = getNode(state.root, path.split("/"));
+    if (
+      state.git.staged.includes(path) ||
+      (node &&
+        (node.type !== "file" || (node.content ?? "") !== previous[path]))
+    ) {
+      errors.push(
+        "Local edits would be overwritten in " + path + ". Commit them first.",
+      );
+      return false;
+    }
+  }
+  for (const path of paths) {
+    if (previous[path] === target[path]) continue;
+    const parts = path.split("/");
+    const name = parts.pop()!;
+    let dir = state.root;
+    for (const part of parts) {
+      const children: Record<string, FsNode> = (dir.children ??= {});
+      dir = children[part] ??= { type: "dir", perm: 755, children: {} };
+    }
+    const children = (dir.children ??= {});
+    if (target[path] === undefined) delete children[name];
+    else
+      children[name] = {
+        type: "file",
+        perm: children[name]?.perm ?? 644,
+        content: target[path],
+      };
+  }
+  return true;
+}
+
 function runSingleSegment(
   state: SandboxState,
   cmdPart: string,
   stdinLines: string[] | null,
-  stderr: string[]
+  stderr: string[],
 ): { out: string[]; openMan?: string; clearScreen?: boolean } {
   const tokens = tokenize(cmdPart);
   if (tokens.length === 0) return { out: [] };
@@ -284,10 +367,13 @@ function runSingleSegment(
         (m) =>
           m.name.includes(kw) ||
           m.summary.toLowerCase().includes(kw) ||
-          m.sections.some((s) => s.body.toLowerCase().includes(kw))
+          m.sections.some((s) => s.body.toLowerCase().includes(kw)),
       );
       if (hits.length === 0) stderr.push(`${kw}: nothing appropriate.`);
-      else hits.forEach((h) => localOut.push(`${h.name}(${h.section}) - ${h.summary}`));
+      else
+        hits.forEach((h) =>
+          localOut.push(`${h.name}(${h.section}) - ${h.summary}`),
+        );
     } else {
       const target = args.find((a) => !/^[0-9]+$/.test(a));
       if (!target) {
@@ -306,7 +392,9 @@ function runSingleSegment(
     if (!target || !MAN_PAGES[target]) {
       stderr.push(`${target || ""}: nothing appropriate.`);
     } else {
-      localOut.push(`${MAN_PAGES[target].name}(${MAN_PAGES[target].section}) - ${MAN_PAGES[target].summary}`);
+      localOut.push(
+        `${MAN_PAGES[target].name}(${MAN_PAGES[target].section}) - ${MAN_PAGES[target].summary}`,
+      );
     }
   } else if (cmd === "apropos") {
     const kw = (args[0] || "").toLowerCase();
@@ -314,10 +402,14 @@ function runSingleSegment(
       (m) =>
         m.name.includes(kw) ||
         m.summary.toLowerCase().includes(kw) ||
-        m.sections.some((s) => s.body.toLowerCase().includes(kw))
+        m.sections.some((s) => s.body.toLowerCase().includes(kw)),
     );
-    if (!kw || hits.length === 0) stderr.push(`${kw || ""}: nothing appropriate.`);
-    else hits.forEach((h) => localOut.push(`${h.name}(${h.section}) - ${h.summary}`));
+    if (!kw || hits.length === 0)
+      stderr.push(`${kw || ""}: nothing appropriate.`);
+    else
+      hits.forEach((h) =>
+        localOut.push(`${h.name}(${h.section}) - ${h.summary}`),
+      );
   } else if (cmd === "cd") {
     const target = args[0] || "/";
     if (target === "~") {
@@ -348,7 +440,7 @@ function runSingleSegment(
       localOut.push(
         flags.includes("l")
           ? `${permToString(node)}  student  ${parts[parts.length - 1]}`
-          : parts[parts.length - 1]
+          : parts[parts.length - 1],
       );
     } else {
       const entries = Object.entries(node.children || {})
@@ -364,7 +456,9 @@ function runSingleSegment(
     }
   } else if (cmd === "mkdir") {
     const recursive = args.includes("-p");
-    const targets = args.filter((a) => !a.startsWith("-")).flatMap(expandBraces);
+    const targets = args
+      .filter((a) => !a.startsWith("-"))
+      .flatMap(expandBraces);
     for (const t of targets) {
       const parts = resolveParts(state.cwd, t);
       if (recursive) {
@@ -379,9 +473,13 @@ function runSingleSegment(
       } else {
         const { parent, name } = getParentAndName(state.root, parts);
         if (!parent || parent.type !== "dir") {
-          stderr.push(`mkdir: cannot create directory '${t}': No such file or directory`);
+          stderr.push(
+            `mkdir: cannot create directory '${t}': No such file or directory`,
+          );
         } else if (!canWrite(parent)) {
-          stderr.push(`mkdir: cannot create directory '${t}': Permission denied`);
+          stderr.push(
+            `mkdir: cannot create directory '${t}': Permission denied`,
+          );
         } else if (parent.children?.[name]) {
           stderr.push(`mkdir: cannot create directory '${t}': File exists`);
         } else {
@@ -397,7 +495,9 @@ function runSingleSegment(
       const { parent, name } = getParentAndName(state.root, parts);
       const node = getNode(state.root, parts);
       if (!node || !parent) {
-        stderr.push(`rmdir: failed to remove '${t}': No such file or directory`);
+        stderr.push(
+          `rmdir: failed to remove '${t}': No such file or directory`,
+        );
       } else if (node.type !== "dir") {
         stderr.push(`rmdir: failed to remove '${t}': Not a directory`);
       } else if (Object.keys(node.children || {}).length > 0) {
@@ -409,7 +509,9 @@ function runSingleSegment(
       }
     }
   } else if (cmd === "touch") {
-    const targets = args.filter((a) => !a.startsWith("-")).flatMap(expandBraces);
+    const targets = args
+      .filter((a) => !a.startsWith("-"))
+      .flatMap(expandBraces);
     for (const t of targets) {
       const parts = resolveParts(state.cwd, t);
       const { parent, name } = getParentAndName(state.root, parts);
@@ -430,7 +532,9 @@ function runSingleSegment(
     const numberLines = args.some((a) => a.startsWith("-") && a.includes("n"));
     const targets = args.filter((a) => !a.startsWith("-"));
     if (targets.length === 0 && stdinLines !== null) {
-      stdinLines.forEach((l, i) => localOut.push(numberLines ? `${i + 1}\t${l}` : l));
+      stdinLines.forEach((l, i) =>
+        localOut.push(numberLines ? `${i + 1}\t${l}` : l),
+      );
     } else {
       for (const t of targets) {
         const parts = resolveParts(state.cwd, t);
@@ -480,7 +584,11 @@ function runSingleSegment(
       lines = node.content ? node.content.split("\n") : [];
     }
     const sliced =
-      cmd === "head" ? lines.slice(0, count) : count === 0 ? [] : lines.slice(-count);
+      cmd === "head"
+        ? lines.slice(0, count)
+        : count === 0
+          ? []
+          : lines.slice(-count);
     localOut.push(...sliced);
   } else if (cmd === "sort") {
     const flags = args.filter((a) => a.startsWith("-")).join("");
@@ -555,7 +663,9 @@ function runSingleSegment(
     }
     const lineCount = lines.length;
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-    const byteCount = text.length;
+    const byteCount = new TextEncoder().encode(
+      text + (lines.length ? "\n" : ""),
+    ).length;
     const suffix = fileArg ? ` ${fileArg}` : "";
     if (flags.includes("l")) {
       localOut.push(`${lineCount}${suffix}`);
@@ -574,7 +684,10 @@ function runSingleSegment(
 
     const matchLine = (line: string): boolean => {
       if (flags.includes("w")) {
-        const re = new RegExp(`\\b${escapeRegex(pattern)}\\b`, flags.includes("i") ? "i" : "");
+        const re = new RegExp(
+          `\\b${escapeRegex(pattern)}\\b`,
+          flags.includes("i") ? "i" : "",
+        );
         return re.test(line);
       }
       return flags.includes("i")
@@ -616,7 +729,8 @@ function runSingleSegment(
     let namePattern: RegExp | null = null;
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "-type" && args[i + 1]) {
-        if (args[i + 1] === "f" || args[i + 1] === "d") typeFilter = args[i + 1] as "f" | "d";
+        if (args[i + 1] === "f" || args[i + 1] === "d")
+          typeFilter = args[i + 1] as "f" | "d";
         i++;
       } else if (args[i] === "-name" && args[i + 1]) {
         namePattern = wildcardToRegex(args[i + 1]);
@@ -637,9 +751,9 @@ function runSingleSegment(
         const nameOk = !namePattern || (name !== "" && namePattern.test(name));
         if (typeOk && nameOk) localOut.push(relPath);
         if (node.type === "dir" && node.children) {
-          for (const [childName, childNode] of Object.entries(node.children).sort(([a], [b]) =>
-            a.localeCompare(b)
-          )) {
+          for (const [childName, childNode] of Object.entries(
+            node.children,
+          ).sort(([a], [b]) => a.localeCompare(b))) {
             walk(childNode, `${relPath}/${childName}`, childName);
           }
         }
@@ -706,7 +820,9 @@ function runSingleSegment(
         } else {
           const { parent, name } = getParentAndName(state.root, destParts);
           if (!parent || parent.type !== "dir") {
-            stderr.push(`cp: cannot create '${dest}': No such file or directory`);
+            stderr.push(
+              `cp: cannot create '${dest}': No such file or directory`,
+            );
           } else if (!canWrite(parent)) {
             stderr.push(`cp: cannot create '${dest}': Permission denied`);
           } else {
@@ -722,12 +838,17 @@ function runSingleSegment(
       const src = paths[0];
       const dest = paths[1];
       const srcParts = resolveParts(state.cwd, src);
-      const { parent: srcParent, name: srcName } = getParentAndName(state.root, srcParts);
+      const { parent: srcParent, name: srcName } = getParentAndName(
+        state.root,
+        srcParts,
+      );
       const srcNode = getNode(state.root, srcParts);
       if (!srcNode || !srcParent) {
         stderr.push(`mv: cannot stat '${src}': No such file or directory`);
       } else if (srcNode.type === "dir" && !canWrite(srcNode)) {
-        stderr.push(`mv: cannot move '${src}': Permission denied (directory is read-only)`);
+        stderr.push(
+          `mv: cannot move '${src}': Permission denied (directory is read-only)`,
+        );
       } else if (!canWrite(srcParent)) {
         stderr.push(`mv: cannot move '${src}': Permission denied`);
       } else {
@@ -742,9 +863,14 @@ function runSingleSegment(
             delete srcParent.children![srcName];
           }
         } else {
-          const { parent: destParent, name: destName } = getParentAndName(state.root, destParts);
+          const { parent: destParent, name: destName } = getParentAndName(
+            state.root,
+            destParts,
+          );
           if (!destParent || destParent.type !== "dir") {
-            stderr.push(`mv: cannot move to '${dest}': No such file or directory`);
+            stderr.push(
+              `mv: cannot move to '${dest}': No such file or directory`,
+            );
           } else if (!canWrite(destParent)) {
             stderr.push(`mv: cannot move to '${dest}': Permission denied`);
           } else {
@@ -764,7 +890,8 @@ function runSingleSegment(
       const { parent, name } = getParentAndName(state.root, parts);
       const node = getNode(state.root, parts);
       if (!node || !parent) {
-        if (!force) stderr.push(`rm: cannot remove '${t}': No such file or directory`);
+        if (!force)
+          stderr.push(`rm: cannot remove '${t}': No such file or directory`);
       } else if (node.type === "dir" && !recursive) {
         stderr.push(`rm: cannot remove '${t}': Is a directory`);
       } else if (!canWrite(parent)) {
@@ -773,7 +900,7 @@ function runSingleSegment(
         delete parent.children![name];
       }
     }
-  } else if (cmd === "gzip") {
+  } else if (cmd === "gzip" || cmd === "gunzip") {
     const flags = args.filter((a) => a.startsWith("-")).join("");
     const keep = flags.includes("k");
     const fileArg = args.find((a) => !a.startsWith("-"));
@@ -783,7 +910,14 @@ function runSingleSegment(
       const node = getNode(state.root, parts);
       if (!node || !parent) {
         stderr.push(`gzip: ${fileArg}: No such file or directory`);
-      } else if (flags.includes("d") && name.endsWith(".gz")) {
+      } else if (!canWrite(parent) || !canRead(node)) {
+        stderr.push("gzip: Permission denied");
+      } else if (
+        (cmd === "gunzip" || flags.includes("d")) &&
+        !name.endsWith(".gz")
+      ) {
+        stderr.push("gzip: Expected a .gz file");
+      } else if (cmd === "gunzip" || flags.includes("d")) {
         const newName = name.slice(0, -3);
         parent.children![newName] = { ...node, content: node.content };
         if (!keep) delete parent.children![name];
@@ -794,29 +928,77 @@ function runSingleSegment(
     }
   } else if (cmd === "git") {
     const sub = args[0];
-    if (sub === "init") {
+    const git = state.git;
+    const trees = (git.trees ??= {});
+    const bases = (git.forkPoints ??= {});
+    function fork(name: string) {
+      if (
+        git.branches.includes(name) ||
+        Object.prototype.hasOwnProperty.call(Object.prototype, name)
+      ) {
+        stderr.push("That branch name is already used or unavailable.");
+        return false;
+      }
+      git.branches.push(name);
+      bases[name] = { ...branchTree(git) };
+      trees[name] = { ...branchTree(git) };
+      return true;
+    }
+    if (!state.git.initialized && sub !== "init" && sub !== "clone") {
+      stderr.push("fatal: not a git repository");
+    } else if (sub === "init") {
       state.git.initialized = true;
       localOut.push("Initialized empty Git repository in .git/");
     } else if (sub === "status") {
       if (!state.git.initialized) {
-        stderr.push("fatal: not a git repository (or any of the parent directories): .git");
+        stderr.push(
+          "fatal: not a git repository (or any of the parent directories): .git",
+        );
       } else {
         localOut.push(`On branch ${state.git.branch}`);
         if (state.git.staged.length > 0) {
-          localOut.push(`Changes to be committed: ${state.git.staged.join(", ")}`);
-        } else {
-          localOut.push("nothing to commit, working tree clean");
+          localOut.push(
+            `Changes to be committed: ${state.git.staged.join(", ")}`,
+          );
         }
+        const edited = Object.entries({
+          ...branchTree(git),
+          ...git.index,
+        }).filter(
+          ([path, value]) =>
+            getNode(state.root, path.split("/"))?.content !== value,
+        );
+        if (edited.length)
+          localOut.push(
+            "Changes not staged: " + edited.map(([p]) => p).join(", "),
+          );
+        else if (!git.staged.length) localOut.push("No staged changes.");
       }
     } else if (sub === "add") {
       if (!state.git.initialized) {
         stderr.push("fatal: not a git repository");
       } else {
-        const target = args[1] || ".";
-        if (target === "." || target === "-A") {
-          state.git.staged.push("ALL");
-        } else {
-          state.git.staged.push(target);
+        const index = (state.git.index ??= {});
+        function stage(node: FsNode, path: string[]) {
+          if (node.type === "dir") {
+            for (const [name, child] of Object.entries(node.children ?? {}))
+              stage(child, [...path, name]);
+          } else {
+            const key = path.join("/");
+            if (branchTree(git)[key] === (node.content ?? "")) {
+              delete index[key];
+              git.staged = git.staged.filter((file) => file !== key);
+              return;
+            }
+            index[key] = node.content ?? "";
+            if (!state.git.staged.includes(key)) state.git.staged.push(key);
+          }
+        }
+        for (const target of args.slice(1)) {
+          const path = target === "-A" ? [] : resolveParts(state.cwd, target);
+          const node = getNode(state.root, path);
+          if (node) stage(node, path);
+          else stderr.push("No file matches " + target);
         }
       }
     } else if (sub === "commit") {
@@ -825,7 +1007,9 @@ function runSingleSegment(
       } else {
         const mIdx = args.indexOf("-m");
         const msg = mIdx !== -1 ? args[mIdx + 1] : "";
-        if (!msg) {
+        if (!state.git.staged.length) {
+          stderr.push("Nothing staged. Use git add before committing.");
+        } else if (!msg) {
           stderr.push("error: switch `m` requires a value");
         } else {
           const id = Math.random().toString(16).slice(2, 9);
@@ -834,8 +1018,11 @@ function runSingleSegment(
             message: msg,
             branch: state.git.branch,
             files: [...state.git.staged],
+            snapshot: { ...state.git.index },
           });
+          trees[git.branch] = { ...branchTree(git), ...git.index };
           state.git.staged = [];
+          state.git.index = {};
           localOut.push(`[${state.git.branch} ${id}] ${msg}`);
         }
       }
@@ -850,13 +1037,15 @@ function runSingleSegment(
     } else if (sub === "branch") {
       const name = args[1];
       if (!name) localOut.push(state.git.branches.join("\n"));
-      else if (!state.git.branches.includes(name)) state.git.branches.push(name);
+      else fork(name);
     } else if (sub === "checkout" || sub === "switch") {
       const create = args.includes("-b") || args.includes("-c");
       const name = args.slice(1).find((a) => !a.startsWith("-"));
       if (name) {
-        if (create && !state.git.branches.includes(name)) state.git.branches.push(name);
+        if (create && !fork(name)) return { out: [] };
         if (state.git.branches.includes(name)) {
+          if (!applyTrackedTree(state, branchTree(git, name), stderr))
+            return { out: [] };
           state.git.branch = name;
           localOut.push(`Switched to branch '${name}'`);
         } else {
@@ -864,11 +1053,34 @@ function runSingleSegment(
         }
       }
     } else if (sub === "merge") {
-      const srcBranch = args[1];
-      if (srcBranch && state.git.branches.includes(srcBranch)) {
+      const srcBranch = args.slice(1).find((arg) => !arg.startsWith("-"));
+      if (!srcBranch || !state.git.branches.includes(srcBranch)) {
+        stderr.push("Unknown merge source. Check git branch first.");
+      } else if (srcBranch === state.git.branch) {
+        localOut.push("Already up to date.");
+      } else {
+        const target = { ...branchTree(git) };
+        const base = bases[srcBranch] ?? {};
+        for (const [path, value] of Object.entries(
+          branchTree(git, srcBranch),
+        )) {
+          if (base[path] === value) continue;
+          if (target[path] !== base[path] && target[path] !== value) {
+            stderr.push(
+              "Conflicting changes in " +
+                path +
+                ". This lab supports clean merges only.",
+            );
+            return { out: [] };
+          }
+          target[path] = value;
+        }
+        if (!applyTrackedTree(state, target, stderr)) return { out: [] };
+        trees[git.branch] = target;
         const id = Math.random().toString(16).slice(2, 9);
         state.git.commits.unshift({
           id,
+          mergedFrom: srcBranch,
           message: `Merge branch '${srcBranch}' into ${state.git.branch}`,
           branch: state.git.branch,
           files: [],
@@ -886,19 +1098,33 @@ function runSingleSegment(
     } else if (sub === "push") {
       const positional = args.slice(1).filter((a) => !a.startsWith("-"));
       const branchArg = positional[1] || state.git.branch;
-      if (Object.keys(state.git.remotes).length === 0) {
+      if (
+        !state.git.remotes[positional[0] || "origin"] ||
+        !state.git.branches.includes(branchArg)
+      ) {
         stderr.push("fatal: No configured push destination.");
       } else {
+        const head = state.git.commits.find((c) => c.branch === branchArg);
+        if (!head) {
+          stderr.push("Commit changes before pushing this branch.");
+          return { out: [] };
+        }
+        if (head && (positional[0] || "origin") === "origin")
+          (state.git.pushedHeads ??= {})[branchArg] = head.id;
         if (!state.git.pushedBranches.includes(branchArg)) {
           state.git.pushedBranches.push(branchArg);
         }
         localOut.push(
-          `To ${Object.values(state.git.remotes)[0]}\n * [new branch] ${branchArg} -> ${branchArg}`
+          `To ${Object.values(state.git.remotes)[0]}\n * [new branch] ${branchArg} -> ${branchArg}`,
         );
       }
     } else if (sub === "clone") {
       const url = args[1] || "";
-      const repoName = url.split("/").pop()?.replace(/\.git$/, "") || "repo";
+      const repoName =
+        url
+          .split("/")
+          .pop()
+          ?.replace(/\.git$/, "") || "repo";
       const dir = getNode(state.root, state.cwd);
       if (dir && dir.type === "dir") {
         dir.children = dir.children || {};
@@ -908,7 +1134,16 @@ function runSingleSegment(
       state.git.remotes["origin"] = url;
       localOut.push(`Cloning into '${repoName}'...`);
     } else if (sub === "pull") {
-      localOut.push("Already up to date.");
+      if (
+        (args[1] ?? "origin") === "origin" &&
+        (args[2] ?? "main") === "main" &&
+        state.git.remotes.origin
+      ) {
+        state.git.pulled = true;
+        localOut.push("Already up to date.");
+      } else stderr.push("Unknown remote or branch");
+    } else {
+      stderr.push("Unsupported Git subcommand. Try man git.");
     }
   } else if (cmd === "which") {
     localOut.push(`/usr/bin/${args[0] || ""}`);
@@ -921,19 +1156,38 @@ function runSingleSegment(
 
 export function executeCommandOnState(
   state: SandboxState,
-  rawCommand: string
-): { stdout: string[]; stderr: string[]; openMan?: string; clearScreen?: boolean } {
+  rawCommand: string,
+): {
+  stdout: string[];
+  stderr: string[];
+  openMan?: string;
+  clearScreen?: boolean;
+} {
   const stdout: string[] = [];
   const stderr: string[] = [];
   let openMan: string | undefined;
   let clearScreen = false;
 
-  const statements = splitOutsideQuotes(rawCommand, /\s*(?:&&|;)\s*/);
+  const statements = splitOutsideQuotes(rawCommand, /;/);
   for (const stmt of statements) {
     if (!stmt || stmt.startsWith("#")) continue;
 
+    const chain = splitOutsideQuotes(stmt, /&&/);
+    if (chain.length > 1) {
+      for (const part of chain) {
+        const step = executeCommandOnState(state, part);
+        stdout.push(...step.stdout);
+        stderr.push(...step.stderr);
+        if (step.openMan) openMan = step.openMan;
+        if (step.clearScreen) clearScreen = true;
+        if (step.stderr.length) break;
+      }
+      continue;
+    }
     // Handle output redirection on final segment
-    const redirMatch = /^(.*?)\s*(>>?)\s*(\S+)$/.exec(stmt);
+    const redirMatch = /^((?:[^"'>]|"[^"]*"|'[^']*')*?)\s*(>>?)\s*(\S+)$/.exec(
+      stmt,
+    );
     let pipelineStr = stmt;
     let redirOp: ">" | ">>" | null = null;
     let redirTarget: string | null = null;
@@ -948,7 +1202,19 @@ export function executeCommandOnState(
     let pipeLines: string[] | null = null;
 
     for (let i = 0; i < pipeSegments.length; i++) {
-      const segRes = runSingleSegment(state, pipeSegments[i], pipeLines, stderr);
+      let segment = pipeSegments[i];
+      const input = /^([^"'<>]+?)\s*<\s*([^<>\s]+)$/.exec(segment);
+      if (input) {
+        const file = getNode(state.root, resolveParts(state.cwd, input[2]));
+        if (!file || file.type !== "file" || !canRead(file)) {
+          stderr.push("Cannot read " + input[2]);
+          pipeLines = [];
+          break;
+        }
+        pipeLines = file.content ? file.content.split("\n") : [];
+        segment = input[1].trim();
+      }
+      const segRes = runSingleSegment(state, segment, pipeLines, stderr);
       if (segRes.openMan) openMan = segRes.openMan;
       if (segRes.clearScreen) clearScreen = true;
       pipeLines = segRes.out;
@@ -962,6 +1228,8 @@ export function executeCommandOnState(
       const text = finalOut.join("\n");
       if (!parent || parent.type !== "dir") {
         stderr.push(`bash: ${redirTarget}: No such file or directory`);
+      } else if (existing?.type === "dir") {
+        stderr.push("Cannot redirect output into a directory");
       } else if (existing && !canWrite(existing)) {
         stderr.push(`bash: ${redirTarget}: Permission denied`);
       } else if (!existing && !canWrite(parent)) {
@@ -969,7 +1237,9 @@ export function executeCommandOnState(
       } else {
         parent.children = parent.children || {};
         if (redirOp === ">>" && existing) {
-          existing.content = existing.content ? `${existing.content}\n${text}` : text;
+          existing.content = existing.content
+            ? `${existing.content}\n${text}`
+            : text;
         } else {
           parent.children[name] = {
             type: "file",
@@ -1002,10 +1272,16 @@ export function createInitialState(problem: {
     git: {
       initialized: problem.initialGit?.initialized ?? false,
       branch: problem.initialGit?.branch ?? "main",
-      branches: problem.initialGit?.branches ? [...problem.initialGit.branches] : ["main"],
+      branches: problem.initialGit?.branches
+        ? [...problem.initialGit.branches]
+        : ["main"],
       staged: problem.initialGit?.staged ? [...problem.initialGit.staged] : [],
-      commits: problem.initialGit?.commits ? structuredClone(problem.initialGit.commits) : [],
-      remotes: problem.initialGit?.remotes ? { ...problem.initialGit.remotes } : {},
+      commits: problem.initialGit?.commits
+        ? structuredClone(problem.initialGit.commits)
+        : [],
+      remotes: problem.initialGit?.remotes
+        ? { ...problem.initialGit.remotes }
+        : {},
       pushedBranches: problem.initialGit?.pushedBranches
         ? [...problem.initialGit.pushedBranches]
         : [],
@@ -1016,7 +1292,7 @@ export function createInitialState(problem: {
 export function evaluateChecks(
   state: SandboxState,
   stdout: string[],
-  checks: ChallengeCheck[]
+  checks: ChallengeCheck[],
 ): CheckResult[] {
   return checks.map((chk) => {
     switch (chk.type) {
@@ -1026,7 +1302,9 @@ export function evaluateChecks(
         return {
           label: chk.label,
           passed,
-          detail: passed ? undefined : `Required output file '${chk.path}' is missing.`,
+          detail: passed
+            ? undefined
+            : `Required output file '${chk.path}' is missing.`,
         };
       }
       case "dirExists": {
@@ -1035,7 +1313,9 @@ export function evaluateChecks(
         return {
           label: chk.label,
           passed,
-          detail: passed ? undefined : `Required directory '${chk.path}' is missing.`,
+          detail: passed
+            ? undefined
+            : `Required directory '${chk.path}' is missing.`,
         };
       }
       case "notExists": {
@@ -1050,7 +1330,9 @@ export function evaluateChecks(
       case "fileEquals": {
         const n = getNode(state.root, resolveParts([], chk.path));
         const actual = n && n.type === "file" ? (n.content || "").trim() : "";
-        const passed = Boolean(n && n.type === "file" && actual === chk.expected.trim());
+        const passed = Boolean(
+          n && n.type === "file" && actual === chk.expected.trim(),
+        );
         return {
           label: chk.label,
           passed,
@@ -1061,28 +1343,58 @@ export function evaluateChecks(
               : `Contents of '${chk.path}' do not match expected output.`,
         };
       }
-      case "fileContains": {
-        const n = getNode(state.root, resolveParts([], chk.path));
-        const passed = Boolean(n && n.type === "file" && (n.content || "").includes(chk.expected));
+      case "countOutput": {
+        const node = getNode(state.root, resolveParts([], chk.path));
+        const [number, path, ...extra] = (node?.content ?? "")
+          .trim()
+          .split(/\s+/);
+        const passed =
+          number === String(chk.count) &&
+          !extra.length &&
+          (!path ||
+            resolveParts(chk.path.split("/").slice(0, -2), path).join("/") ===
+              chk.source);
         return {
           label: chk.label,
           passed,
-          detail: passed ? undefined : `'${chk.path}' is missing expected text: "${chk.expected}".`,
+          detail: passed
+            ? undefined
+            : "Use wc -l on the requested input. Save the exact count, optionally followed by the source filename.",
+        };
+      }
+      case "fileContains": {
+        const n = getNode(state.root, resolveParts([], chk.path));
+        const passed = Boolean(
+          n && n.type === "file" && (n.content || "").includes(chk.expected),
+        );
+        return {
+          label: chk.label,
+          passed,
+          detail: passed
+            ? undefined
+            : `'${chk.path}' is missing expected text: "${chk.expected}".`,
         };
       }
       case "fileNotContains": {
         const n = getNode(state.root, resolveParts([], chk.path));
-        const passed = Boolean(n && n.type === "file" && !(n.content || "").includes(chk.forbidden));
+        const passed = Boolean(
+          n && n.type === "file" && !(n.content || "").includes(chk.forbidden),
+        );
         return {
           label: chk.label,
           passed,
-          detail: passed ? undefined : `'${chk.path}' contains forbidden entry "${chk.forbidden}".`,
+          detail: passed
+            ? undefined
+            : `'${chk.path}' contains forbidden entry "${chk.forbidden}".`,
         };
       }
       case "fileLineCount": {
         const n = getNode(state.root, resolveParts([], chk.path));
-        const lines = n && n.type === "file" && n.content ? n.content.split("\n") : [];
-        const passed = Boolean(n && n.type === "file" && lines.length === chk.expectedCount);
+        const lines =
+          n && n.type === "file" && n.content ? n.content.split("\n") : [];
+        const passed = Boolean(
+          n && n.type === "file" && lines.length === chk.expectedCount,
+        );
         return {
           label: chk.label,
           passed,
@@ -1094,18 +1406,26 @@ export function evaluateChecks(
       case "fileSorted": {
         const n = getNode(state.root, resolveParts([], chk.path));
         if (!n || n.type !== "file") {
-          return { label: chk.label, passed: false, detail: `File '${chk.path}' missing.` };
+          return {
+            label: chk.label,
+            passed: false,
+            detail: `File '${chk.path}' missing.`,
+          };
         }
         const lines = n.content ? n.content.split("\n") : [];
         const expected = [...lines].sort((a, b) =>
-          chk.numeric ? (parseFloat(a) || 0) - (parseFloat(b) || 0) : a.localeCompare(b)
+          chk.numeric
+            ? (parseFloat(a) || 0) - (parseFloat(b) || 0)
+            : a.localeCompare(b),
         );
         if (chk.reverse) expected.reverse();
         const passed = lines.every((v, i) => v === expected[i]);
         return {
           label: chk.label,
           passed,
-          detail: passed ? undefined : `Lines in '${chk.path}' are not sorted as required.`,
+          detail: passed
+            ? undefined
+            : `Lines in '${chk.path}' are not sorted as required.`,
         };
       }
       case "permEquals": {
@@ -1119,25 +1439,91 @@ export function evaluateChecks(
             : `Expected permission ${chk.perm} on '${chk.path}', found ${n?.perm ?? "missing"}.`,
         };
       }
+      case "gitPulled":
+        return { label: chk.label, passed: !!state.git.pulled };
+      case "gitWork": {
+        const history = [...state.git.commits].reverse();
+        const matches = (c: GitCommit, files: Record<string, string>) =>
+          Object.entries(files).every(
+            ([path, value]) => c.snapshot?.[path] === value,
+          );
+        const baseline = chk.baseline;
+        const base = baseline
+          ? history.findIndex(
+              (c) => c.branch === "main" && matches(c, baseline),
+            )
+          : -1;
+        const work = history.findIndex(
+          (c, i) =>
+            i > base && c.branch === chk.branch && matches(c, chk.expected),
+        );
+        const merged =
+          chk.branch === "main" ||
+          history.some(
+            (c, i) =>
+              i > work && c.branch === "main" && c.mergedFrom === chk.branch,
+          );
+        return {
+          label: chk.label,
+          passed:
+            (!baseline || base >= 0) &&
+            work >= 0 &&
+            merged &&
+            Object.entries(chk.expected).every(
+              ([path, value]) => branchTree(state.git, "main")[path] === value,
+            ),
+          detail:
+            baseline && base < 0
+              ? "Commit the original files on main first."
+              : work < 0
+                ? "Stage and commit the required content on " + chk.branch + "."
+                : !merged
+                  ? "Merge " + chk.branch + " into main after committing."
+                  : undefined,
+        };
+      }
       case "gitInitialized":
         return { label: chk.label, passed: state.git.initialized };
       case "gitBranch":
         return { label: chk.label, passed: state.git.branch === chk.branch };
       case "gitMinCommits":
-        return { label: chk.label, passed: state.git.commits.length >= chk.count };
+        return {
+          label: chk.label,
+          passed:
+            state.git.commits.filter((c) => !c.mergedFrom).length >= chk.count,
+        };
       case "gitHasCommit":
         return {
           label: chk.label,
           passed: state.git.commits.some((c) =>
-            c.message.toLowerCase().includes(chk.messageSubstr.toLowerCase())
+            c.message.toLowerCase().includes(chk.messageSubstr.toLowerCase()),
           ),
         };
       case "gitRemote":
-        return { label: chk.label, passed: state.git.remotes[chk.name] === chk.url };
+        return {
+          label: chk.label,
+          passed: state.git.remotes[chk.name] === chk.url,
+        };
       case "gitPushed":
-        return { label: chk.label, passed: state.git.pushedBranches.includes(chk.branch) };
+        return {
+          label: chk.label,
+          passed:
+            !!state.git.pushedHeads?.[chk.branch] &&
+            state.git.pushedHeads[chk.branch] ===
+              state.git.commits.find((c) => c.branch === chk.branch)?.id,
+        };
+      case "stdoutEquals":
+        return {
+          label: chk.label,
+          passed: stdout.join("\n").trim() === chk.expected.trim(),
+          detail:
+            "Compare the exact lines and their order. Remove unrelated output before submitting.",
+        };
       case "stdoutContains":
-        return { label: chk.label, passed: stdout.join("\n").includes(chk.expected) };
+        return {
+          label: chk.label,
+          passed: stdout.join("\n").includes(chk.expected),
+        };
     }
   });
 }
@@ -1149,7 +1535,7 @@ export function executeScript(
     initialGit?: Partial<GitState>;
     checks: ChallengeCheck[];
   },
-  script: string
+  script: string,
 ): ExecutionResult {
   const state = createInitialState(problem);
   const stdout: string[] = [];
@@ -1167,6 +1553,12 @@ export function executeScript(
   }
 
   const checks = evaluateChecks(state, stdout, problem.checks);
+  if (stderr.length)
+    checks.push({
+      label: "Run without command errors",
+      passed: false,
+      detail: stderr[0],
+    });
   const allPassed = checks.length > 0 && checks.every((c) => c.passed);
 
   if (stdout.length === 0 && stderr.length === 0 && rawLines.length > 0) {

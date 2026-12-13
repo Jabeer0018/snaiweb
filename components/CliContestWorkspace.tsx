@@ -1,6 +1,8 @@
 "use client";
+import {recordBatch} from "@/lib/learning";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { LabCoach } from "./LabCoach";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -53,7 +55,9 @@ interface ProgressEntry {
   hiddenPassed: boolean;
 }
 
-function getStudentDifficulty(ch: ContestChallenge): "Easy" | "Medium" | "Hard" {
+function getStudentDifficulty(
+  ch: ContestChallenge,
+): "Easy" | "Medium" | "Hard" {
   if (ch.level === "A") return "Easy";
   if (ch.level === "B") return "Medium";
   return "Hard";
@@ -99,12 +103,12 @@ function FormattedInlineText({ text }: { text: string }) {
 
 function renderFsTree(
   node: FsNode,
-  prefix = ""
+  prefix = "",
 ): { path: string; node: FsNode }[] {
   const rows: { path: string; node: FsNode }[] = [];
   if (node.type === "dir" && node.children) {
     for (const [name, child] of Object.entries(node.children).sort(([a], [b]) =>
-      a.localeCompare(b)
+      a.localeCompare(b),
     )) {
       const full = prefix ? `${prefix}/${name}` : name;
       rows.push({ path: full, node: child });
@@ -130,7 +134,13 @@ export function CliContestWorkspace({
   const [liveState, setLiveState] = useState<SandboxState | null>(null);
   const [termInput, setTermInput] = useState("");
   const [termLog, setTermLog] = useState<
-    { cmd?: string; cwd?: string; out: string[]; err: string[]; info?: boolean }[]
+    {
+      cmd?: string;
+      cwd?: string;
+      out: string[];
+      err: string[];
+      info?: boolean;
+    }[]
   >([]);
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
@@ -148,8 +158,16 @@ export function CliContestWorkspace({
     { label: string; passed: boolean; detail?: string }[] | null
   >(null);
   const [hiddenResults, setHiddenResults] = useState<HiddenSeedResult[] | null>(
-    null
+    null,
   );
+  useEffect(() => {
+    if (!activeId) return;
+    try {
+      sessionStorage.setItem("snai_draft_" + activeId, scriptText);
+    } catch {
+      /* The editor still works when storage is unavailable. */
+    }
+  }, [activeId, scriptText]);
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2 | 3>(0);
   const [showSolution, setShowSolution] = useState(false);
 
@@ -157,11 +175,62 @@ export function CliContestWorkspace({
   const [leftPct, setLeftPct] = useState<number>(40);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mobilePane, setMobilePane] = useState<"problem" | "workspace">(
-    "problem"
+    "problem",
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [timerSec, setTimerSec] = useState<number | null>(null);
 
+  const [zen, setZen] = useState(false);
+  const [fontSize, setFontSize] = useState(14);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historySearch, setHistorySearch] = useState("");
+  const [filter, setFilter] = useState("");
+  const [tierFilter, setTierFilter] = useState("All");
+  const [lastId, setLastId] = useState("");
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    try {
+      setLastId(localStorage.getItem("snai_last_cli") || "");
+      const size = Number(localStorage.getItem("snai_lab_font"));
+      if (size >= 12 && size <= 20) setFontSize(size);
+    } catch {
+      /* optional preferences */
+    }
+  }, []);
+  useEffect(() => {
+    if (!activeId || !liveState) return;
+    try {
+      sessionStorage.setItem(
+        "snai_work_3_" + activeId,
+        JSON.stringify({
+          seed,
+          liveState,
+          termLog: termLog.slice(-120),
+          cmdHistory,
+        }),
+      );
+    } catch {
+      /* Keep the live workspace usable without storage. */
+    }
+  }, [activeId, seed, liveState, termLog, cmdHistory]);
+  useEffect(() => {
+    if (!activeId) return;
+    function keys(e: KeyboardEvent) {
+      if (e.key === "Escape" && !isFullscreen) {
+        setZen(false);
+        setHistoryOpen(false);
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === "r" && rightTab === "terminal") {
+        e.preventDefault();
+        setHistoryOpen(true);
+      }
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [activeId, rightTab, isFullscreen]);
+  useEffect(() => {
+    if (activeId) window.scrollTo(0, 0);
+  }, [activeId]);
   const splitRef = useRef<HTMLDivElement>(null);
   const termInputRef = useRef<HTMLInputElement>(null);
   const termScrollRef = useRef<HTMLDivElement>(null);
@@ -170,7 +239,12 @@ export function CliContestWorkspace({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(CONTEST_PROGRESS_KEY);
-      if (raw) setProgress(JSON.parse(raw) as Record<string, ProgressEntry>);
+      if (raw) {
+        const entries = JSON.parse(raw) as Record<string, ProgressEntry>;
+        for (const entry of Object.values(entries))
+          entry.solved = !!entry.hiddenPassed;
+        setProgress(entries);
+      }
     } catch {
       // ignore
     }
@@ -218,7 +292,7 @@ export function CliContestWorkspace({
 
   const activeChallenge = useMemo(
     () => challenges.find((c) => c.id === activeId) || null,
-    [challenges, activeId]
+    [challenges, activeId],
   );
 
   const instance = useMemo(() => {
@@ -228,14 +302,14 @@ export function CliContestWorkspace({
 
   const validChallengeIds = useMemo(
     () => new Set(challenges.map((c) => c.id)),
-    [challenges]
+    [challenges],
   );
 
   function saveProgressEntry(id: string, entry: ProgressEntry) {
     setProgress((prev) => {
       const existing = prev[id];
       const merged: ProgressEntry = {
-        solved: Boolean(existing?.solved || entry.solved),
+        solved: Boolean(existing?.hiddenPassed || entry.hiddenPassed),
         bestPassed: Math.max(existing?.bestPassed ?? 0, entry.bestPassed),
         totalChecks: entry.totalChecks,
         hiddenPassed: Boolean(existing?.hiddenPassed || entry.hiddenPassed),
@@ -250,15 +324,26 @@ export function CliContestWorkspace({
     });
   }
 
+  useEffect(()=>{const id=new URLSearchParams(location.search).get("exercise");const ch=challenges.find(x=>x.id===id);if(ch){startChallenge(ch);setZen(true)}
+  // Restore a linked exercise only once when its workspace mounts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[])
   function startChallenge(ch: ContestChallenge, customSeed = 101) {
     const inst = generateChallengeInstance(ch, customSeed);
+    if (!progress[ch.id])
+      saveProgressEntry(ch.id, {
+        solved: false,
+        hiddenPassed: false,
+        bestPassed: 0,
+        totalChecks: inst.checks.length,
+      });
     setActiveId(ch.id);
     setSeed(customSeed);
     setLiveState(
       createInitialState({
         initialFs: inst.initialFs,
         initialCwd: inst.initialCwd,
-      })
+      }),
     );
     setTermLog([
       {
@@ -272,7 +357,11 @@ export function CliContestWorkspace({
     setTermInput("");
     setCmdHistory([]);
     setHistIdx(-1);
-    setScriptText("");
+    try {
+      setScriptText(sessionStorage.getItem("snai_draft_" + ch.id) ?? "");
+    } catch {
+      setScriptText("");
+    }
     setVisibleChecks(null);
     setHiddenResults(null);
     setHintLevel(0);
@@ -283,6 +372,30 @@ export function CliContestWorkspace({
     setIsFullscreen(false);
     setSettingsOpen(false);
     setMultilineNotice(false);
+    setHistoryOpen(false);
+    setHistorySearch("");
+    setResumed(false);
+    setLastId(ch.id);
+    try {
+      localStorage.setItem("snai_last_cli", ch.id);
+      const saved = JSON.parse(
+        sessionStorage.getItem("snai_work_3_" + ch.id) || "null",
+      );
+      if (
+        mode === "learning" &&
+        saved?.liveState?.root &&
+        Array.isArray(saved.termLog) &&
+        Array.isArray(saved.cmdHistory)
+      ) {
+        setSeed(saved.seed);
+        setLiveState(saved.liveState);
+        setTermLog(saved.termLog);
+        setCmdHistory(saved.cmdHistory);
+        setResumed(true);
+      }
+    } catch {
+      /* start a clean exercise */
+    }
     setTimerSec(mode === "contest" ? ch.estimatedMinutes * 60 : null);
   }
 
@@ -290,12 +403,16 @@ export function CliContestWorkspace({
     if (!activeChallenge) return;
     const targetSeed = newSeed ?? seed;
     const inst = generateChallengeInstance(activeChallenge, targetSeed);
+    setResumed(false);
+    setCmdHistory([]);
+    setHistIdx(-1);
+    setTermInput("");
     setSeed(targetSeed);
     setLiveState(
       createInitialState({
         initialFs: inst.initialFs,
         initialCwd: inst.initialCwd,
-      })
+      }),
     );
     setTermLog([
       {
@@ -318,7 +435,10 @@ export function CliContestWorkspace({
     const cwdBefore = "/" + liveState.cwd.join("/");
     const cloned = structuredClone(liveState) as SandboxState;
     const res = executeCommandOnState(cloned, cmdStr);
+    setResumed(false);
     setLiveState(cloned);
+    setVisibleChecks(null);
+    setHiddenResults(null);
     setCmdHistory((prev) => [cmdStr, ...prev].slice(0, 50));
     setHistIdx(-1);
     setTermInput("");
@@ -384,7 +504,11 @@ export function CliContestWorkspace({
       setTermInput((prev) => prev + (lines[0] ?? ""));
       return;
     }
-    setScriptText((prev) => (prev ? `${prev}\n${lines.join("\n")}` : lines.join("\n")));
+    setVisibleChecks(null);
+    setHiddenResults(null);
+    setScriptText((prev) =>
+      prev ? `${prev}\n${lines.join("\n")}` : lines.join("\n"),
+    );
     setMultilineNotice(true);
   }
 
@@ -411,14 +535,15 @@ export function CliContestWorkspace({
     const checks = evaluateChecks(
       liveState,
       termLog.flatMap((t) => t.out),
-      instance.checks
+      instance.checks,
     );
+    setHiddenResults(null);
     setVisibleChecks(checks);
     setRightTab("results");
     setMobilePane("workspace");
     const passedCount = checks.filter((c) => c.passed).length;
     saveProgressEntry(activeChallenge.id, {
-      solved: passedCount === checks.length,
+      solved: false,
       bestPassed: passedCount,
       totalChecks: checks.length,
       hiddenPassed: false,
@@ -431,7 +556,7 @@ export function CliContestWorkspace({
     const results = validateAgainstMultipleSeeds(
       activeChallenge,
       scriptText,
-      seeds
+      seeds,
     );
     setHiddenResults(results);
     setVisibleChecks(results[0].checks);
@@ -439,11 +564,14 @@ export function CliContestWorkspace({
     setMobilePane("workspace");
 
     const allSeedsPassed = results.every((r) => r.allPassed);
-    const passedCount = results[0].checks.filter((c) => c.passed).length;
+    recordBatch([{id:"classic-"+activeChallenge.id,topic:"Classic CLI",source:"Classic labs",question:activeChallenge.title,answer:allSeedsPassed?"Passed":"Checks failed",expected:"Pass all validation inputs",why:activeChallenge.hints.level1,correct:allSeedsPassed,assisted:mode==="learning"||hintLevel>0||showSolution,href:activeChallenge.lessonLinks[0]?.href||"/commands",retry:"/playground?tab=contest&exercise="+activeChallenge.id}]);
+    const passedCount = results[0].checks
+      .slice(0, instance.checks.length)
+      .filter((c) => c.passed).length;
     saveProgressEntry(activeChallenge.id, {
       solved: allSeedsPassed,
       bestPassed: passedCount,
-      totalChecks: results[0].checks.length,
+      totalChecks: instance.checks.length,
       hiddenPassed: allSeedsPassed,
     });
   }
@@ -503,83 +631,153 @@ export function CliContestWorkspace({
       },
     ];
 
+    const recommended =
+      challenges.find((c) => c.id === lastId && !progress[c.id]?.solved) ??
+      challenges.find((c) => !progress[c.id]?.solved) ??
+      challenges[0];
+    const matches = challenges.filter(
+      (c) =>
+        (tierFilter === "All" || getStudentDifficulty(c) === tierFilter) &&
+        [c.title, c.scenario, ...c.skills]
+          .join(" ")
+          .toLowerCase()
+          .includes(filter.trim().toLowerCase()),
+    );
     const solvedCount = Object.entries(progress).filter(
-      ([id, p]) => validChallengeIds.has(id) && p.solved
+      ([id, p]) => validChallengeIds.has(id) && p.solved,
     ).length;
 
     return (
       <div className="space-y-8">
-        {/* Clean Overview & Practice Mode Bar */}
-        <div className="grid gap-5 rounded-2xl border border-border bg-elevated p-6 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-xs font-semibold text-foreground">
-                {solvedCount} / {challenges.length} Solved
-              </span>
-              <span className="text-border-strong">·</span>
-              <span className="text-xs text-muted">
-                Isolated virtual Linux terminal with built-in manual pages
-              </span>
+        {recommended && (
+          <div className="lab-intro grid items-center gap-7 rounded-3xl p-6 sm:p-8 lg:grid-cols-[1fr_290px]">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-emerald-300">
+                <span>
+                  {solvedCount === challenges.length
+                    ? "REVISIT"
+                    : progress[recommended.id]
+                      ? "CONTINUE PRACTISING"
+                      : solvedCount
+                        ? "UP NEXT"
+                        : "START HERE"}
+                </span>
+                <span className="text-neutral-300">
+                  / {recommended.estimatedMinutes} min
+                </span>
+              </div>
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                <button
+                  type="button"
+                  className="text-left hover:underline"
+                  onClick={() => startChallenge(recommended)}
+                >
+                  {recommended.title}
+                </button>
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed text-neutral-300">
+                <FormattedInlineText text={recommended.scenario} />
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-sm">
+                <button
+                  type="button"
+                  onClick={() => startChallenge(recommended)}
+                  className="rounded-full bg-emerald-300 px-5 py-3 font-semibold text-neutral-950 hover:bg-emerald-200"
+                >
+                  {mode === "contest"
+                    ? "Start timed challenge"
+                    : progress[recommended.id]
+                      ? "Continue lab"
+                      : "Open guided lab"}{" "}
+                  →
+                </button>
+                <Link
+                  className="underline underline-offset-4"
+                  href="/notes/03-terminal-cli/reading-linux-manuals"
+                >
+                  New to the terminal?
+                </Link>
+              </div>
             </div>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted">
-              Read each problem carefully, consult <code className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs text-foreground">man</code> pages inside the workspace to discover unfamiliar flags, and build solutions that work across changing datasets.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Link
-                href="/notes/03-terminal-cli/reading-linux-manuals"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
-              >
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>How to Read Linux Manuals</span>
-              </Link>
-              <Link
-                href="/notes/03-terminal-cli/universal-cli-problem-solving"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
-              >
-                <TerminalIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>10-Step Problem-Solving Guide</span>
-              </Link>
+            <div className="space-y-4 rounded-2xl border border-white/15 bg-black/25 p-5">
+              <div className="flex items-center justify-between text-sm">
+                <span>Lab progress</span>
+                <span className="font-mono">
+                  {solvedCount} / {challenges.length} Solved
+                </span>
+              </div>
+              <div className="flex gap-1">
+                {challenges.map((c) => (
+                  <div
+                    key={c.id}
+                    className={cn(
+                      "h-2 flex-1 rounded-sm",
+                      progress[c.id]?.solved
+                        ? "bg-emerald-300"
+                        : progress[c.id]
+                          ? "bg-amber-300"
+                          : "bg-white/20",
+                    )}
+                  />
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1">
+                {(["learning", "contest"] as const).map((m) => (
+                  <button
+                    type="button"
+                    key={m}
+                    aria-pressed={mode === m}
+                    onClick={() => setMode(m)}
+                    className="rounded-lg py-2 text-xs font-semibold aria-pressed:bg-white aria-pressed:text-black"
+                  >
+                    {m === "learning" ? "Guided" : "Timed"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-neutral-300">
+                {mode === "learning"
+                  ? "Use hints, test in the terminal, then submit your script on three datasets."
+                  : "Practise with a countdown. Worked solutions unlock after submission. You can keep working after time runs out."}
+              </p>
             </div>
           </div>
-
-          <div className="flex flex-col justify-between gap-2.5 border-t border-border pt-4 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <span className="text-xs font-medium text-foreground">
-              Practice Environment
-            </span>
-            <div className="inline-flex rounded-lg border border-border bg-background p-1">
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1">
+            {["All", "Easy", "Medium", "Hard"].map((level) => (
               <button
                 type="button"
-                onClick={() => setMode("learning")}
-                className={cn(
-                  "flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  mode === "learning"
-                    ? "bg-foreground text-background"
-                    : "text-muted hover:text-foreground"
-                )}
+                aria-pressed={tierFilter === level}
+                key={level}
+                className="rounded-full border border-border px-4 py-2 text-sm aria-pressed:bg-foreground aria-pressed:text-background"
+                onClick={() => setTierFilter(level)}
               >
-                Guided Learning
+                {level}
               </button>
-              <button
-                type="button"
-                onClick={() => setMode("contest")}
-                className={cn(
-                  "flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  mode === "contest"
-                    ? "bg-foreground text-background"
-                    : "text-muted hover:text-foreground"
-                )}
-              >
-                Contest Mode
-              </button>
-            </div>
-            <p className="text-xs text-muted">
-              {mode === "learning"
-                ? "Progressive hints, detailed check feedback, and worked explanations."
-                : "Timed practice simulation; solutions remain locked until submission."}
-            </p>
+            ))}
           </div>
+          <input
+            aria-label="Find a lab"
+            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm sm:w-72"
+            placeholder="Search labs or commands…"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
         </div>
-
+        {!matches.length && (
+          <p role="status">
+            No matching labs.{" "}
+            <button
+              className="underline"
+              onClick={() => {
+                setFilter("");
+                setTierFilter("All");
+              }}
+            >
+              Reset filters
+            </button>
+          </p>
+        )}
         {/* Collapsible Standalone Manual Trainer */}
         <details className="rounded-2xl border border-border bg-elevated p-5">
           <summary className="cursor-pointer text-sm font-medium text-foreground">
@@ -604,7 +802,7 @@ export function CliContestWorkspace({
 
         {/* Curated Challenge Groups */}
         {groups.map((grp) => {
-          const items = challenges.filter((c) => grp.levels.includes(c.level));
+          const items = matches.filter((c) => grp.levels.includes(c.level));
           if (items.length === 0) return null;
           return (
             <section key={grp.tier} className="space-y-4">
@@ -631,7 +829,7 @@ export function CliContestWorkspace({
                             <span
                               className={cn(
                                 "rounded border px-2 py-0.5 text-[11px] font-medium",
-                                DIFFICULTY_STYLES[tier]
+                                DIFFICULTY_STYLES[tier],
                               )}
                             >
                               {tier}
@@ -642,14 +840,23 @@ export function CliContestWorkspace({
                           </div>
                           {st?.solved ? (
                             <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <CheckCircle2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
                               Solved
                             </span>
                           ) : st ? (
                             <span className="font-mono text-xs text-amber-700 dark:text-amber-400">
-                              {st.bestPassed}/{st.totalChecks} checks
+                              {st.bestPassed === st.totalChecks
+                                ? "Visible checks passed"
+                                : `In progress · ${st.bestPassed}/${st.totalChecks}`}
                             </span>
-                          ) : null}
+                          ) : (
+                            <span className="text-xs text-muted">
+                              Not attempted
+                            </span>
+                          )}
                         </div>
 
                         <h3 className="text-base font-semibold text-foreground group-hover:underline">
@@ -673,7 +880,10 @@ export function CliContestWorkspace({
                         </div>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
                           <span>{st ? "Resume" : "Open"}</span>
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ChevronRight
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                         </span>
                       </div>
                     </button>
@@ -702,13 +912,16 @@ export function CliContestWorkspace({
       : activeChallenge.evaluationCriteria;
 
   return (
-    <div className="space-y-4">
+    <div className={cn("active-lab space-y-4", zen && "zen-lab")}>
       {/* Minimal Workspace Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-elevated px-4 py-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => setActiveId(null)}
+            onClick={() => {
+              setZen(false);
+              setActiveId(null);
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -722,7 +935,7 @@ export function CliContestWorkspace({
             <span
               className={cn(
                 "rounded border px-2 py-0.5 text-[11px] font-medium",
-                DIFFICULTY_STYLES[studentTier]
+                DIFFICULTY_STYLES[studentTier],
               )}
             >
               {studentTier}
@@ -738,6 +951,14 @@ export function CliContestWorkspace({
 
         {/* Focused Primary & Secondary Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={zen}
+            onClick={() => setZen(!zen)}
+            className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium"
+          >
+            {zen ? "Exit Zen" : "Zen mode"}
+          </button>
           {mode === "contest" && timerSec !== null && (
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -758,14 +979,16 @@ export function CliContestWorkspace({
           <button
             type="button"
             onClick={() => {
-              setRightTab((prev) => (prev === "script" ? "terminal" : "script"));
+              setRightTab((prev) =>
+                prev === "script" ? "terminal" : "script",
+              );
               setMobilePane("workspace");
             }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
               rightTab === "script"
                 ? "border-foreground bg-foreground text-background"
-                : "border-border-strong bg-background text-foreground hover:bg-surface"
+                : "border-border-strong bg-background text-foreground hover:bg-surface",
             )}
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -786,7 +1009,7 @@ export function CliContestWorkspace({
             </button>
 
             {settingsOpen && (
-              <div className="absolute right-0 z-30 mt-2 w-72 space-y-3 rounded-xl border border-border bg-background p-4 shadow-xl">
+              <div className="absolute right-0 z-30 mt-2 w-72 max-w-[80vw] space-y-3 rounded-xl border border-border bg-background p-4 shadow-xl">
                 <div className="flex items-center justify-between border-b border-border pb-2">
                   <span className="text-xs font-semibold text-foreground">
                     Workspace Settings
@@ -811,7 +1034,7 @@ export function CliContestWorkspace({
                         "rounded py-1 text-xs font-medium",
                         mode === "learning"
                           ? "bg-background text-foreground shadow-sm"
-                          : "text-muted"
+                          : "text-muted",
                       )}
                     >
                       Guided
@@ -826,7 +1049,7 @@ export function CliContestWorkspace({
                         "rounded py-1 text-xs font-medium",
                         mode === "contest"
                           ? "bg-background text-foreground shadow-sm"
-                          : "text-muted"
+                          : "text-muted",
                       )}
                     >
                       Contest
@@ -855,7 +1078,9 @@ export function CliContestWorkspace({
 
                 <div className="border-t border-border pt-2 text-[11px] leading-relaxed text-muted">
                   <p>
-                    <FormattedInlineText text={activeChallenge.inputVariability} />
+                    <FormattedInlineText
+                      text={activeChallenge.inputVariability}
+                    />
                   </p>
                   <p className="mt-1 text-subtle">
                     All commands run inside an isolated browser sandbox.
@@ -876,7 +1101,7 @@ export function CliContestWorkspace({
             "rounded-lg py-2 text-xs font-medium transition-colors",
             mobilePane === "problem"
               ? "bg-background text-foreground shadow-sm"
-              : "text-muted"
+              : "text-muted",
           )}
         >
           Problem Statement
@@ -888,7 +1113,7 @@ export function CliContestWorkspace({
             "rounded-lg py-2 text-xs font-medium transition-colors",
             mobilePane === "workspace"
               ? "bg-background text-foreground shadow-sm"
-              : "text-muted"
+              : "text-muted",
           )}
         >
           Terminal &amp; Tools
@@ -906,7 +1131,7 @@ export function CliContestWorkspace({
           style={{ flexBasis: `${leftPct}%` }}
           className={cn(
             "min-w-0 space-y-6 rounded-2xl border border-border bg-elevated p-5 sm:p-6 lg:shrink-0 lg:overflow-y-auto",
-            mobilePane === "workspace" ? "hidden lg:block" : "block"
+            mobilePane === "workspace" ? "hidden lg:block" : "block",
           )}
         >
           {/* Concepts */}
@@ -1025,10 +1250,15 @@ export function CliContestWorkspace({
           <details className="rounded-xl border border-border bg-background p-3.5">
             <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <HelpCircle className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                <HelpCircle
+                  className="h-3.5 w-3.5 text-muted"
+                  aria-hidden="true"
+                />
                 <span>Hints ({hintLevel}/3 unlocked)</span>
               </span>
-              <span className="font-mono text-[11px] text-subtle">Optional</span>
+              <span className="font-mono text-[11px] text-subtle">
+                Optional
+              </span>
             </summary>
 
             <div className="mt-3 space-y-2.5 border-t border-border pt-3">
@@ -1096,7 +1326,9 @@ export function CliContestWorkspace({
                       Alternative approaches:{" "}
                     </strong>
                     <FormattedInlineText
-                      text={activeChallenge.workedSolution.alternativeApproaches}
+                      text={
+                        activeChallenge.workedSolution.alternativeApproaches
+                      }
                     />
                   </p>
                   <p className="text-amber-700 dark:text-amber-400">
@@ -1162,7 +1394,9 @@ export function CliContestWorkspace({
             isFullscreen
               ? "fixed inset-3 z-50 h-[calc(100vh-1.5rem)] shadow-2xl"
               : "min-h-[520px] lg:h-full",
-            mobilePane === "problem" && !isFullscreen ? "hidden lg:flex" : "flex"
+            mobilePane === "problem" && !isFullscreen
+              ? "hidden lg:flex"
+              : "flex",
           )}
         >
           {/* Primary Workspace Tab Bar */}
@@ -1183,7 +1417,7 @@ export function CliContestWorkspace({
                     "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                     rightTab === id
                       ? "bg-foreground text-background"
-                      : "text-muted hover:bg-surface hover:text-foreground"
+                      : "text-muted hover:bg-surface hover:text-foreground",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1199,7 +1433,7 @@ export function CliContestWorkspace({
                     "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                     rightTab === "results"
                       ? "bg-foreground text-background"
-                      : "text-muted hover:bg-surface hover:text-foreground"
+                      : "text-muted hover:bg-surface hover:text-foreground",
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1240,7 +1474,9 @@ export function CliContestWorkspace({
                 type="button"
                 onClick={() => setIsFullscreen((f) => !f)}
                 aria-label={
-                  isFullscreen ? "Exit fullscreen workspace" : "Fullscreen workspace"
+                  isFullscreen
+                    ? "Exit fullscreen workspace"
+                    : "Fullscreen workspace"
                 }
                 title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen"}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted transition-colors hover:border-border-strong hover:text-foreground"
@@ -1257,8 +1493,101 @@ export function CliContestWorkspace({
           {/* TAB 1: REALISTIC CONTINUOUS TERMINAL */}
           {rightTab === "terminal" && (
             <div className="terminal-surface flex min-h-0 flex-1 flex-col bg-[#111111] text-[#F5F5F5]">
+              <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2 text-xs">
+                <span className="mr-auto text-emerald-300">
+                  {resumed ? "Workspace restored" : "Simulated shell"}
+                </span>
+                <button
+                  type="button"
+                  className="rounded border border-white/20 px-2 py-1"
+                  aria-expanded={historyOpen}
+                  onClick={() => setHistoryOpen(!historyOpen)}
+                >
+                  History
+                </button>
+                <button
+                  type="button"
+                  aria-label="Decrease terminal text"
+                  className="p-1"
+                  onClick={() => {
+                    const n = Math.max(12, fontSize - 1);
+                    setFontSize(n);
+                    try {
+                      localStorage.setItem("snai_lab_font", String(n));
+                    } catch {}
+                  }}
+                >
+                  A−
+                </button>
+                <button
+                  type="button"
+                  aria-label="Increase terminal text"
+                  className="p-1"
+                  onClick={() => {
+                    const n = Math.min(20, fontSize + 1);
+                    setFontSize(n);
+                    try {
+                      localStorage.setItem("snai_lab_font", String(n));
+                    } catch {}
+                  }}
+                >
+                  A+
+                </button>
+              </div>
+              {historyOpen && (
+                <div className="max-h-48 space-y-2 overflow-auto border-b border-white/15 p-3 text-xs">
+                  <input
+                    autoFocus
+                    aria-label="Search command history"
+                    placeholder="Find a command · Esc to close"
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    className="w-full rounded-lg bg-neutral-800 p-2 text-white"
+                  />
+                  {cmdHistory.length === 0 && (
+                    <p>Commands appear here after you run them.</p>
+                  )}
+                  {cmdHistory
+                    .filter((c) =>
+                      c.toLowerCase().includes(historySearch.toLowerCase()),
+                    )
+                    .map((cmd, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        className="block w-full break-all rounded p-1 text-left font-mono hover:bg-white/10"
+                        onClick={() => {
+                          setTermInput(cmd);
+                          setHistoryOpen(false);
+                          termInputRef.current?.focus();
+                        }}
+                      >
+                        {cmd}
+                      </button>
+                    ))}
+                  {cmdHistory.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-emerald-300 underline"
+                      onClick={() => {
+                        setScriptText((prev) =>
+                          [prev, ...cmdHistory.slice().reverse()]
+                            .filter(Boolean)
+                            .join("\n"),
+                        );
+                        setVisibleChecks(null);
+                        setHiddenResults(null);
+                        setRightTab("script");
+                        setHistoryOpen(false);
+                      }}
+                    >
+                      Append history to script →
+                    </button>
+                  )}
+                </div>
+              )}
               {/* Minimal Terminal Utility Strip */}
-              <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#171717] px-4 py-1.5 font-mono text-[11px] text-[#A3A3A3]">
+              <div className="flex shrink-0 flex-wrap items-center justify-between border-b border-white/10 bg-[#171717] px-4 py-1.5 font-mono text-[11px] text-[#A3A3A3]">
                 <span>bash — /{liveState.cwd.join("/")}</span>
                 <div className="flex items-center gap-2">
                   <button
@@ -1267,7 +1596,10 @@ export function CliContestWorkspace({
                     className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#D4D4D4] transition-colors hover:bg-white/10 hover:text-white"
                   >
                     {copiedOutput ? (
-                      <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                      <Check
+                        className="h-3 w-3 text-emerald-400"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <Copy className="h-3 w-3" aria-hidden="true" />
                     )}
@@ -1287,7 +1619,8 @@ export function CliContestWorkspace({
               {multilineNotice && (
                 <div className="flex items-center justify-between gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
                   <span>
-                    Multi-line script pasted into Solution Script to prevent accidental command execution.
+                    Multi-line script pasted into Solution Script to prevent
+                    accidental command execution.
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -1314,6 +1647,7 @@ export function CliContestWorkspace({
               {/* Continuous History + Inline Prompt */}
               <div
                 ref={termScrollRef}
+                style={{ fontSize }}
                 onClick={() => {
                   const sel = window.getSelection()?.toString();
                   if (!sel) termInputRef.current?.focus();
@@ -1338,7 +1672,7 @@ export function CliContestWorkspace({
                           key={i}
                           className={cn(
                             "whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.55]",
-                            entry.info ? "text-[#A3A3A3]" : "text-[#E5E5E5]"
+                            entry.info ? "text-[#A3A3A3]" : "text-[#E5E5E5]",
                           )}
                         >
                           {line}
@@ -1407,14 +1741,20 @@ export function CliContestWorkspace({
                       "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left font-mono text-xs transition-colors",
                       selectedFile === row.path
                         ? "bg-elevated font-semibold text-foreground"
-                        : "text-muted hover:bg-surface hover:text-foreground"
+                        : "text-muted hover:bg-surface hover:text-foreground",
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       {row.node.type === "dir" ? (
-                        <Folder className="h-3.5 w-3.5 shrink-0 text-subtle" aria-hidden="true" />
+                        <Folder
+                          className="h-3.5 w-3.5 shrink-0 text-subtle"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <FileText className="h-3.5 w-3.5 shrink-0 text-subtle" aria-hidden="true" />
+                        <FileText
+                          className="h-3.5 w-3.5 shrink-0 text-subtle"
+                          aria-hidden="true"
+                        />
                       )}
                       <span className="truncate">{row.path}</span>
                     </span>
@@ -1438,7 +1778,8 @@ export function CliContestWorkspace({
                   </p>
                 ) : (
                   <p className="text-xs text-subtle">
-                    Click any file in the tree to view its contents and permission bits.
+                    Click any file in the tree to view its contents and
+                    permission bits.
                   </p>
                 )}
               </div>
@@ -1464,11 +1805,22 @@ export function CliContestWorkspace({
                 <strong className="text-foreground">
                   Submit &amp; Validate (3 Seeds)
                 </strong>{" "}
-                replays your script from a fresh filesystem against Dataset #{seed} and two unseen hidden datasets (#{seed + 101}, #{seed + 202}).
+                tests a fresh workspace on three datasets. Drafts stay in this
+                tab. Press ⌘/Ctrl + Enter to submit.
               </p>
               <textarea
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    handleSubmitScript();
+                  }
+                }}
                 value={scriptText}
-                onChange={(e) => setScriptText(e.target.value)}
+                onChange={(e) => {
+                  setScriptText(e.target.value);
+                  setHiddenResults(null);
+                  setVisibleChecks(null);
+                }}
                 rows={12}
                 placeholder={`# Write one command per line\n# Example:\n# mkdir output\n# wc -l inventory.txt > output/count.txt`}
                 aria-label="Solution script editor"
@@ -1479,7 +1831,10 @@ export function CliContestWorkspace({
                   type="button"
                   onClick={() => {
                     if (!activeChallenge) return;
-                    const inst = generateChallengeInstance(activeChallenge, seed);
+                    const inst = generateChallengeInstance(
+                      activeChallenge,
+                      seed,
+                    );
                     const fresh = createInitialState({
                       initialFs: inst.initialFs,
                       initialCwd: inst.initialCwd,
@@ -1528,9 +1883,50 @@ export function CliContestWorkspace({
           {/* TAB 5: STUDENT-FRIENDLY TEST RESULTS */}
           {rightTab === "results" && (
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+              {hiddenResults?.every((x) => x.allPassed) && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm font-medium"
+                >
+                  Solved on all three datasets.{" "}
+                  {challenges.some(
+                    (c) => c.id !== activeId && !progress[c.id]?.solved,
+                  ) && (
+                    <button
+                      className="underline"
+                      onClick={() =>
+                        startChallenge(
+                          challenges.find(
+                            (c) => c.id !== activeId && !progress[c.id]?.solved,
+                          )!,
+                        )
+                      }
+                    >
+                      Next unsolved lab →
+                    </button>
+                  )}
+                </div>
+              )}
+              {visibleChecks && (
+                <LabCoach
+                  checks={
+                    hiddenResults?.find((r) => !r.allPassed)?.checks ??
+                    visibleChecks
+                  }
+                  changed={
+                    !!hiddenResults?.[0].allPassed &&
+                    hiddenResults.some((r) => !r.allPassed)
+                  }
+                  retry={() =>
+                    setRightTab(hiddenResults ? "script" : "terminal")
+                  }
+                />
+              )}
               {!visibleChecks && !hiddenResults ? (
                 <p className="text-xs text-muted">
-                  Click <strong>Run checks</strong> in the header to test your current workspace, or submit a reproducible script via <strong>Solution Script</strong>.
+                  Click <strong>Run checks</strong> in the header to test your
+                  current workspace, or submit a reproducible script via{" "}
+                  <strong>Solution Script</strong>.
                 </p>
               ) : (
                 <>
@@ -1545,7 +1941,7 @@ export function CliContestWorkspace({
                             "rounded-full px-2.5 py-0.5 font-mono text-xs font-medium",
                             visibleChecks.every((c) => c.passed)
                               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                              : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                              : "bg-amber-500/15 text-amber-700 dark:text-amber-400",
                           )}
                         >
                           {visibleChecks.filter((c) => c.passed).length} /{" "}
@@ -1561,7 +1957,7 @@ export function CliContestWorkspace({
                               "flex items-start gap-2.5 rounded-xl border p-3 text-xs",
                               chk.passed
                                 ? "border-emerald-600/25 bg-emerald-500/5 text-foreground"
-                                : "border-rose-600/25 bg-rose-500/5 text-foreground"
+                                : "border-rose-600/25 bg-rose-500/5 text-foreground",
                             )}
                           >
                             {chk.passed ? (
@@ -1593,10 +1989,23 @@ export function CliContestWorkspace({
                     </div>
                   )}
 
+                  {!hiddenResults && visibleChecks?.every((c) => c.passed) && (
+                    <button
+                      type="button"
+                      className="rounded-xl border border-border bg-surface p-4 text-left text-sm font-medium"
+                      onClick={() => setRightTab("script")}
+                    >
+                      Visible checks passed. Open the script editor and submit
+                      across all three datasets to earn Solved →
+                    </button>
+                  )}
                   {hiddenResults && (
                     <div className="space-y-3 border-t border-border pt-4">
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-foreground" aria-hidden="true" />
+                        <ShieldCheck
+                          className="h-4 w-4 text-foreground"
+                          aria-hidden="true"
+                        />
                         <h4 className="text-sm font-semibold text-foreground">
                           Multi-Seed Submission (3 Datasets)
                         </h4>
@@ -1609,7 +2018,7 @@ export function CliContestWorkspace({
                               "rounded-xl border p-3.5 font-mono text-xs",
                               hr.allPassed
                                 ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
-                                : "border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-500/30 dark:text-rose-400"
+                                : "border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-500/30 dark:text-rose-400",
                             )}
                           >
                             <p className="font-semibold">Dataset #{hr.seed}</p>

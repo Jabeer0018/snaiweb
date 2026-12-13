@@ -1,9 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  BookOpen,
+  Code2,
+  ClipboardList,
+  PanelsTopLeft,
+  SquareTerminal,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -27,17 +33,19 @@ import {
 } from "@/lib/sandbox-engine";
 import { MockExam, TheoryQuiz } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { LabCoach } from "./LabCoach";
 import { CliContestWorkspace } from "./CliContestWorkspace";
+import { recordBatch } from "@/lib/learning";
 import { QuizExplorer } from "./QuizExplorer";
 import { VisualizersHub } from "./visualizers/VisualizersHub";
 import { MockTestsHub } from "./MockTestsHub";
 
+const Discovery = dynamic(() => import("./discovery/Discovery"), {
+  loading: () => <p>Loading Command Discovery…</p>,
+});
+
 type PlaygroundSection =
-  | "contest"
-  | "coding"
-  | "quizzes"
-  | "visualizers"
-  | "mock-tests";
+  "discovery" | "contest" | "coding" | "quizzes" | "visualizers" | "mock-tests";
 
 type DifficultyFilter = "All" | "Easy" | "Medium" | "Hard";
 
@@ -45,10 +53,10 @@ interface PlaygroundClientProps {
   contestChallenges?: ContestChallenge[];
   problems: PlaygroundProblem[];
   quizzes?: TheoryQuiz[];
-  mockExams?: MockExam[];
+  mockExams?: Omit<MockExam, "questions" | "passages">[];
 }
 
-const SOLVED_KEY = "snai_playground_100_solved_v1";
+const SOLVED_KEY = "snai_playground_30_solved_v2";
 
 const difficultyBadge: Record<PlaygroundProblem["difficulty"], string> = {
   Easy: "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400",
@@ -59,6 +67,7 @@ const difficultyBadge: Record<PlaygroundProblem["difficulty"], string> = {
 
 function isValidSection(val: string | null): val is PlaygroundSection {
   return (
+    val === "discovery" ||
     val === "contest" ||
     val === "coding" ||
     val === "quizzes" ||
@@ -85,7 +94,7 @@ export function PlaygroundClient({
   const initialDiffParam = searchParams.get("difficulty");
 
   const [section, setSection] = useState<PlaygroundSection>(() =>
-    isValidSection(initialTabParam) ? initialTabParam : "contest"
+    isValidSection(initialTabParam) ? initialTabParam : "discovery",
   );
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -93,7 +102,7 @@ export function PlaygroundClient({
   // Filters
   const [search, setSearch] = useState("");
   const [diffFilter, setDiffFilter] = useState<DifficultyFilter>(() =>
-    isValidDifficulty(initialDiffParam) ? initialDiffParam : "All"
+    isValidDifficulty(initialDiffParam) ? initialDiffParam : "All",
   );
   const [statusFilter, setStatusFilter] = useState<
     "All" | "Solved" | "Unsolved"
@@ -104,12 +113,34 @@ export function PlaygroundClient({
   const [code, setCode] = useState("");
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [outputTab, setOutputTab] = useState<"OUTPUT" | "CHECKS" | "ERROR">(
-    "OUTPUT"
+    "OUTPUT",
   );
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
+  const [focus, setFocus] = useState(false);
+  const [lastCode, setLastCode] = useState("");
+  useEffect(() => {
+    try {
+      setLastCode(sessionStorage.getItem("snai_last_code") || "");
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!activeId) return;
+    try {
+      sessionStorage.setItem("snai_code_" + activeId, code);
+    } catch {}
+  }, [activeId, code]);
+  useEffect(() => {
+    if (!activeId) return;
+    window.scrollTo(0, 0);
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setFocus(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeId]);
   // Sync URL query params and #labs hash
   useEffect(() => {
     const tabParam = searchParams.get("tab");
@@ -132,6 +163,10 @@ export function PlaygroundClient({
     (nextSection: PlaygroundSection, nextDiff: DifficultyFilter) => {
       const params = new URLSearchParams(searchParams.toString());
       params.set("tab", nextSection);
+      params.delete("problem");
+      params.delete("exercise");
+      if (nextSection !== "visualizers") params.delete("lab");
+      if (nextSection !== "quizzes") params.delete("quiz");
       if (nextSection === "coding" && nextDiff !== "All") {
         params.set("difficulty", nextDiff);
       } else {
@@ -139,7 +174,7 @@ export function PlaygroundClient({
       }
       router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     },
-    [pathname, router, searchParams]
+    [pathname, router, searchParams],
   );
 
   function selectSection(next: PlaygroundSection) {
@@ -164,6 +199,20 @@ export function PlaygroundClient({
     try {
       const raw = window.localStorage.getItem(SOLVED_KEY);
       if (raw) setSolvedIds(JSON.parse(raw) as string[]);
+      else {
+        const previous = JSON.parse(
+          window.localStorage.getItem("snai_playground_100_solved_v1") || "[]",
+        );
+        const revised = new Set([
+          "easy-git-36",
+          "easy-git-32",
+          "med-git-flow-62",
+          "hard-git-cli-91",
+          "hard-git-hotfix-release",
+        ]);
+        if (Array.isArray(previous))
+          setSolvedIds(previous.filter((id) => !revised.has(id)));
+      }
     } catch {
       // ignore
     }
@@ -171,12 +220,12 @@ export function PlaygroundClient({
 
   const validProblemIds = useMemo(
     () => new Set(problems.map((p) => p.id)),
-    [problems]
+    [problems],
   );
 
   const validSolvedSet = useMemo(
     () => new Set(solvedIds.filter((id) => validProblemIds.has(id))),
-    [solvedIds, validProblemIds]
+    [solvedIds, validProblemIds],
   );
 
   const allTags = useMemo(() => {
@@ -207,12 +256,18 @@ export function PlaygroundClient({
 
   const activeProblem = useMemo(
     () => problems.find((p) => p.id === activeId) || null,
-    [problems, activeId]
+    [problems, activeId],
   );
 
   function openProblem(problem: PlaygroundProblem) {
     setActiveId(problem.id);
-    setCode("");
+    setLastCode(problem.id);
+    try {
+      sessionStorage.setItem("snai_last_code", problem.id);
+      setCode(sessionStorage.getItem("snai_code_" + problem.id) || "");
+    } catch {
+      setCode("");
+    }
     setResult(null);
     setOutputTab("OUTPUT");
     setSubmittedSuccess(false);
@@ -220,6 +275,13 @@ export function PlaygroundClient({
     setShowSolution(false);
   }
 
+  useEffect(() => {
+    const id = searchParams.get("problem");
+    if (id && searchParams.get("tab") === "coding") {
+      const q = problems.find((x) => x.id === id);
+      if (q) openProblem(q);
+    }
+  }, [searchParams, problems]);
   function handleRun() {
     if (!activeProblem) return;
     const res = executeScript(activeProblem, code);
@@ -236,6 +298,21 @@ export function PlaygroundClient({
     if (!activeProblem) return;
     const res = executeScript(activeProblem, code);
     setResult(res);
+    recordBatch([
+      {
+        id: "code-" + activeProblem.id,
+        topic: "Shell scripting",
+        source: "Coding",
+        question: activeProblem.title,
+        answer: res.allPassed ? "Passed" : "Checks failed",
+        expected: "Pass all validation inputs",
+        why: activeProblem.hint,
+        correct: res.allPassed,
+        assisted: showHint || showSolution,
+        href: "/commands",
+        retry: "/playground?tab=coding&problem=" + activeProblem.id,
+      },
+    ]);
     if (res.allPassed) {
       setSubmittedSuccess(true);
       setOutputTab("OUTPUT");
@@ -254,96 +331,75 @@ export function PlaygroundClient({
     }
   }
 
-  const totalMcqs = useMemo(
-    () => quizzes.reduce((acc, q) => acc + q.questions.length, 0),
-    [quizzes]
-  );
-
   const easyTotal = useMemo(
     () => problems.filter((p) => p.difficulty === "Easy").length,
-    [problems]
+    [problems],
   );
   const medTotal = useMemo(
     () => problems.filter((p) => p.difficulty === "Medium").length,
-    [problems]
+    [problems],
   );
   const hardTotal = useMemo(
     () => problems.filter((p) => p.difficulty === "Hard").length,
-    [problems]
+    [problems],
   );
 
   const easySolved = useMemo(
     () =>
       problems.filter(
-        (p) => p.difficulty === "Easy" && validSolvedSet.has(p.id)
+        (p) => p.difficulty === "Easy" && validSolvedSet.has(p.id),
       ).length,
-    [problems, validSolvedSet]
+    [problems, validSolvedSet],
   );
   const medSolved = useMemo(
     () =>
       problems.filter(
-        (p) => p.difficulty === "Medium" && validSolvedSet.has(p.id)
+        (p) => p.difficulty === "Medium" && validSolvedSet.has(p.id),
       ).length,
-    [problems, validSolvedSet]
+    [problems, validSolvedSet],
   );
   const hardSolved = useMemo(
     () =>
       problems.filter(
-        (p) => p.difficulty === "Hard" && validSolvedSet.has(p.id)
+        (p) => p.difficulty === "Hard" && validSolvedSet.has(p.id),
       ).length,
-    [problems, validSolvedSet]
+    [problems, validSolvedSet],
   );
 
+  const suggested =
+    problems.find((p) => p.id === lastCode && !validSolvedSet.has(p.id)) ??
+    problems.find((p) => !validSolvedSet.has(p.id));
   const renderTabs = () => (
-    <div
-      role="tablist"
-      aria-label="Playground sections"
-      className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5"
-    >
-      {[
-        {
-          id: "contest" as const,
-          label: `CLI Contest & Manual Lab (${contestChallenges.length})`,
-        },
-        {
-          id: "coding" as const,
-          label: `Coding Challenges (${problems.length})`,
-        },
-        {
-          id: "quizzes" as const,
-          label: `Theory Quizzes (${quizzes.length} · ${totalMcqs} MCQs)`,
-        },
-        {
-          id: "visualizers" as const,
-          label: "Interactive Visualizers (8)",
-        },
-        {
-          id: "mock-tests" as const,
-          label: `Mock Tests (${mockExams.length})`,
-        },
-      ].map((t) => {
-        const active = section === t.id;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => selectSection(t.id)}
-            className={cn(
-              "rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm",
-              active
-                ? "bg-accent text-accent-fg"
-                : "text-muted hover:bg-elevated hover:text-foreground"
-            )}
-          >
-            {t.label}
-          </button>
-        );
-      })}
+    <div role="group" aria-label="Playground sections" className="lab-tabs">
+      {(
+        [
+          ["discovery", "Command Discovery", SquareTerminal],
+          ["contest", "CLI labs", Terminal],
+          ["coding", "Challenges", Code2],
+          ["quizzes", "Quizzes", BookOpen],
+          ["visualizers", "Visualizers", PanelsTopLeft],
+          ["mock-tests", "Mock Tests", ClipboardList],
+        ] as const
+      ).map(([id, label, Icon]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={section === id}
+          onClick={() => selectSection(id)}
+        >
+          <Icon aria-hidden="true" size={17} />
+          {label}
+        </button>
+      ))}
     </div>
   );
-
+  if (section === "discovery")
+    return (
+      <div className="space-y-5">
+        {renderTabs()}
+        <Discovery />
+      </div>
+    );
   if (section === "contest") {
     return (
       <div className="space-y-6">
@@ -368,6 +424,7 @@ export function PlaygroundClient({
     return (
       <div className="space-y-6">
         {renderTabs()}
+
         <QuizExplorer quizzes={quizzes} />
       </div>
     );
@@ -449,11 +506,39 @@ export function PlaygroundClient({
     return (
       <div className="space-y-6">
         {renderTabs()}
+        {suggested && (
+          <div className="coding-next flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-elevated p-5">
+            <div className="space-y-1">
+              <p className="font-mono text-xs text-muted">
+                {lastCode === suggested.id ? "CONTINUE" : "NEXT CHALLENGE"} ·{" "}
+                {suggested.difficulty}
+              </p>
+              <h2 className="text-lg font-semibold">
+                <button
+                  type="button"
+                  className="text-left hover:underline"
+                  onClick={() => openProblem(suggested)}
+                >
+                  {suggested.title}
+                </button>
+              </h2>
+              <p className="text-sm text-muted">
+                Run your script to preview the output, then submit it for
+                grading.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background"
+              onClick={() => openProblem(suggested)}
+            >
+              Open challenge →
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
-          <p>
-            Educational simulation: commands run in an isolated browser sandbox—never against a real server.
-          </p>
+          <p>Commands run in a simulated terminal in your browser.</p>
           {diffFilter !== "All" && (
             <button
               type="button"
@@ -481,25 +566,21 @@ export function PlaygroundClient({
                 aria-pressed={isSelected}
                 onClick={() =>
                   selectDifficulty(
-                    card.key === "All"
-                      ? "All"
-                      : isSelected
-                        ? "All"
-                        : card.key
+                    card.key === "All" ? "All" : isSelected ? "All" : card.key,
                   )
                 }
                 className={cn(
                   "group flex flex-col justify-between rounded-xl border p-4 text-left transition-all duration-150",
                   isSelected
                     ? card.activeBorder
-                    : "border-border bg-surface hover:border-border-strong hover:bg-elevated"
+                    : "border-border bg-surface hover:border-border-strong hover:bg-elevated",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
                       "inline-flex items-center gap-1.5 text-xs font-semibold",
-                      card.accentText
+                      card.accentText,
                     )}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -510,7 +591,7 @@ export function PlaygroundClient({
                       "rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
                       isSelected
                         ? "bg-foreground text-background"
-                        : "border border-border bg-background text-subtle"
+                        : "border border-border bg-background text-subtle",
                     )}
                   >
                     {isSelected ? "Active" : "Filter"}
@@ -524,7 +605,9 @@ export function PlaygroundClient({
                       / {card.total}
                     </span>
                   </p>
-                  <span className="text-[11px] text-muted">{card.sublabel}</span>
+                  <span className="text-[11px] text-muted">
+                    {card.sublabel}
+                  </span>
                 </div>
               </button>
             );
@@ -593,7 +676,8 @@ export function PlaygroundClient({
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between border-b border-border bg-elevated px-4 py-2.5 text-xs text-muted sm:px-5">
             <span>
-              Showing <strong className="text-foreground">{filtered.length}</strong>{" "}
+              Showing{" "}
+              <strong className="text-foreground">{filtered.length}</strong>{" "}
               {filtered.length === 1 ? "challenge" : "challenges"}
               {diffFilter !== "All" ? ` · Difficulty: ${diffFilter}` : ""}
             </span>
@@ -660,7 +744,7 @@ export function PlaygroundClient({
                       <span
                         className={cn(
                           "rounded border px-2 py-0.5 text-[11px] font-medium",
-                          difficultyBadge[p.difficulty]
+                          difficultyBadge[p.difficulty],
                         )}
                       >
                         {p.difficulty}
@@ -703,13 +787,16 @@ export function PlaygroundClient({
   const lineCount = Math.max(code.split("\n").length, 10);
 
   return (
-    <div className="space-y-4">
+    <div className={cn("active-lab space-y-4", focus && "zen-lab")}>
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => setActiveId(null)}
+            onClick={() => {
+              setActiveId(null);
+              setFocus(false);
+            }}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-foreground hover:border-border-strong"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -724,7 +811,7 @@ export function PlaygroundClient({
           <span
             className={cn(
               "rounded border px-2 py-0.5 text-[11px] font-medium",
-              difficultyBadge[activeProblem.difficulty]
+              difficultyBadge[activeProblem.difficulty],
             )}
           >
             {activeProblem.difficulty}
@@ -738,6 +825,13 @@ export function PlaygroundClient({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="rounded-lg border border-border px-3 py-1.5 text-xs"
+            onClick={() => setFocus(!focus)}
+          >
+            {focus ? "Exit Zen" : "Zen mode"}
+          </button>
           <button
             type="button"
             disabled={!prevProblem}
@@ -832,7 +926,8 @@ export function PlaygroundClient({
 
           {showHint && (
             <div className="rounded-lg border border-border-strong bg-elevated p-3 text-xs leading-relaxed text-foreground">
-              <strong className="font-semibold">Hint:</strong> {activeProblem.hint}
+              <strong className="font-semibold">Hint:</strong>{" "}
+              {activeProblem.hint}
             </div>
           )}
 
@@ -846,9 +941,12 @@ export function PlaygroundClient({
         {/* Right Pane: Code Editor + Output Console */}
         <div className="flex flex-col gap-4 lg:col-span-7">
           <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
-            <div className="flex items-center justify-between border-b border-border bg-elevated/60 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-elevated/60 px-4 py-2.5">
               <div className="flex items-center gap-2 font-mono text-xs text-muted">
-                <Terminal className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
+                <Terminal
+                  className="h-3.5 w-3.5 text-foreground"
+                  aria-hidden="true"
+                />
                 <span>Bash / Git Script</span>
               </div>
 
@@ -870,7 +968,10 @@ export function PlaygroundClient({
                   onClick={handleRun}
                   className="inline-flex items-center gap-1.5 rounded border border-border bg-elevated px-3 py-1 text-xs font-medium text-foreground hover:border-border-strong"
                 >
-                  <Play className="h-3 w-3 text-foreground" aria-hidden="true" />
+                  <Play
+                    className="h-3 w-3 text-foreground"
+                    aria-hidden="true"
+                  />
                   Run
                 </button>
                 <button
@@ -895,7 +996,18 @@ export function PlaygroundClient({
               </div>
               <textarea
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    if (e.shiftKey) handleSubmit();
+                    else handleRun();
+                  }
+                }}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setResult(null);
+                  setSubmittedSuccess(false);
+                }}
                 spellCheck={false}
                 placeholder={`# Write your Bash / Git commands here (one per line)\n# Click 'Run' to test output or 'Submit' to verify all tasks`}
                 aria-label="Bash and Git script editor"
@@ -905,6 +1017,22 @@ export function PlaygroundClient({
             </div>
           </div>
 
+          <p className="text-xs text-muted">
+            ⌘/Ctrl + Enter to run · Add Shift to submit · Drafts stay in this
+            tab
+          </p>
+          {result && outputTab === "CHECKS" && (
+            <LabCoach
+              checks={result.checks}
+              retry={() =>
+                document
+                  .querySelector<HTMLTextAreaElement>(
+                    '[aria-label="Bash and Git script editor"]',
+                  )
+                  ?.focus()
+              }
+            />
+          )}
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
             <div className="flex items-center gap-1 border-b border-border bg-elevated/60 px-3 py-1.5">
               {(["OUTPUT", "CHECKS", "ERROR"] as const).map((tab) => (
@@ -916,7 +1044,7 @@ export function PlaygroundClient({
                     "rounded px-3 py-1 font-mono text-xs font-medium transition-colors",
                     outputTab === tab
                       ? "bg-background text-foreground"
-                      : "text-muted hover:text-foreground"
+                      : "text-muted hover:text-foreground",
                   )}
                 >
                   {tab}
@@ -938,13 +1066,22 @@ export function PlaygroundClient({
             <div className="min-h-[160px] max-h-[260px] overflow-y-auto bg-background p-4 font-mono text-xs leading-relaxed">
               {!result ? (
                 <p className="text-subtle">
-                  Run your commands or click Submit to see output and task verification.
+                  Run your commands or click Submit to see output and task
+                  verification.
                 </p>
               ) : outputTab === "OUTPUT" ? (
                 <div className="space-y-3">
                   {submittedSuccess && (
                     <div className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400">
-                      All requirements fulfilled! Tasks completed — SUCCESS
+                      All checks passed.{" "}
+                      {nextProblem && (
+                        <button
+                          className="underline"
+                          onClick={() => openProblem(nextProblem)}
+                        >
+                          Next challenge →
+                        </button>
+                      )}
                     </div>
                   )}
                   {result.stdout.length > 0 ? (

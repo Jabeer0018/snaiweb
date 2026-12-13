@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LayoutGrid, List, Search, Terminal } from "lucide-react";
+import {names} from "@/components/discovery/manual";
 import { CommandEntry } from "@/lib/types";
 import { CopyButton } from "./CopyButton";
 import { BookmarkButton } from "./BookmarkButton";
@@ -61,6 +62,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
         cmd.name.toLowerCase().includes(q) ||
         cmd.purpose.toLowerCase().includes(q) ||
         cmd.syntax.toLowerCase().includes(q) ||
+        [cmd.category, cmd.moduleTitle, cmd.topicTitle].some(s => s?.toLowerCase().includes(q)) ||
         cmd.explanation.toLowerCase().includes(q) ||
         cmd.parameters.some(
           (p) =>
@@ -84,18 +86,18 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="reference-browser space-y-6">
       {/* Filters */}
-      <div className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-subtle" />
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-subtle" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter commands..."
             aria-label="Filter commands"
-            className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-subtle focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-subtle focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -103,7 +105,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
           value={selectedModule}
           onChange={(e) => setSelectedModule(e.target.value)}
           aria-label="Filter by module"
-          className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="all">All Modules</option>
           {modules.map((m) => (
@@ -117,7 +119,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
           aria-label="Filter by category"
-          className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="all">All Categories</option>
           {categories.map((c) => (
@@ -131,7 +133,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
           value={selectedTopic}
           onChange={(e) => setSelectedTopic(e.target.value)}
           aria-label="Filter by topic"
-          className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="all">All Topics</option>
           {topics.map((t) => (
@@ -144,10 +146,12 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
 
       {/* View Switcher & Count */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-xs text-subtle">
+        <p aria-live="polite" className="font-mono text-xs text-subtle">
+          {(query || selectedModule !== "all" || selectedCategory !== "all" || selectedTopic !== "all") &&
+            <button type="button" className="mr-3 font-semibold text-foreground underline underline-offset-4" onClick={() => {setQuery(""); setSelectedModule("all"); setSelectedTopic("all"); setSelectedCategory("all")}}>Clear filters</button>}
           Showing {filtered.length} of {commands.length} commands
         </p>
-        <div className="inline-flex border border-border bg-surface p-0.5">
+        <div className="inline-flex flex-wrap rounded-lg border border-border bg-surface p-0.5">
           <button
             type="button"
             onClick={() => setViewMode("cards")}
@@ -212,7 +216,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
           </tbody>
         </ExpandableTable>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="reference-cards grid grid-cols-1 gap-4 md:grid-cols-2">
           {filtered.map((cmd) => (
             <div
               key={cmd.slug}
@@ -250,6 +254,7 @@ export function CommandExplorer({ commands }: CommandExplorerProps) {
                   />
                 </div>
 
+                {names.includes(cmd.name)&&<a className="study-link mt-3 inline-block" href={"/lab?tool="+cmd.name} target="_blank" rel="noopener">Try {cmd.name} in terminal ↗</a>}
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   {cmd.purpose}
                 </p>

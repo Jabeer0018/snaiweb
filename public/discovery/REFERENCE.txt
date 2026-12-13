@@ -1,0 +1,1 @@
+Offline help text reproduced from the installed GNU utilities, util-linux rev, mawk and Bash help. GNU coreutils 9.7. See licenses for attribution and terms. The text describes the reference programs. The SNAI simulator implements a subset.

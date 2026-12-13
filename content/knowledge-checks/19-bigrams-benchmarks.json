@@ -1,0 +1,86 @@
+[
+  {
+    "question": "After “jaa”, both recorded successors are “raha”. What does the unsmoothed model assign to “raha”?",
+    "options": [
+      "0.5",
+      "0",
+      "1",
+      "0.25"
+    ],
+    "correctIndex": 2,
+    "explanation": "The count and the number of outgoing pairs both equal two.",
+    "id": "kc-quiz-12-10",
+    "level": "Beginner",
+    "topic": "training-and-bigrams"
+  },
+  {
+    "question": "Which stage uses comparisons between candidate answers in a classic preference-training pipeline?",
+    "options": [
+      "Tokenization",
+      "RLHF",
+      "Greedy decoding",
+      "Test set construction"
+    ],
+    "correctIndex": 1,
+    "explanation": "Rankings provide feedback for learning a reward signal that guides policy updates.",
+    "id": "kc-quiz-12-11",
+    "level": "Intermediate",
+    "topic": "training-and-bigrams"
+  },
+  {
+    "question": "Two subjects share a middle word but require different endings. What information would best fix the ambiguity?",
+    "options": [
+      "The subject alongside the middle word",
+      "More copies of both equally frequent pairs",
+      "A fixed sentence length",
+      "The END count alone"
+    ],
+    "correctIndex": 0,
+    "explanation": "A longer context separates the two histories before the model chooses the ending.",
+    "id": "kc-quiz-12-12",
+    "level": "Advanced",
+    "topic": "training-and-bigrams"
+  },
+  {
+    "question": "A model answers 15 correctly and 9 incorrectly. With +4 and −1, what does it earn?",
+    "options": [
+      "60",
+      "51",
+      "69",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanation": "Multiply 15 by four, then subtract nine.",
+    "id": "kc-quiz-13-10",
+    "level": "Beginner",
+    "topic": "perplexity-and-benchmarks"
+  },
+  {
+    "question": "Why can temperature near zero repeat a false answer?",
+    "options": [
+      "Lower temperature deletes the context",
+      "Temperature retrieves official records",
+      "Probabilities are verified facts",
+      "The false answer may already have the highest score"
+    ],
+    "correctIndex": 3,
+    "explanation": "Selecting the most likely continuation consistently cannot establish whether it is true.",
+    "id": "kc-quiz-13-11",
+    "level": "Intermediate",
+    "topic": "perplexity-and-benchmarks"
+  },
+  {
+    "question": "Which evaluation can expose a model that only learned a familiar test format?",
+    "options": [
+      "Repeating the original items in order",
+      "Fresh paraphrases and new cases of the same skill",
+      "Removing all unfamiliar items",
+      "Giving the model the answer key"
+    ],
+    "correctIndex": 1,
+    "explanation": "Transfer to independent cases helps separate broad skill from adaptation to a test format.",
+    "id": "kc-quiz-13-12",
+    "level": "Advanced",
+    "topic": "perplexity-and-benchmarks"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "question": "A system drops from 96% on training cases to 57% on new cases. What is a likely concern?",
+    "options": [
+      "Perfect generalization",
+      "Overfitting",
+      "The output must be continuous",
+      "No learning signal exists"
+    ],
+    "correctIndex": 1,
+    "explanation": "A large performance gap suggests the learned patterns may be too specific to training examples.",
+    "id": "kc-quiz-14-10",
+    "level": "Beginner",
+    "topic": "models-and-learning"
+  },
+  {
+    "question": "Why would including the final result as a match forecast input invalidate the evaluation?",
+    "options": [
+      "That information is unavailable before the match",
+      "It changes classification into regression",
+      "It forces the use of neural networks",
+      "It always lowers training accuracy"
+    ],
+    "correctIndex": 0,
+    "explanation": "A feature revealing the outcome leaks information from the future.",
+    "id": "kc-quiz-14-11",
+    "level": "Intermediate",
+    "topic": "models-and-learning"
+  },
+  {
+    "question": "Can a simple count table be generative?",
+    "options": [
+      "Only if it uses human preference labels",
+      "No, every generator requires deep layers",
+      "No, only image systems generate",
+      "Yes, by sampling successive continuations"
+    ],
+    "correctIndex": 3,
+    "explanation": "Generative describes producing new content. Sampling a path from counts can produce a new sequence.",
+    "id": "kc-quiz-14-12",
+    "level": "Advanced",
+    "topic": "models-and-learning"
+  },
+  {
+    "question": "Which component steers an image generator toward the phrase “blue bicycle”?",
+    "options": [
+      "An unrelated reward counter",
+      "The resolution alone",
+      "The final image file name",
+      "Text features conditioning denoising"
+    ],
+    "correctIndex": 3,
+    "explanation": "The text encoder provides numerical guidance during denoising.",
+    "id": "kc-quiz-15-10",
+    "level": "Beginner",
+    "topic": "learning-signals-and-agents"
+  },
+  {
+    "question": "Training adds recorded noise to an image and asks the network to predict that noise. Where does the target come from?",
+    "options": [
+      "The known corruption applied to the image",
+      "The final benchmark rank",
+      "A human drawing the answer each time",
+      "The next action of a robot"
+    ],
+    "correctIndex": 0,
+    "explanation": "The training procedure already knows what it added and can compare that to the prediction.",
+    "id": "kc-quiz-15-11",
+    "level": "Intermediate",
+    "topic": "learning-signals-and-agents"
+  },
+  {
+    "question": "Does observing a tool-using agent prove that reinforcement learning trained it?",
+    "options": [
+      "No, the loop can be implemented by application logic",
+      "Only if it reads a calendar",
+      "Yes, all models receive live rewards",
+      "Yes, any external action proves RL"
+    ],
+    "correctIndex": 0,
+    "explanation": "Agent describes system behaviour. Reinforcement learning describes a training method.",
+    "id": "kc-quiz-15-12",
+    "level": "Advanced",
+    "topic": "learning-signals-and-agents"
+  }
+]

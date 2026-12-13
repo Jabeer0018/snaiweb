@@ -89,9 +89,9 @@ export function generateChallengeInstance(
           { type: "dirExists", path: "lab/output", label: "Directory lab/output/ exists" },
           { type: "fileExists", path: "lab/output/count.txt", label: "lab/output/count.txt exists" },
           {
-            type: "fileContains",
+            type: "countOutput",
             path: "lab/output/count.txt",
-            expected: String(lines.length),
+            count: lines.length, source:"lab/inventory.txt",
             label: "Line count matches dynamic inventory.txt",
           },
           { type: "fileEquals", path: "lab/inventory.txt", expected: raw, label: "Original inventory.txt untouched" },
@@ -315,7 +315,9 @@ export function generateChallengeInstance(
         },
       };
       const cfg = configs[challenge.datasetTemplate];
-      const rawLines = shuffle(cfg.pool, rand);
+      const optional = Array.from({length: seed % 3}, (_,i) =>
+        `EXTRA-${i+1} | ${mixCase(cfg.includeKw,rand)} | additional record`);
+      const rawLines = shuffle([...cfg.pool,...optional], rand);
       const raw = rawLines.join("\n");
       const s1 = grepSim(rawLines, cfg.includeKw, { i: true, n: true });
       const s2 = grepSim(s1, cfg.excludeKw, { i: true, v: true });
@@ -338,7 +340,7 @@ export function generateChallengeInstance(
         checks: [
           { type: "dirExists", path: `${cfg.dir}/${cfg.outDir}`, label: `Directory ${cfg.outDir}/ created` },
           { type: "fileEquals", path: `${cfg.dir}/${cfg.outDir}/${cfg.outFile}`, expected: expectedOut, label: `${cfg.outFile} filtered, numbered, and sorted correctly` },
-          { type: "fileContains", path: `${cfg.dir}/${cfg.outDir}/${cfg.countFile}`, expected: String(sorted.length), label: `${cfg.countFile} contains dynamic count (${sorted.length})` },
+          { type: "countOutput", path: `${cfg.dir}/${cfg.outDir}/${cfg.countFile}`, count: sorted.length, source:`${cfg.dir}/${cfg.outDir}/${cfg.outFile}`, label: `${cfg.countFile} contains dynamic count (${sorted.length})` },
           { type: "permEquals", path: `${cfg.dir}/${cfg.outDir}/${cfg.outFile}`, perm: cfg.perm, label: `${cfg.outFile} permission is ${cfg.perm}` },
           { type: "fileEquals", path: `${cfg.dir}/${cfg.src}`, expected: raw, label: `Original ${cfg.src} untouched` },
         ],
@@ -492,6 +494,7 @@ export function generateChallengeInstance(
           "10:04:41 POST /api/auth 500 token timeout",
           "10:05:19 GET /healthcheck 200 ok",
           "10:06:33 GET /api/orders 500 db timeout",
+          ...Array.from({length: seed % 3}, (_,i) => `10:07:0${i} GET /report 500 retry`),
         ],
         rand
       );
@@ -548,9 +551,9 @@ export function generateChallengeInstance(
             label: "archive/failures.txt contains only real HTTP 500 errors (excluding healthcheck)",
           },
           {
-            type: "fileContains",
+            type: "countOutput",
             path: "srv/archive/failure_count.txt",
-            expected: String(matched.length),
+            count: matched.length, source:"srv/archive/failures.txt",
             label: "archive/failure_count.txt records dynamic error count",
           },
         ],
@@ -666,6 +669,7 @@ export function generateChallengeInstance(
           `REC-104 | ${mixCase("Priority", rand)} | Beta gateway alert`,
           `REC-105 | ${mixCase("PRIORITY", rand)} | IGNORED sandbox`,
           `REC-106 | ${mixCase("priority", rand)} | Gamma storage check`,
+          ...Array.from({length:seed % 3}, (_,i) => `REC-20${i} | PRIORITY | Review`),
         ],
         rand
       );
@@ -698,7 +702,7 @@ export function generateChallengeInstance(
         checks: [
           { type: "dirExists", path: "workspace/output", label: "workspace/output/ directory created" },
           { type: "fileEquals", path: "workspace/output/filtered.txt", expected, label: "filtered.txt has case-insensitive matches (excluding IGNORED), original line numbers, reverse-sorted" },
-          { type: "fileContains", path: "workspace/output/total.txt", expected: String(sorted.length), label: `total.txt records dynamic line count (${sorted.length})` },
+          { type: "countOutput", path: "workspace/output/total.txt", count: sorted.length, source:"workspace/output/filtered.txt", label: `total.txt records dynamic line count (${sorted.length})` },
           { type: "permEquals", path: "workspace/output/filtered.txt", perm: 444, label: "filtered.txt set read-only (444)" },
           { type: "fileEquals", path: "workspace/input/records.txt", expected: raw, label: "Original input/records.txt preserved intact (444)" },
           { type: "permEquals", path: "workspace/locked", perm: 555, label: "locked/ directory permission preserved at 555" },

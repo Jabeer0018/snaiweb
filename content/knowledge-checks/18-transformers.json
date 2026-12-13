@@ -1,0 +1,44 @@
+[
+  {
+    "question": "What does a 60% attention weight on one word tell us?",
+    "options": [
+      "Its value has coefficient 0.6 in that head",
+      "The sentence is 60% correct",
+      "The entire model ignores all other words",
+      "The word is the next output with 60% probability"
+    ],
+    "correctIndex": 0,
+    "explanation": "Attention weights describe a particular mixture of features. Vocabulary probabilities come from a later output step.",
+    "id": "kc-quiz-11-10",
+    "level": "Beginner",
+    "topic": "attention-and-transformers"
+  },
+  {
+    "question": "A prompt is “The key is”. After choosing “under”, what prefix is used for the following prediction?",
+    "options": [
+      "The key is",
+      "The key is under",
+      "Under alone",
+      "The original training corpus"
+    ],
+    "correctIndex": 1,
+    "explanation": "The generated token joins the available context for the next step.",
+    "id": "kc-quiz-11-11",
+    "level": "Intermediate",
+    "topic": "attention-and-transformers"
+  },
+  {
+    "question": "Only the final adjective disambiguates “it”. Where can a causal decoder first use that adjective?",
+    "options": [
+      "At the adjective position or later",
+      "In the tokenizer before seeing the text",
+      "At the earlier pronoun itself",
+      "At the first noun before the clue"
+    ],
+    "correctIndex": 0,
+    "explanation": "The causal mask prevents earlier positions from reading later clues. A later position can combine both.",
+    "id": "kc-quiz-11-12",
+    "level": "Advanced",
+    "topic": "attention-and-transformers"
+  }
+]

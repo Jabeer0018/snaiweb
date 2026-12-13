@@ -5,10 +5,13 @@
   "description": "SNAI Course — Student Knowledge Hub. Learn. Practise. Understand.",
   "scripts": {
     "dev": "next dev",
+    "preview": "node preview.mjs",
+    "build:preview": "SNAI_PREVIEW=1 next build",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/verify.mjs && node tests/discovery.mjs && node tests/paper.mjs"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

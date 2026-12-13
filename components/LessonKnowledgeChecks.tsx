@@ -1,5 +1,7 @@
 "use client";
 
+import {recordBatch} from "@/lib/learning";
+import { recordRecall } from "@/lib/recall";
 import { useState } from "react";
 import { CheckCircle2, HelpCircle, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,7 +37,8 @@ export function LessonKnowledgeChecks({
         </h2>
         <p className="text-xs text-muted">
           Select an answer first, then check your reasoning. Explanations stay
-          hidden until you attempt the question.
+          hidden until you attempt the question. Missed checks return in
+          Revision.
         </p>
       </div>
 
@@ -61,7 +64,7 @@ export function LessonKnowledgeChecks({
                       ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
                       : q.level === "Intermediate"
                         ? "border-amber-500/30 bg-amber-500/10 text-amber-500"
-                        : "border-rose-500/30 bg-rose-500/10 text-rose-500"
+                        : "border-rose-500/30 bg-rose-500/10 text-rose-500",
                   )}
                 >
                   {q.level}
@@ -95,7 +98,7 @@ export function LessonKnowledgeChecks({
                             ? "border-rose-500/50 bg-rose-500/10 text-foreground"
                             : isPicked
                               ? "border-foreground bg-elevated text-foreground"
-                              : "border-border bg-background text-muted hover:border-border-strong hover:text-foreground"
+                              : "border-border bg-background text-muted hover:border-border-strong hover:text-foreground",
                       )}
                     >
                       <span className="font-mono font-semibold">
@@ -117,9 +120,12 @@ export function LessonKnowledgeChecks({
                 <button
                   type="button"
                   disabled={choice === undefined}
-                  onClick={() =>
-                    setRevealed((prev) => ({ ...prev, [q.id]: true }))
-                  }
+                  onClick={() => {
+                    const href=location.pathname.startsWith("/notes/")?location.pathname:"/revision";
+                    recordBatch([{id:q.id,topic:href.startsWith("/notes/")?"C"+href.split("/")[2].slice(0,2):"Recall",source:"Recall",question:q.question,answer:q.options[choice],expected:q.options[q.correctIndex],why:q.explanation,correct:choice===q.correctIndex,href,retry:"/practice?item="+q.id}])
+                    recordRecall(q.id, choice === q.correctIndex);
+                    setRevealed((prev) => ({ ...prev, [q.id]: true }));
+                  }}
                   className="bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg disabled:cursor-not-allowed disabled:opacity-40 hover:bg-accent-hover"
                 >
                   Check Answer
@@ -130,7 +136,7 @@ export function LessonKnowledgeChecks({
                     "space-y-1.5 border p-3.5 text-xs leading-relaxed",
                     isCorrect
                       ? "border-emerald-500/30 bg-emerald-500/5 text-foreground"
-                      : "border-amber-500/30 bg-amber-500/5 text-foreground"
+                      : "border-amber-500/30 bg-amber-500/5 text-foreground",
                   )}
                 >
                   <p className="font-semibold">

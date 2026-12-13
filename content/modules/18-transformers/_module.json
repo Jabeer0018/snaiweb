@@ -1,0 +1,8 @@
+{
+  "slug": "18-transformers",
+  "title": "C18 — Inside the Modern LLM · Part 2",
+  "description": "Trace a pronoun through attention, positional information and next-token prediction.",
+  "order": 18,
+  "source": "Inside the Modern LLM- Part 2 - Presentation_compressed.pdf",
+  "addedAt": "2026-12-13"
+}

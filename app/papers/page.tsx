@@ -1,3 +1,4 @@
+import {Folio} from "@/components/Folio";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Layers } from "lucide-react";
 import { getAllPapers } from "@/lib/content";
@@ -16,7 +17,7 @@ export default function PapersPage() {
   return (
     <div className="space-y-12">
       {/* Header */}
-      <header className="space-y-3 border-b border-border pb-8">
+      <header className="folio space-y-3 border-b border-border pb-8">
         <Link
           href="/resources#papers"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
@@ -36,7 +37,7 @@ export default function PapersPage() {
           Backpropagation (1986), PageRank (1998), AlexNet (2012), Transformers
           (2017), and GPT-3 (2020).
         </p>
-      </header>
+      <Folio index={5}/></header>
 
       {/* Visual Timeline Strip */}
       <section className="space-y-4">

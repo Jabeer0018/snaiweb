@@ -1,0 +1,194 @@
+{
+  "overview-and-evaluation": [
+    "Why try a question before opening the solution?",
+    "Reading an answer can feel familiar even when you cannot produce it. A first attempt exposes the exact step where you need help.",
+    "Close your notes and explain what happens after someone types a command.",
+    "quizzes"
+  ],
+  "computer-basics-and-types": [
+    "Can a device be a computer without a screen?",
+    "A controller that samples temperature, compares a reading with a target and adjusts a fan runs a program. A screen is only one possible output device.",
+    "Identify the input, processing, storage and output of a ticket machine.",
+    "cpu"
+  ],
+  "innovations-in-computing": [
+    "Why did storing a program in memory change computing?",
+    "A machine can load a different sequence of instructions for each job. The same processor can calculate a total and later render a letter without rewiring the hardware.",
+    "Describe one task that changed when software became easy to replace.",
+    "memory"
+  ],
+  "hardware-and-memory": [
+    "Why does a fast processor sometimes sit idle?",
+    "A calculation needs its inputs. If a required value is missing from cache, the processor may wait for slower memory. A faster clock alone cannot eliminate that wait.",
+    "Explain why opening many large applications can slow down switching between them.",
+    "memory"
+  ],
+  "software-and-operating-systems": [
+    "Why do apps ask the operating system to open files?",
+    "The OS manages files, permissions and devices for many processes. A shared interface lets the same application read from different storage devices.",
+    "Trace an editor saving a document from the application to persistent storage.",
+    "files"
+  ],
+  "cli-fundamentals-and-piping": [
+    "Why does changing the order of a pipeline change the answer?",
+    "A filter discards rows. Numbering before filtering preserves the original positions. Numbering afterwards gives positions among the matches.",
+    "Predict the line numbers if only lines two and five contain WARN. Then reverse the stages.",
+    "contest"
+  ],
+  "reading-linux-manuals": [
+    "Why do flags change meaning across commands?",
+    "Each program interprets its own arguments. For example, ls -l requests a long listing while wc -l counts newline characters. Read the options for the specific tool.",
+    "In the terminal, compare man grep and man sort. Find one flag unique to each.",
+    "contest"
+  ],
+  "universal-cli-problem-solving": [
+    "Why inspect intermediate output before redirecting it?",
+    "Redirecting can replace an existing file immediately. Printing a trial result lets you catch a wrong filter or an empty match before saving.",
+    "Split a log task into input, selection, ordering and output. Test each stage.",
+    "contest"
+  ],
+  "cli-gui-api": [
+    "Can a single action use all three interfaces?",
+    "A person may click a GUI button that calls an API. A command-line tool can request the same operation. The interface changes while the underlying service stays the same.",
+    "Describe how a file upload could work in a browser and in a script.",
+    "network"
+  ],
+  "processes-timeslicing-memory": [
+    "How can two programs appear to run on one core?",
+    "The scheduler gives each runnable task short periods on the CPU. Saving a task’s state lets it resume later. A task waiting for input can yield its turn.",
+    "Compare a long job followed by a short job under two scheduling policies.",
+    "cpu"
+  ],
+  "filesystem-permissions-path": [
+    "Why can deleting a read-only file sometimes succeed?",
+    "Removing a name changes its parent directory. On a typical Unix filesystem the parent’s write and search permissions matter. Sticky directories and other rules may impose further limits.",
+    "Compare editing a file with renaming it. Which object changes in each operation?",
+    "permissions"
+  ],
+  "compilers-vs-interpreters": [
+    "Why can a program compile successfully and still fail?",
+    "Compilation checks a range of structural rules. A file that disappears before execution or a zero divisor supplied by a user can still cause failure at runtime.",
+    "Classify a missing bracket, a missing input file and an incorrect formula.",
+    "quizzes"
+  ],
+  "bits-bytes-and-overflow": [
+    "Why does an eight-bit unsigned counter wrap after 255?",
+    "Eight bits represent 256 distinct patterns, including zero. In arithmetic modulo 256, adding one to eight ones discards the carry beyond the stored width.",
+    "Predict the result of adding nine to 250 in an unsigned wrapping byte.",
+    "numbers"
+  ],
+  "number-systems-and-conversions": [
+    "Why can one hexadecimal digit replace four binary digits?",
+    "Four bits provide sixteen patterns. Each maps to one hexadecimal digit from 0 through F. Group bits from the right to keep place values aligned.",
+    "Convert 101101 into hexadecimal by grouping bits. Verify by converting to decimal.",
+    "numbers"
+  ],
+  "practice-questions": [
+    "How can you check a conversion without repeating it?",
+    "Use another representation. For example, 2A in hexadecimal is twice sixteen plus ten. Its binary form has the 32, 8 and 2 positions set. Both give 42.",
+    "Convert 73 to binary, group into hexadecimal digits and convert back.",
+    "numbers"
+  ],
+  "text-images-signatures-encryption": [
+    "Why can two equally long messages use different numbers of bytes?",
+    "UTF-8 uses one to four bytes per Unicode code point. Even a single visible symbol may be composed of several code points.",
+    "Compare the UTF-8 byte counts for A and é when é is stored as one code point.",
+    "memory"
+  ],
+  "git-workflow-and-github": [
+    "What happens if you edit a file after staging it?",
+    "The index holds the version captured by git add. A normal git commit records that staged version. Later edits remain in the working directory until staged again.",
+    "Stage version A, edit to B, then predict which version the commit should contain.",
+    "git"
+  ],
+  "github-remotes-collaboration": [
+    "Why can a teammate miss a commit that appears in your log?",
+    "A local commit moves your local branch. The shared remote reference changes after a successful push. A teammate still has to fetch that updated reference.",
+    "Draw the branch positions before a commit, after it and after a push.",
+    "git"
+  ],
+  "networks-devices-and-ip": [
+    "Why might the next destination be a router instead of the final server?",
+    "For an off-network IPv4 destination, the host usually delivers a frame to a gateway on the local link. The IP destination still identifies the remote endpoint.",
+    "Name the next hop for two machines on the same subnet and for a remote website.",
+    "network"
+  ],
+  "iterative-releases-and-shipping": [
+    "Why ship a small change independently?",
+    "If the next release fails, fewer changed behaviours need investigation. A focused release also makes it easier to write a specific check for the intended outcome.",
+    "Choose one behaviour and describe an observation that would justify rolling it back.",
+    "git"
+  ],
+  "system-logs-and-analysis": [
+    "Why preserve the unfiltered log?",
+    "A narrow filter can hide the event that triggered a later error. The original timeline lets you look before and after each failure and revise the filter.",
+    "Find a failed request and identify the evidence needed to distinguish a retry from a new failure.",
+    "contest"
+  ],
+  "five-step-tool-discovery": [
+    "Why start a new tool with a tiny example?",
+    "A predictable input makes it easier to tell whether an unexpected result came from the tool, your assumptions or the data.",
+    "Create three lines with one duplicate and predict what sorting alone will change.",
+    "contest"
+  ],
+  "python-libraries-and-ai-rules": [
+    "Why test a suggested library call separately?",
+    "A plausible function name can still be wrong for the installed version. A small example checks the arguments, result type and edge cases before integration.",
+    "Describe one ordinary and one boundary input for a function that averages values.",
+    "quizzes"
+  ],
+  "four-faces-gpu-and-coding-2": [
+    "Why can a GPU help train a model?",
+    "A matrix operation contains many similar arithmetic operations. A GPU can run many in parallel. Transfer costs and sequential work still matter for small jobs.",
+    "Compare the parallel work in processing a batch of images with the steps in a single dependency chain.",
+    "ai"
+  ],
+  "five-papers-1936-1978": [
+    "Why distinguish the order of events from clock readings?",
+    "A message must be sent before it can be received, even if the two machines disagree on the time. Causal order can be established without a shared wall clock.",
+    "Sketch a send and receive pair, then add an independent event on another machine.",
+    "network"
+  ],
+  "next-five-papers-1986-2020": [
+    "Why can context change a token’s representation?",
+    "Attention combines information from other positions with weights that depend on the current inputs. The same word can therefore carry different information in different sentences.",
+    "Compare bank in a sentence about a river and a sentence about money. Which nearby words help?",
+    "ai"
+  ],
+  "inside-the-modern-llm": [
+    "Why can a fluent answer still be mistaken?",
+    "A language model predicts likely continuations from context. A plausible continuation may include a claim that has no supporting evidence in the supplied information.",
+    "Choose one factual claim in a generated explanation and identify an independent way to check it.",
+    "ai"
+  ],
+  "attention-and-transformers": [
+    "Does “it” always have the same meaning in a sentence?",
+    "The token can begin with the same embedding and end up with different representations as it gathers context.",
+    "Compare “The trophy would not fit in the bag because it was too big” with the same sentence ending in “too small”.",
+    "quizzes"
+  ],
+  "training-and-bigrams": [
+    "Can a model write a sentence it never saw?",
+    "Yes. It can join familiar word pairs into a new sequence. The new combination may violate a longer pattern.",
+    "Count transitions out of one word before you predict the whole sentence.",
+    "quizzes"
+  ],
+  "perplexity-and-benchmarks": [
+    "Can a model get more questions right and still lose?",
+    "Yes. With negative marking, the cost of extra wrong answers can outweigh the gain from a few additional correct ones.",
+    "Predict which model should win before applying the marking rule below.",
+    "quizzes"
+  ],
+  "models-and-learning": [
+    "Would you deploy a model that gets 98% of training examples right?",
+    "Check new examples first. A high score on familiar cases can hide a large drop on future ones.",
+    "Choose a useful measure of error for a food delivery estimate.",
+    "quizzes"
+  ],
+  "learning-signals-and-agents": [
+    "If no person labels the next word, how can a model tell that its guess was wrong?",
+    "Hide the continuation of a sentence and retain the original as the target. The text supplies the answer automatically.",
+    "For every example identify who or what provides feedback.",
+    "quizzes"
+  ]
+}

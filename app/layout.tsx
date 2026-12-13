@@ -1,6 +1,8 @@
+import "@/styles/study.css";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
+import "@/styles/interior.css";
 import { getAllModules, getSearchIndex } from "@/lib/content";
 import { AppShell } from "@/components/AppShell";
 
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var theme = localStorage.getItem('snai-theme') || 'light';
+    var theme = localStorage.getItem('snai-theme') || 'dark';
     var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (isDark) {
       document.documentElement.classList.add('dark');

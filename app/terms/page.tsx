@@ -1,3 +1,4 @@
+import {Folio} from "@/components/Folio";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
@@ -17,14 +18,14 @@ export default function TermsPage() {
         Back
       </Link>
 
-      <header className="space-y-2 border-b border-border pb-6">
+      <header className="folio space-y-2 border-b border-border pb-6">
         <p className="font-mono text-xs uppercase tracking-wider text-subtle">
           Platform Guidelines
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Terms of Use
         </h1>
-      </header>
+      <Folio index={8}/></header>
 
       <div className="space-y-6 text-sm leading-relaxed text-muted">
         <section className="space-y-2">
@@ -54,9 +55,7 @@ export default function TermsPage() {
             3. Acceptable Use
           </h2>
           <p>
-            Students must sign in with their own Google or Apple account and
-            must not attempt to bypass authentication, scrape protected course
-            content for redistribution, or disrupt platform availability.
+            Use the simulated terminal for course exercises. Keep personal data and real credentials out of practice files. Avoid disrupting other students’ access.
           </p>
         </section>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {recordBatch} from "@/lib/learning";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -22,7 +23,8 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { MockExam, MockPassage, MockQuestion } from "@/lib/types";
+import { evaluateQuestion, gradeAttempt } from "@/lib/assessment";
+import { MockExam, MockPassage } from "@/lib/types";
 import {
   clearInProgressAttempt,
   CompletedAttempt,
@@ -41,35 +43,15 @@ interface MockExamRunnerProps {
 
 const optionLetters = ["A", "B", "C", "D"] as const;
 
-function normalizeTypedAnswer(val: string): string {
-  return val.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-export function evaluateQuestion(
-  q: MockQuestion,
-  rawAnswer: string | undefined
-): boolean {
-  if (rawAnswer === undefined || rawAnswer.trim() === "") return false;
-  if (q.type === "mcq" || q.type === "case-study-mcq") {
-    return Number(rawAnswer) === Number(q.correctAnswer);
-  }
-  if (q.type === "numerical") {
-    const norm = normalizeTypedAnswer(rawAnswer);
-    const accepted = (q.acceptedAnswers || [String(q.correctAnswer)]).map(
-      normalizeTypedAnswer
-    );
-    return accepted.includes(norm);
-  }
-  if (q.type === "matching") {
-    return rawAnswer === String(q.correctAnswer);
-  }
-  return false;
-}
-
 function getShuffledRightIndices(examNum: number, qNum: number): number[] {
   const arr = [0, 1, 2, 3];
-  const shift = (examNum + qNum) % 3 + 1;
-  return [...arr.slice(shift), ...arr.slice(0, shift)];
+  let seed = examNum * 131 + qNum;
+  for (let i = 3; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor(seed / 4294967296 * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 function formatDuration(seconds: number): string {
@@ -81,6 +63,7 @@ function formatDuration(seconds: number): string {
 
 export function MockExamRunner({ exam }: MockExamRunnerProps) {
   const searchParams = useSearchParams();
+  const retryNumber=Number(searchParams.get("retry"));
   const wantReview = searchParams.get("view") === "review";
 
   const [phase, setPhase] = useState<"setup" | "running" | "results">("setup");
@@ -119,6 +102,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
 
     if (inProg) {
       setAttempt(inProg);
+      setSubsetNumbers(inProg.subset ?? null);
       setMode(inProg.mode);
       setPhase("running");
     }
@@ -126,40 +110,26 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
 
   const submitExam = useCallback(
     (currAttempt: InProgressAttempt) => {
-      let score = 0;
-      let correctCount = 0;
-      let incorrectCount = 0;
-      let unattemptedCount = 0;
-
-      for (const q of exam.questions) {
-        const ans = currAttempt.answers[q.number];
-        if (ans === undefined || ans.trim() === "") {
-          unattemptedCount++;
-        } else if (evaluateQuestion(q, ans)) {
-          score += q.points;
-          correctCount++;
-        } else {
-          incorrectCount++;
-        }
-      }
-
+      const result = gradeAttempt(exam.questions, currAttempt.answers, currAttempt.subset);
       const elapsed = Math.round((Date.now() - currAttempt.startedAt) / 1000);
       const completed: CompletedAttempt = {
         attemptId: `${exam.id}-${Date.now()}`,
         examId: exam.id,
         completedAt: Date.now(),
         mode: currAttempt.mode,
-        score,
-        maxPoints: exam.maxPoints,
-        percentage: Math.round((score / exam.maxPoints) * 100),
-        correctCount,
-        incorrectCount,
-        unattemptedCount,
+        ...result,
+        subset: currAttempt.subset,
         timeTakenSeconds: elapsed,
         answers: currAttempt.answers,
         markedForReview: currAttempt.markedForReview,
       };
 
+      recordBatch(result.outcomes.flatMap(o=>{
+       if(!o.attempted)return [];
+       const q=exam.questions.find(x=>x.id===o.id)!;
+       const display=(raw:string)=>q.options?.[Number(raw)]||raw;
+       return [{id:q.id,topic:o.href.startsWith("/notes/")?"C"+o.href.split("/")[2].slice(0,2):o.title,source:exam.title,question:q.question,answer:display(currAttempt.answers[q.number]),expected:display(String(q.correctAnswer)),why:q.explanation,correct:o.correct,assisted:currAttempt.mode==="practice",href:o.href,retry:q.number>=36?"/practice?item="+q.id:"/mock-tests/"+exam.id+"?retry="+q.number}]
+      }))
       recordCompletedAttempt(completed);
       setCompletedResult(completed);
       setAttempt(null);
@@ -202,7 +172,10 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
       markedForReview: [],
       visited: [firstQ],
       currentNumber: firstQ,
+      subset: customSubset,
     };
+    setReviewFilter("all");
+    setConceptFilter("All");
     setMode(selectedMode);
     setSubsetNumbers(customSubset || null);
     setPracticeChecked({});
@@ -228,6 +201,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
   }
 
   function setAnswer(qNum: number, val: string) {
+    setPracticeChecked(prev => ({ ...prev, [qNum]: false }));
     updateAttempt((prev) => ({
       ...prev,
       answers: { ...prev.answers, [qNum]: val },
@@ -266,7 +240,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
   // ============================================================
   if (phase === "setup") {
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">{exam.questions.some(q=>q.number===retryNumber)&&<button className="study-primary" onClick={()=>startNewExam("exam",[retryNumber])}>Retry question {retryNumber} only</button>}
         <Link
           href="/playground?tab=mock-tests"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground"
@@ -285,19 +259,20 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
               {exam.title}
             </h1>
             <p className="text-sm text-muted">{exam.subtitle}</p>
+            <p className="text-xs text-muted">Includes spaced review from the theory quizzes. Attempts stay in this browser.</p>
           </div>
 
           <div className="grid gap-3 text-xs sm:grid-cols-3">
             <div className="rounded-lg border border-border bg-background p-3">
               <p className="text-subtle">Blueprint</p>
               <p className="mt-1 font-mono text-sm font-semibold text-foreground">
-                35 Questions (A–E)
+                {exam.totalQuestions} Questions
               </p>
             </div>
             <div className="rounded-lg border border-border bg-background p-3">
               <p className="text-subtle">Maximum Score</p>
               <p className="mt-1 font-mono text-sm font-semibold text-foreground">
-                124 Points
+                {exam.maxPoints} Points
               </p>
             </div>
             <div className="rounded-lg border border-border bg-background p-3">
@@ -361,10 +336,10 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-foreground">
-                    Practice Timer (Optional)
+                    Exam timer (optional)
                   </p>
                   <p className="text-xs text-subtle">
-                    Configurable practice setting; auto-submits when time expires.
+                    Your answers are submitted when time runs out.
                   </p>
                 </div>
                 <label className="inline-flex items-center gap-2 text-xs text-foreground">
@@ -424,10 +399,11 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
 
     const incorrectNumbers: number[] = [];
 
-    for (const q of exam.questions) {
+    const reviewed = exam.questions.filter(q => !completedResult.subset || completedResult.subset.includes(q.number));
+    for (const q of reviewed) {
       const ans = completedResult.answers[q.number];
       const ok = evaluateQuestion(q, ans);
-      if (!ok) incorrectNumbers.push(q.number);
+      if (!ok && ans?.trim()) incorrectNumbers.push(q.number);
 
       if (!byConcept[q.primaryConcept]) {
         byConcept[q.primaryConcept] = {
@@ -478,7 +454,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
         ? Math.round((completedResult.correctCount / attempted) * 100)
         : 0;
 
-    const filteredReview = exam.questions.filter((q) => {
+    const filteredReview = reviewed.filter((q) => {
       const ans = completedResult.answers[q.number];
       const isUnattempted = ans === undefined || ans.trim() === "";
       const isOk = !isUnattempted && evaluateQuestion(q, ans);
@@ -505,6 +481,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
           </Link>
 
           <div className="flex flex-wrap gap-2">
+            <Link className="rounded-lg bg-foreground px-4 py-2 text-sm text-background" href="/revision">My revision plan →</Link>
             {incorrectNumbers.length > 0 && (
               <button
                 type="button"
@@ -546,10 +523,10 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
 
           <div>
             <p className="text-xs text-muted">Question Breakdown</p>
-            <p className="mt-1 text-sm text-emerald-400">
+            <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-400">
               {completedResult.correctCount} Correct
             </p>
-            <p className="text-sm text-rose-400">
+            <p className="text-sm text-rose-700 dark:text-rose-400">
               {completedResult.incorrectCount} Incorrect
             </p>
             <p className="text-sm text-subtle">
@@ -622,7 +599,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                 Revise Weak Concepts
               </h2>
               {weakest.length === 0 ? (
-                <p className="mt-2 text-sm text-emerald-400">
+                <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
                   100% across all tested concepts in this attempt.
                 </p>
               ) : (
@@ -635,7 +612,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     >
                       <span>
                         <strong className="text-foreground">{w.name}</strong>{" "}
-                        <span className="text-rose-400">({w.pct}%)</span>
+                        <span className="text-rose-700 dark:text-rose-400">({w.pct}%)</span>
                       </span>
                       <span className="text-accent">Revise notes →</span>
                     </Link>
@@ -652,7 +629,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                 {strongest.map((s) => (
                   <span
                     key={s.name}
-                    className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-400"
+                    className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-700 dark:text-emerald-400"
                   >
                     {s.name} ({s.pct}%)
                   </span>
@@ -696,7 +673,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                 value={conceptFilter}
                 onChange={(e) => setConceptFilter(e.target.value)}
                 aria-label="Filter review by concept"
-                className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-foreground"
+                className="w-full min-w-0 rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-foreground"
               >
                 <option value="All">All Concepts</option>
                 {conceptEntries.map((c) => (
@@ -736,10 +713,10 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                       className={cn(
                         "inline-flex items-center gap-1 font-mono text-xs font-semibold",
                         isOk
-                          ? "text-emerald-400"
+                          ? "text-emerald-700 dark:text-emerald-400"
                           : isUnattempted
                           ? "text-subtle"
-                          : "text-rose-400"
+                          : "text-rose-700 dark:text-rose-400"
                       )}
                     >
                       {isOk ? (
@@ -755,16 +732,19 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     {q.question}
                   </p>
 
-                  <div className="grid gap-2 rounded-lg border border-border bg-background p-3 font-mono text-xs sm:grid-cols-2">
+                  {q.codeBlock && <pre className="overflow-auto rounded-lg bg-background p-3 text-xs">{q.codeBlock}</pre>}
+                  {q.passageId && <details className="text-sm"><summary>Read case again</summary>
+                    <p>{passageMap[q.passageId]?.content}</p><pre className="overflow-auto text-xs">{passageMap[q.passageId]?.codeBlock}</pre></details>}
+                  <div hidden={!!q.pairs} className={q.pairs ? "hidden" : "grid gap-2 rounded-lg border border-border bg-background p-3 font-mono text-xs sm:grid-cols-2"}>
                     <div>
                       <span className="text-subtle">Your Answer: </span>
                       <span
                         className={
                           isOk
-                            ? "text-emerald-400"
+                            ? "text-emerald-700 dark:text-emerald-400"
                             : isUnattempted
                             ? "text-subtle"
-                            : "text-rose-400"
+                            : "text-rose-700 dark:text-rose-400"
                         }
                       >
                         {isUnattempted
@@ -778,7 +758,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     </div>
                     <div>
                       <span className="text-subtle">Correct Answer: </span>
-                      <span className="text-emerald-400">
+                      <span className="text-emerald-700 dark:text-emerald-400">
                         {q.options
                           ? `${optionLetters[Number(q.correctAnswer)]} — ${
                               q.options[Number(q.correctAnswer)]
@@ -788,8 +768,14 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     </div>
                   </div>
 
+                  {q.pairs && <ul className="space-y-1 text-sm">{q.pairs.map((pair,i) => {
+                    const choice = studentAns?.split(",")[i]?.split(":")[1];
+                    return <li key={pair.left}>{pair.left} → {choice ? q.pairs?.[Number(choice)]?.right : "Skipped"} · {choice === String(i) ? "Correct" : "Expected " + pair.right}</li>
+                  })}</ul>}
                   <div className="space-y-1.5 text-xs leading-relaxed text-muted">
                     <p>
+                      {!isOk && !isUnattempted && q.incorrectOptionExplanations?.[Number(studentAns)] &&
+                        <span className="mb-2 block font-medium text-foreground">{q.incorrectOptionExplanations[Number(studentAns)]}</span>}
                       <strong className="text-foreground">Explanation: </strong>
                       {q.explanation}
                     </p>
@@ -842,7 +828,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
             {isPractice ? "Practice Mode" : "Real Exam Mode"}
           </span>
           <span className="font-mono text-xs text-foreground">
-            Q{currentQ.number} / {exam.totalQuestions}
+            Q{currentIdx + 1} / {visibleNumbers.length}
           </span>
           <span className="rounded border border-accent/30 bg-accent-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
             {currentQ.points} pts
@@ -855,7 +841,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold",
                 remainingSec < 300
-                  ? "border-rose-500/40 bg-rose-500/10 text-rose-400"
+                  ? "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                   : "border-border bg-background text-foreground"
               )}
             >
@@ -1057,7 +1043,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     if (currentAnswer) {
                       for (const part of currentAnswer.split(",")) {
                         const [l, r] = part.split(":");
-                        if (l !== undefined && r !== undefined) {
+                        if (l !== undefined && r !== undefined && r !== "") {
                           currentMap[Number(l)] = Number(r);
                         }
                       }
@@ -1095,7 +1081,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                             setAnswer(currentQ.number, serialized);
                           }}
                           aria-label={`Match for ${pair.left}`}
-                          className="rounded-md border border-border bg-surface px-2.5 py-2 text-xs text-foreground"
+                          className="w-full min-w-0 rounded-md border border-border bg-surface px-2.5 py-2 text-xs text-foreground"
                         >
                           <option value="" disabled>
                             Select matching item...
@@ -1164,7 +1150,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                       <p
                         className={cn(
                           "font-semibold",
-                          isCurrentCorrect ? "text-emerald-400" : "text-rose-400"
+                          isCurrentCorrect ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"
                         )}
                       >
                         {isCurrentCorrect
@@ -1280,7 +1266,7 @@ export function MockExamRunner({ exam }: MockExamRunnerProps) {
                     isAns && isRev
                       ? "border-amber-500 bg-emerald-500/20 text-emerald-300"
                       : isAns
-                      ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
+                      ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                       : isRev
                       ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
                       : isVis

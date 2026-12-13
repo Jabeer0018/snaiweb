@@ -1,0 +1,8 @@
+{
+  "slug": "20-machine-learning",
+  "title": "C20 — Machine Learning",
+  "description": "Define a prediction task, take a gradient step and spot overfitting on unseen examples. Compare four learning methods, trace a reward loop and follow a prompt through latent diffusion.",
+  "order": 20,
+  "source": "Machine Learning- Presentation.pdf · Machine Learning Part 2 - Presentation.pdf",
+  "addedAt": "2026-12-13"
+}

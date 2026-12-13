@@ -87,12 +87,12 @@ export function toggleTopicCompleted(id: string): boolean {
 export type ThemePreference = "dark" | "light" | "system";
 
 export function getStoredTheme(): ThemePreference {
-  if (typeof window === "undefined") return "light";
+  if (typeof window === "undefined") return "dark";
   const stored = window.localStorage.getItem(THEME_KEY);
   if (stored === "light" || stored === "dark" || stored === "system") {
     return stored;
   }
-  return "light";
+  return "dark";
 }
 
 export function applyThemePreference(pref: ThemePreference) {

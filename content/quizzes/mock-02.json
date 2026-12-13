@@ -2,16 +2,16 @@
   "id": "mock-02",
   "number": 2,
   "title": "Mock Test 02",
-  "subtitle": "Exam Readiness: Permissions, Encoding & Processes",
-  "difficultyLabel": "Foundational\u2013Intermediate",
-  "totalQuestions": 35,
-  "maxPoints": 124,
-  "recommendedMinutes": 65,
+  "subtitle": "Interfaces and system software · Mixed practice",
+  "difficultyLabel": "Foundational–Intermediate",
+  "totalQuestions": 40,
+  "maxPoints": 144,
+  "recommendedMinutes": 75,
   "passages": [
     {
       "id": "mock-02-cs1",
       "title": "Case Study 1: University Computing Lab Infrastructure",
-      "content": "The University Computing Lab Infrastructure (Node #02) runs GNU/Linux on an embedded ARM board with `128 KiB` of RAM and a read-only flash boot partition. It captures `360 \u00d7 240` 8-bit RGB status snapshots, logs ASCII sensor tags (`'A' = 65`), and transmits JSON payloads over HTTPS to a central campus server. Inside the lab room, `14` terminals connect to a managed Switch (using MAC addresses), which links to a Router (using IPv4 `192.168.2.1`).",
+      "content": "The University Computing Lab Infrastructure (Node #02) runs GNU/Linux on an embedded ARM board with `128 KiB` of RAM and a read-only flash boot partition. It captures `360 × 240` RGB with 8 bits per channel status snapshots, logs ASCII sensor tags (`'A' = 65`), and transmits JSON payloads over HTTPS to a central campus server. Inside the lab room, `14` terminals connect to a managed Switch (using MAC addresses), which links to a Router (using IPv4 `192.168.2.1`).",
       "tables": [
         {
           "caption": "Node #02 Specifications",
@@ -28,7 +28,7 @@
             ],
             [
               "Snapshot",
-              "360 \u00d7 240 RGB",
+              "360 × 240 RGB",
               "3 bytes per pixel (uncompressed)"
             ],
             [
@@ -89,109 +89,369 @@
   ],
   "questions": [
     {
-      "id": "mock-02-q01",
-      "testId": "mock-02",
-      "number": 1,
-      "type": "mcq",
-      "primaryConcept": "Linux Permissions",
-      "secondaryConcepts": [
-        "Directory Traversal",
-        "Terminal Commands"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "In project `labsvc_02/`, the folder `secure/` has octal mode `550` and contains `report.txt` with mode `640`. User `dev2` (the owner) runs `rm labsvc_02/secure/report.txt` from the parent directory. What happens and why?",
-      "codeBlock": "ls -ld labsvc_02/secure\ndr-xr-xr-x  dev2  staff  secure\nls -l labsvc_02/secure/report.txt\n-rw-r--r--  dev2  staff  report.txt",
+      "question": "How do teams collaborate safely on GitHub without breaking `main`?",
       "options": [
-        "It succeeds because the owner always has implicit write permission on every file they own.",
-        "It succeeds because `report.txt` has read/write bits enabled for the owner.",
-        "It fails with `Is a directory` unless `rm -r` is passed.",
-        "It fails with Permission denied because deleting a file requires write (`w`) permission on the parent directory `secure/`, not just on `report.txt`."
+        "They delete `.git` before pushing.",
+        "They run `kill -9` on `main`.",
+        "They email `.zip` files to each other.",
+        "They create a feature branch, push, and open a Pull Request (PR) for review before merging into `main`."
       ],
       "correctAnswer": 3,
-      "explanation": "Removing a file modifies the directory entry list inside `secure/`. Because `secure/` has mode `550` (no write bit `2` for owner), `rm` fails with Permission denied regardless of `report.txt`'s permissions.",
-      "incorrectOptionExplanations": [
-        "Owner cannot bypass missing directory write permission without changing directory permissions via `chmod`.",
-        "File permissions control reading/writing file contents, not unlinking entries from a read-only directory.",
-        "`report.txt` is a regular file, so `Is a directory` does not apply.",
-        "Correct explanation."
-      ],
+      "explanation": "Feature branches + Pull Requests allow code review, feedback, and approval before merging to `main`.",
+      "primaryConcept": "Version Control System (Git)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-08-q06",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+        "title": "C09 — Version Control System (Git)",
+        "href": "/notes/09-git-github"
       },
-      "sourceRef": "C06 \u2014 OS & the Filesystem"
-    },
-    {
-      "id": "mock-02-q02",
-      "testId": "mock-02",
-      "number": 2,
-      "type": "mcq",
-      "primaryConcept": "Git & GitHub",
-      "secondaryConcepts": [
-        "Output Redirection",
-        "CLI"
-      ],
       "difficulty": "Intermediate",
+      "number": 1,
+      "id": "mock-02-q01",
       "points": 4,
-      "question": "Inside an initialized Git repo for `labsvc_02`, a student runs the sequence below. How many commits exist and what is inside `notes.txt` after the final command?",
-      "codeBlock": "echo \"v1\" > notes.txt\ngit add notes.txt\ngit commit -m \"Init labsvc_02\"\necho \"v2\" > notes.txt\ngit status --short",
-      "options": [
-        "2 commits exist; `notes.txt` contains `v1` followed by `v2`.",
-        "1 commit exists; `notes.txt` contains only `v2`, and `notes.txt` is shown as Modified (unstaged) in `git status`.",
-        "1 commit exists; `notes.txt` contains `v1`, because `>` cannot overwrite committed files.",
-        "0 commits exist because `git add .` was not used."
-      ],
-      "correctAnswer": 1,
-      "explanation": "Only one `git commit` ran. The second `echo \"v2\" > notes.txt` uses single `>` (overwrite) in the working directory without `git add` or `git commit`, leaving `notes.txt` modified and unstaged.",
-      "incorrectOptionExplanations": [
-        "Single `>` overwrites rather than appends, and no second commit was executed.",
-        "Correct explanation.",
-        "Shell redirection `>` modifies the working tree file freely regardless of Git commits.",
-        "`git add notes.txt` staged the file properly for the first commit."
-      ],
-      "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
-        "href": "/notes/09-git-github/git-workflow-and-github"
-      },
-      "sourceRef": "C09 \u2014 Git & GitHub Collaboration"
+      "testId": "mock-02",
+      "type": "mcq"
     },
     {
-      "id": "mock-02-q03",
-      "testId": "mock-02",
-      "number": 3,
-      "type": "mcq",
-      "primaryConcept": "Hardware & Memory",
-      "secondaryConcepts": [
-        "AI Parallelism"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "A research team trains an image classifier for `labsvc_02` on a system with a 4-core CPU and an SSD, but training takes hours. Switching to a GPU cuts training time dramatically. Which architectural property explains this speedup?",
+      "question": "In `top` and `htop`, which key exits the live process monitor back to the shell prompt?",
       "options": [
-        "GPUs have 4 ultra-fast sequential cores optimised for branching `if/else` logic.",
-        "GPUs have higher-capacity non-volatile flash storage than SSDs.",
-        "GPUs contain thousands of smaller cores designed to execute massive matrix/pixel operations in parallel.",
-        "GPUs bypass the operating system and compile Python directly to SSD sectors."
+        "`q`",
+        "`exit`",
+        "`Ctrl+Z`",
+        "`rm`"
+      ],
+      "correctAnswer": 0,
+      "explanation": "Pressing `q` quits `top` and `htop` cleanly.",
+      "primaryConcept": "The OS & Process Management",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-03-q14",
+      "noteRef": {
+        "title": "C05 — The OS & Process Management",
+        "href": "/notes/05-os-process-management"
+      },
+      "difficulty": "Advanced",
+      "number": 2,
+      "id": "mock-02-q02",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Who pioneered the idea of translating human-readable code into machine code?",
+      "options": [
+        "Leslie Lamport",
+        "Claude Shannon",
+        "Grace Hopper",
+        "Linus Torvalds"
       ],
       "correctAnswer": 2,
-      "explanation": "Deep neural network training relies on massive parallel numerical calculations\u2014matching GPU architecture (thousands of parallel cores) rather than CPU architecture (few fast sequential cores).",
-      "incorrectOptionExplanations": [
-        "Having few fast sequential cores describes a CPU, not a GPU.",
-        "GPUs do not serve as non-volatile secondary storage.",
-        "Correct explanation.",
-        "GPUs do not compile Python to SSD sectors or bypass OS device drivers."
-      ],
+      "explanation": "Grace Hopper invented the concept of translating English-like code into machine code.",
+      "primaryConcept": "How Software Works",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-05-q02",
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
-        "href": "/notes/02-hardware-software/hardware-and-memory"
+        "title": "C07 — How Software Works",
+        "href": "/notes/07-how-software-works"
       },
-      "sourceRef": "C02 \u2014 Hardware & Software / C14"
+      "difficulty": "Foundational",
+      "number": 3,
+      "id": "mock-02-q03",
+      "points": 2,
+      "testId": "mock-02",
+      "type": "mcq"
     },
     {
-      "id": "mock-02-q04",
-      "testId": "mock-02",
+      "question": "When you run `curl http://api.open-notify.org/iss-now.json`, why is no GUI involved?",
+      "options": [
+        "Because HTTP cannot transmit text.",
+        "Because APIs let one program request services/data (like JSON) from another without graphical screens or buttons.",
+        "Because `curl` crashes the window manager.",
+        "Because JSON can only be read by the Kernel."
+      ],
+      "correctAnswer": 1,
+      "explanation": "APIs exchange structured requests and responses (such as JSON) directly between programs without a GUI.",
+      "primaryConcept": "Interfaces (CLI, GUI, API)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q09",
+      "noteRef": {
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
+      },
+      "difficulty": "Intermediate",
       "number": 4,
+      "id": "mock-02-q04",
+      "points": 2,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Why does Application Software depend on System Software?",
+      "options": [
+        "Application software cannot directly access hardware; it relies on system software (the OS/drivers) to mediate.",
+        "Application software is written in binary while system software is written in HTML.",
+        "System software only runs when Chrome is closed.",
+        "Application software is stored in volatile RAM permanently."
+      ],
+      "correctAnswer": 0,
+      "explanation": "System software manages hardware and provides the platform for application software to run.",
+      "primaryConcept": "Hardware & Software",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q15",
+      "noteRef": {
+        "title": "C02 — Hardware & Software",
+        "href": "/notes/02-hardware-software"
+      },
+      "difficulty": "Advanced",
+      "number": 5,
+      "id": "mock-02-q05",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Why did the lecture highlight `htop` when motivating the need for GUIs?",
+      "options": [
+        "To prove that GUIs are slower than CLIs.",
+        "To ask how an average user would operate a computer if every action required memorising terminal commands.",
+        "To demonstrate JSON responses from an API.",
+        "To show that `htop` is a web browser."
+      ],
+      "correctAnswer": 1,
+      "explanation": "CLI requires memorising commands and small mistakes cause errors—motivating visual GUIs for everyday users.",
+      "primaryConcept": "Interfaces (CLI, GUI, API)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q16",
+      "noteRef": {
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
+      },
+      "difficulty": "Advanced",
+      "number": 6,
+      "id": "mock-02-q06",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Which OS is open-source and widely used on laptops, servers, cloud systems, and supercomputers?",
+      "options": [
+        "Microsoft Windows",
+        "macOS",
+        "GNU/Linux",
+        "iOS"
+      ],
+      "correctAnswer": 2,
+      "explanation": "GNU/Linux is open-source and powers laptops, servers, cloud infrastructure, and supercomputers.",
+      "primaryConcept": "Hardware & Software",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q03",
+      "noteRef": {
+        "title": "C02 — Hardware & Software",
+        "href": "/notes/02-hardware-software"
+      },
+      "difficulty": "Foundational",
+      "number": 7,
+      "id": "mock-02-q07",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Which of these is NOT one of the four qualities of a good GUI listed in C04?",
+      "options": [
+        "Hides complexity",
+        "Speaks the user's language and gives feedback",
+        "Makes the right action obvious",
+        "Forces users to memorise terminal flags"
+      ],
+      "correctAnswer": 3,
+      "explanation": "Forcing memorisation of commands is a limitation of CLI, not a quality of a good GUI.",
+      "primaryConcept": "Interfaces (CLI, GUI, API)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q11",
+      "noteRef": {
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
+      },
+      "difficulty": "Intermediate",
+      "number": 8,
+      "id": "mock-02-q08",
+      "points": 2,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "What did Claude Shannon (1948) contribute to the foundations of computing and AI?",
+      "options": [
+        "Representing messages digitally as sequences of bits (0s and 1s)",
+        "The Transformer architecture",
+        "The first physical GPU",
+        "The 175B-parameter GPT-3 model"
+      ],
+      "correctAnswer": 0,
+      "explanation": "Shannon (1948) showed how information can be represented digitally using bits.",
+      "primaryConcept": "Five Foundational Papers (1936–1978)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-10-q02",
+      "noteRef": {
+        "title": "C15 — Five Foundational Papers (1936–1978)",
+        "href": "/notes/15-five-foundational-papers"
+      },
+      "difficulty": "Foundational",
+      "number": 9,
+      "id": "mock-02-q09",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Convert `1011₂` to decimal.",
+      "options": [
+        "10",
+        "13",
+        "11",
+        "9"
+      ],
+      "correctAnswer": 2,
+      "explanation": "`1×8 + 0×4 + 1×2 + 1×1 = 11`.",
+      "primaryConcept": "Number Systems & Data Encoding",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-06-q04",
+      "noteRef": {
+        "title": "C08 — Number Systems & Data Encoding",
+        "href": "/notes/08-number-systems-encoding"
+      },
+      "difficulty": "Foundational",
+      "number": 10,
+      "id": "mock-02-q10",
+      "points": 2,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "In the Windows vs macOS vs Linux comparison, which OS is described as 'Minimal customisation, controlled by Apple, high security'?",
+      "options": [
+        "macOS",
+        "Android",
+        "Windows",
+        "Linux"
+      ],
+      "correctAnswer": 0,
+      "explanation": "macOS has minimal customisation controlled by Apple, high security, and targets professionals/creatives.",
+      "primaryConcept": "Hardware & Software",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q08",
+      "noteRef": {
+        "title": "C02 — Hardware & Software",
+        "href": "/notes/02-hardware-software"
+      },
+      "difficulty": "Intermediate",
+      "number": 11,
+      "id": "mock-02-q11",
+      "points": 6,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "In the CPU vs GPU analogy, what is a CPU vs a GPU?",
+      "options": [
+        "CPU = sports car (4–8 fast sequential cores); GPU = massive fleet of buses (thousands of parallel cores)",
+        "GPU = hard disk",
+        "CPU = fleet of buses; GPU = sports car",
+        "Both are identical"
+      ],
+      "correctAnswer": 0,
+      "explanation": "CPUs execute sequentially with a few fast cores; GPUs execute thousands of operations in parallel.",
+      "primaryConcept": "What Is AI?",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-09-q05",
+      "noteRef": {
+        "title": "C14 — What Is AI?",
+        "href": "/notes/14-what-is-ai"
+      },
+      "difficulty": "Foundational",
+      "number": 12,
+      "id": "mock-02-q12",
+      "points": 6,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Match each system layer to how it reports errors: Shell, Applications, APIs, Kernel.",
+      "options": [
+        "Only the GUI can report errors.",
+        "Shell = HTTP codes, Applications = command errors, APIs = system failures, Kernel = pop-ups",
+        "Shell = command errors, Applications = crashes/pop-ups, APIs = status codes, Kernel = system-level failures",
+        "All four layers print `zsh: command not found`."
+      ],
+      "correctAnswer": 2,
+      "explanation": "Each layer communicates errors differently: Shell (command errors), Apps (crashes/pop-ups), APIs (HTTP status codes), Kernel (system-level failures).",
+      "primaryConcept": "Interfaces (CLI, GUI, API)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q12",
+      "noteRef": {
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
+      },
+      "difficulty": "Advanced",
+      "number": 13,
+      "id": "mock-02-q13",
+      "points": 2,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "Why is Base64 or ASCII encoding NOT encryption?",
+      "options": [
+        "Encoding only works on numbers, not text.",
+        "Encoding requires a GPU.",
+        "Encryption is slower than `gzip`.",
+        "Encoding uses a known, public rule so anyone can read it; encryption protects data using a secret key."
+      ],
+      "correctAnswer": 3,
+      "explanation": "Encoding represents data with a public rule; encryption hides/protects data with a secret key.",
+      "primaryConcept": "Number Systems & Data Encoding",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-07-q11",
+      "noteRef": {
+        "title": "C08 — Number Systems & Data Encoding",
+        "href": "/notes/08-number-systems-encoding"
+      },
+      "difficulty": "Advanced",
+      "number": 14,
+      "id": "mock-02-q14",
+      "points": 6,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "question": "In the technical API flow, what is the correct sequence?",
+      "options": [
+        "Database -> Shell -> Kernel -> Client",
+        "Server -> Browser -> Keyboard -> API Request",
+        "GUI -> Compiler -> API Response -> Client",
+        "Client Application -> API Request -> Server/Database -> API Response -> Client"
+      ],
+      "correctAnswer": 3,
+      "explanation": "Client Application sends an API Request to Server/Database, which returns an API Response back to the Client.",
+      "primaryConcept": "Interfaces (CLI, GUI, API)",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-02-q14",
+      "noteRef": {
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
+      },
+      "difficulty": "Advanced",
+      "number": 15,
+      "id": "mock-02-q15",
+      "points": 4,
+      "testId": "mock-02",
+      "type": "mcq"
+    },
+    {
+      "id": "mock-02-q16",
+      "testId": "mock-02",
+      "number": 16,
       "type": "mcq",
       "primaryConcept": "Terminal & CLI",
       "secondaryConcepts": [
@@ -201,479 +461,80 @@
       "points": 2,
       "question": "In `labsvc_02/`, `log.txt` initially holds `START`. A script runs `echo \"MID\" >> log.txt`, then `echo \"END\" > log.txt`, and finally `cat log.txt`. What is printed?",
       "options": [
-        "`END`",
         "`START\\nEND`",
-        "`START\\nMID\\nEND`",
-        "`MID\\nEND`"
+        "`END`",
+        "`MID\\nEND`",
+        "`START\\nMID\\nEND`"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "`>>` appends `MID` (`START\\nMID`), but the final `echo \"END\" > log.txt` uses single `>`, which overwrites the entire file with `END`.",
       "incorrectOptionExplanations": [
-        "Correct explanation.",
         "`>` replaces the entire file rather than keeping `START`.",
-        "Single `>` on the second echo erases prior content.",
-        "Single `>` overwrites `START` and `MID`."
+        "Correct explanation.",
+        "Single `>` overwrites `START` and `MID`.",
+        "Single `>` on the second echo erases prior content."
       ],
       "noteRef": {
-        "title": "C03 \u2014 Terminal & CLI",
+        "title": "C03 — Terminal & CLI",
         "href": "/notes/03-terminal-cli/cli-fundamentals-and-piping"
       },
-      "sourceRef": "C03 \u2014 Terminal & CLI Commands"
+      "sourceRef": "C03 — Terminal & CLI Commands"
     },
     {
-      "id": "mock-02-q05",
-      "testId": "mock-02",
-      "number": 5,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "ASCII",
-        "Bits & Bytes"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "In `labsvc_02`, uppercase ASCII character `'C'` has decimal code `67`. If a developer flips bit 5 (adds `32`) to store lowercase `'c'` in 1 byte, what is its decimal code and how many bits remain unused if standard ASCII only needs 7 bits?",
+      "question": "What are the numeric values of Read (`r`), Write (`w`), and Execute (`x`)?",
       "options": [
-        "Decimal `35`; 2 padding bits",
-        "Decimal `100`; 0 padding bits",
-        "Decimal `99`; 4 padding bits",
-        "Decimal `99`; 1 padding bit in an 8-bit byte"
-      ],
-      "correctAnswer": 3,
-      "explanation": "In ASCII, `lowercase = uppercase + 32`: `67 + 32 = 99`. Standard ASCII uses 7 bits, so storing it in 1 byte (8 bits) leaves 1 padding bit.",
-      "incorrectOptionExplanations": [
-        "Subtracting 32 moves away from lowercase codes.",
-        "Adding 33 gives the wrong letter.",
-        "1 byte is 8 bits, so 8 - 7 = 1 padding bit, not 4.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Number Systems & Data Encoding"
-    },
-    {
-      "id": "mock-02-q06",
-      "testId": "mock-02",
-      "number": 6,
-      "type": "mcq",
-      "primaryConcept": "OS & Process Management",
-      "secondaryConcepts": [
-        "Signals",
-        "Resource Contention"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "Process `3134` (`python3 worker_2.py`) is consuming 99% CPU on a single-core VM. An admin runs `kill 3134` and waits, but the process catches `SIGTERM` and keeps running. What happens to other apps on the VM, and which command forces immediate termination?",
-      "options": [
-        "The VM freezes permanently; run `rm -f {pid}`.",
-        "Other apps continue running slowly via OS timeslicing; run `kill -9 {pid}` to send `SIGKILL (9)`.",
-        "Other apps crash due to shared RAM; run `ps aux` to terminate it.",
-        "The OS automatically reboots after 30 ms; run `htop`."
-      ],
-      "correctAnswer": 1,
-      "explanation": "OS timeslicing keeps other processes scheduled (slower, no crash), and isolated RAM protects them. When `SIGTERM (15)` is ignored, `kill -9 <PID>` sends `SIGKILL (9)` to force immediate exit.",
-      "incorrectOptionExplanations": [
-        "`rm` deletes files, not processes, and timeslicing prevents a total OS crash.",
-        "Correct explanation.",
-        "Processes have isolated RAM spaces; `ps aux` only lists processes.",
-        "Timeslicing does not reboot the OS."
-      ],
-      "noteRef": {
-        "title": "C05 \u2014 OS & Process Management",
-        "href": "/notes/05-os-process-management/processes-timeslicing-memory"
-      },
-      "sourceRef": "C05 \u2014 The OS & Process Management"
-    },
-    {
-      "id": "mock-02-q07",
-      "testId": "mock-02",
-      "number": 7,
-      "type": "mcq",
-      "primaryConcept": "Compilation & Execution",
-      "secondaryConcepts": [
-        "Permissions",
-        "Paths"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "A student writes a Bash script `deploy_2.sh` starting with `#!/bin/bash`, sets `chmod 644 deploy_2.sh`, and runs `./deploy_2.sh`. What is the outcome?",
-      "options": [
-        "It fails because relative path `./` cannot be used with a shebang.",
-        "It executes successfully because the shebang line overrides file permissions.",
-        "It fails with `Permission denied` because `644` (`rw-r--r--`) lacks the execute (`x`) bit.",
-        "It compiles `deploy_{t}.sh` into `a.out` first."
-      ],
-      "correctAnswer": 2,
-      "explanation": "A script needs BOTH a valid interpreter/shebang AND execute permission (`x`). Mode `644` has no `x` bit, so `./deploy` fails with Permission denied until `chmod +x` (or `755`) is applied.",
-      "incorrectOptionExplanations": [
-        "Relative paths like `./script.sh` work normally once execute permission is set.",
-        "A shebang never bypasses OS execute permissions.",
-        "Correct explanation.",
-        "Bash is interpreted, not compiled into `a.out`."
-      ],
-      "noteRef": {
-        "title": "C07 \u2014 Compilers vs Interpreters",
-        "href": "/notes/07-how-software-works/compilers-vs-interpreters"
-      },
-      "sourceRef": "C07 \u2014 How Software Works / C06"
-    },
-    {
-      "id": "mock-02-q08",
-      "testId": "mock-02",
-      "number": 8,
-      "type": "mcq",
-      "primaryConcept": "Interfaces",
-      "secondaryConcepts": [
-        "Networking"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "An automated script for `labsvc_02` runs `curl http://localhost:8020/status` and receives `{\"ok\": true}`. Which interface is being used between the script and the service?",
-      "options": [
-        "Desktop Metaphor",
-        "Hardware Interrupt Bus",
-        "GUI (Graphical User Interface)",
-        "API (Application Programming Interface)"
-      ],
-      "correctAnswer": 3,
-      "explanation": "Program-to-program request/response communication returning structured JSON without screens or buttons uses an API.",
-      "incorrectOptionExplanations": [
-        "Desktop Metaphor describes GUI design (files as paper, folders, trash can).",
-        "HTTP requests over `curl` operate at the software API layer.",
-        "No visual windows, icons, or buttons are involved.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C04 \u2014 Interfaces (CLI, GUI, API)",
-        "href": "/notes/04-interfaces/cli-gui-api"
-      },
-      "sourceRef": "C04 \u2014 Interfaces (CLI, GUI, API)"
-    },
-    {
-      "id": "mock-02-q09",
-      "testId": "mock-02",
-      "number": 9,
-      "type": "mcq",
-      "primaryConcept": "Linux Permissions & PATH",
-      "secondaryConcepts": [
-        "Terminal & CLI"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "On `labsvc_02`, `PATH` is set to `/usr/local/bin:/usr/bin:/bin`. A custom tool `scan` exists in BOTH `/usr/local/bin/scan` and `/bin/scan`. When the user types `scan`, which binary runs and what does `which scan` print?",
-      "options": [
-        "`/usr/local/bin/scan`, because the shell searches `PATH` from left to right and stops at the first match.",
-        "Both run simultaneously via timeslicing.",
-        "`which scan` fails because duplicate names are forbidden in `PATH`.",
-        "`/bin/scan`, because `/bin` is the system root."
+        "r=4, w=2, x=1",
+        "r=2, w=4, x=1",
+        "r=1, w=2, x=4",
+        "r=4, w=1, x=2"
       ],
       "correctAnswer": 0,
-      "explanation": "The shell searches colon-separated `PATH` directories from left to right and executes the first matching executable (`/usr/local/bin/scan`).",
-      "incorrectOptionExplanations": [
-        "Correct explanation.",
-        "Only one executable is invoked.",
-        "Duplicate names in different `PATH` folders are valid; the leftmost wins.",
-        "`PATH` is searched left-to-right, not right-to-left."
-      ],
+      "explanation": "Read = 4, Write = 2, Execute = 1 (add them per category: Owner, Group, Others).",
+      "primaryConcept": "The OS & the Filesystem",
+      "secondaryConcepts": [],
+      "sourceRef": "quiz-04-q02",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+        "title": "C06 — The OS & the Filesystem",
+        "href": "/notes/06-os-filesystem"
       },
-      "sourceRef": "C06 \u2014 The OS & the Filesystem"
-    },
-    {
-      "id": "mock-02-q10",
-      "testId": "mock-02",
-      "number": 10,
-      "type": "mcq",
-      "primaryConcept": "Git & GitHub",
-      "secondaryConcepts": [
-        "Collaboration"
-      ],
       "difficulty": "Foundational",
-      "points": 2,
-      "question": "Developer `dev2` already cloned `https://github.com/NST/labsvc_02.git` yesterday and has local commits. Today, a teammate pushed new commits to `main`. Which command fetches and integrates the teammate's updates into the existing local folder?",
-      "options": [
-        "`git clone https://github.com/NST/{svc}.git`",
-        "`git pull`",
-        "`git init`",
-        "`git remote -v`"
-      ],
-      "correctAnswer": 1,
-      "explanation": "`git clone` downloads a repository for the first time; `git pull` updates an already-existing local repository with the latest remote changes.",
-      "incorrectOptionExplanations": [
-        "`git clone` creates a new separate copy rather than updating the existing working repo.",
-        "Correct explanation.",
-        "`git init` initializes an empty local repo.",
-        "`git remote -v` only displays remote URLs."
-      ],
-      "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
-        "href": "/notes/09-git-github/git-workflow-and-github"
-      },
-      "sourceRef": "C09 \u2014 Git & GitHub Collaboration"
-    },
-    {
-      "id": "mock-02-q11",
-      "testId": "mock-02",
-      "number": 11,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Overflow",
-        "Binary Arithmetic"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "An embedded counter on `labsvc_02` uses an unsigned `5`-bit integer (maximum value `31`). Currently it holds `31`. If `5` events occur, what value does the counter store after overflow wraparound, and why?",
-      "options": [
-        "`0`, because any overflow always resets to `0` regardless of the increment.",
-        "`31`, because unsigned counters saturate at their maximum.",
-        "`4`, because adding `5` exceeds `31`, drops the extra high bit, and wraps modulo `32`.",
-        "`36`, because the OS automatically upgrades it to 16 bits."
-      ],
-      "correctAnswer": 2,
-      "explanation": "An unsigned `5`-bit counter holds `0` to `31` (`2^5 = 32` values). `31 + 5 = 36`; dropping the overflow bit yields `(36) mod 32 = 4`.",
-      "incorrectOptionExplanations": [
-        "Adding 1 to max wraps to 0; adding more wraps to the remainder.",
-        "Unsigned binary counters wrap around rather than clamping/saturating.",
-        "Correct explanation.",
-        "Fixed-width hardware/register integers do not auto-resize."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Bits, Bytes & Overflow",
-        "href": "/notes/08-number-systems-encoding/bits-bytes-and-overflow"
-      },
-      "sourceRef": "C08 \u2014 Bits, Bytes & Overflow"
-    },
-    {
-      "id": "mock-02-q12",
-      "testId": "mock-02",
-      "number": 12,
-      "type": "mcq",
-      "primaryConcept": "Linux Permissions",
-      "secondaryConcepts": [
-        "Gzip",
-        "File Management"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "Directory `logs_2/` has mode `755` and contains `app.log` (`644`). User `dev2` runs `gzip -k app.log`, then `chmod 444 app.log`, and finally `cp app.log.gz /tmp/`. Which statement is TRUE about the final state?",
-      "options": [
-        "`chmod 444 app.log` prevents anyone from reading `app.log`.",
-        "`gzip -k` bundles the entire `logs_{t}/` folder into one `.gz` file.",
-        "`app.log` was deleted by `gzip`, and `cp` fails because `app.log` is `444`.",
-        "Both `app.log` (`444`) and `app.log.gz` (`644`) remain in `logs_{t}/`, and `/tmp/app.log.gz` exists."
-      ],
-      "correctAnswer": 3,
-      "explanation": "`gzip -k` keeps the original `app.log` while creating `app.log.gz`. `chmod 444` makes `app.log` read-only (`r--r--r--`), and `cp` copies `app.log.gz` to `/tmp/`.",
-      "incorrectOptionExplanations": [
-        "`444` grants read permission (`4`) to owner, group, and others.",
-        "`gzip` compresses individual files; `tar` bundles directories.",
-        "`-k` preserves the original file, and `444` allows reading.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
-      },
-      "sourceRef": "C06 / C03 \u2014 File Management & Permissions"
-    },
-    {
-      "id": "mock-02-q13",
-      "testId": "mock-02",
-      "number": 13,
-      "type": "mcq",
-      "primaryConcept": "Networking",
-      "secondaryConcepts": [
-        "Addressing"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "In `labsvc_02`'s office, `12` computers are wired to a central Switch, which connects to a Router leading to the ISP. Which address type does the Switch inspect vs the Router?",
-      "options": [
-        "Switch uses MAC addresses inside the local network; Router uses IP addresses to direct traffic between networks.",
-        "Both use only DNS domain names.",
-        "Switch uses TCP ports; Router uses ASCII codes.",
-        "Switch uses IP addresses; Router uses MAC addresses."
-      ],
-      "correctAnswer": 0,
-      "explanation": "Memory rule from Lecture 11: Switch = MAC address (local network); Router = IP address (between networks).",
-      "incorrectOptionExplanations": [
-        "Correct explanation.",
-        "DNS translates domains to IPs before routing.",
-        "Neither uses ASCII codes for forwarding.",
-        "The roles are reversed."
-      ],
-      "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
-        "href": "/notes/11-the-network/networks-devices-and-ip"
-      },
-      "sourceRef": "C11 \u2014 The Network"
-    },
-    {
-      "id": "mock-02-q14",
-      "testId": "mock-02",
-      "number": 14,
-      "type": "mcq",
-      "primaryConcept": "Git & GitHub",
-      "secondaryConcepts": [
-        "Branching",
-        "Collaboration"
-      ],
-      "difficulty": "Advanced",
-      "points": 6,
-      "question": "On `labsvc_02`, `main` has 1 commit. `dev2` runs `git checkout -b feat-auth-2`, creates `api.py`, runs `git add api.py && git commit -m \"Add API\"`, switches back with `git checkout main`, merges `feat-auth-2`, and runs `git push -u origin main`. Which statement is FALSE?",
-      "options": [
-        "`main` on `origin` now includes the `Add API` changes.",
-        "Future pushes from `main` can simply use `git push` because `-u` set upstream tracking.",
-        "Because `{user}` forgot `git init`, all commits were lost.",
-        "Working on `{branch}` kept `main` isolated until the merge."
-      ],
-      "correctAnswer": 2,
-      "explanation": "The repo already had 1 commit on `main` (so it was already initialized). All steps succeeded and `origin/main` received the merged changes.",
-      "incorrectOptionExplanations": [
-        "This is true\u2014`main` was merged and pushed.",
-        "This is true\u2014`-u` remembers the upstream branch link.",
-        "Correctly identified as FALSE\u2014the repo was already initialized.",
-        "This is true\u2014feature branches isolate work until merge."
-      ],
-      "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
-        "href": "/notes/09-git-github/git-workflow-and-github"
-      },
-      "sourceRef": "C09 \u2014 Git & GitHub Collaboration"
-    },
-    {
-      "id": "mock-02-q15",
-      "testId": "mock-02",
-      "number": 15,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Storage Units"
-      ],
-      "difficulty": "Intermediate",
-      "points": 4,
-      "question": "An uncompressed `60 \u00d7 40` image is stored first as 8-bit RGB (`7200` bytes) and then converted to RGBA (`9600` bytes) by adding an Alpha channel. What does the Alpha channel control, and how many bytes per pixel does RGBA use?",
-      "options": [
-        "Alpha stores the PNG `IHDR` magic number; 8 bytes per pixel.",
-        "Alpha controls brightness; 3 bytes per pixel.",
-        "Alpha controls transparency (`0` transparent, `255` opaque); 4 bytes per pixel.",
-        "Alpha compresses the image; 2 bytes per pixel."
-      ],
-      "correctAnswer": 2,
-      "explanation": "RGB uses 3 bytes/pixel (R, G, B). RGBA adds a 4th Alpha byte/pixel for transparency (`0` to `255`), totaling 4 bytes/pixel.",
-      "incorrectOptionExplanations": [
-        "Magic numbers are file-header bytes, not per-pixel channels.",
-        "RGB is 3 bytes/pixel; RGBA adds a 4th channel for transparency.",
-        "Correct explanation.",
-        "RGBA is uncompressed 4 bytes/pixel."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Images: Pixels, RGB & RGBA"
-    },
-    {
-      "id": "mock-02-q16",
-      "testId": "mock-02",
-      "number": 16,
-      "type": "mcq",
-      "primaryConcept": "Number Systems & Encoding",
-      "secondaryConcepts": [
-        "Security"
-      ],
-      "difficulty": "Foundational",
-      "points": 2,
-      "question": "A student converts `labsvc_02`'s config text into UTF-8 hexadecimal bytes and claims it is now encrypted. Why is this incorrect?",
-      "options": [
-        "Hexadecimal automatically deletes spaces.",
-        "Encryption only works on PNG images.",
-        "UTF-8 only works on English uppercase letters.",
-        "Encoding uses a known, public rule so anyone can decode it; encryption requires a secret key."
-      ],
-      "correctAnswer": 3,
-      "explanation": "Encoding (ASCII, UTF-8, Hex) represents data using a public rule. Encryption protects data using a secret key.",
-      "incorrectOptionExplanations": [
-        "Spaces have their own byte value (`0x20`).",
-        "Encryption protects any plaintext data.",
-        "UTF-8 covers all Unicode characters worldwide.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
-        "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
-      },
-      "sourceRef": "C08 \u2014 Encoding vs Encryption"
-    },
-    {
-      "id": "mock-02-q17",
-      "testId": "mock-02",
       "number": 17,
-      "type": "mcq",
-      "primaryConcept": "AI Foundations",
-      "secondaryConcepts": [
-        "Coding 1.0 vs 2.0"
-      ],
-      "difficulty": "Intermediate",
+      "id": "mock-02-q17",
       "points": 4,
-      "question": "Team `labsvc_02` builds a spam filter using labelled emails (Experience `E`) and measures success solely by 'emails scanned per second' (`P`). Even if `P` is 10,000/sec, why can the system still fail in production?",
-      "options": [
-        "Because Coding 2.0 does not use labelled examples.",
-        "Because spam filters must be written in C (1972).",
-        "Because `E` is irrelevant once `P` is high.",
-        "Because `P` does not measure the actual Task `T` (catching spam accurately); a fast model could misclassify every email."
-      ],
-      "correctAnswer": 3,
-      "explanation": "In `(T, P, E)`, the performance measure `P` must match the real objective `T`. Throughput alone ignores classification accuracy.",
-      "incorrectOptionExplanations": [
-        "Coding 2.0 relies directly on labelled examples.",
-        "Language choice is not the issue; the metric is.",
-        "All three (`T, P, E`) matter together.",
-        "Correct explanation."
-      ],
-      "noteRef": {
-        "title": "C15 \u2014 Five Foundational Papers",
-        "href": "/notes/15-five-foundational-papers/five-papers-1936-1978"
-      },
-      "sourceRef": "C15 \u2014 What Does It Mean for a Machine to Learn?"
+      "testId": "mock-02",
+      "type": "mcq"
     },
     {
       "id": "mock-02-q18",
       "testId": "mock-02",
       "number": 18,
       "type": "mcq",
-      "primaryConcept": "AI Foundations",
+      "primaryConcept": "Hardware & Memory",
       "secondaryConcepts": [
-        "Transformers",
-        "GPT-3"
+        "AI Parallelism"
       ],
-      "difficulty": "Intermediate",
+      "difficulty": "Foundational",
       "points": 4,
-      "question": "When a user gives a large language model 3 examples in a prompt (`cat -> tac, dog -> god, cat -> ?`) and it answers correctly, what happened inside the model?",
+      "question": "A research team trains an image classifier for `labsvc_02` on a system with a 4-core CPU and an SSD, but training takes hours. Switching to a GPU cuts training time dramatically. Which architectural property explains this speedup?",
       "options": [
-        "Backpropagation permanently updated the model's 175B parameters during that prompt.",
-        "The model used the examples purely as context (few-shot prompting) without updating its learned parameters.",
-        "A single perceptron drew a straight line in 2D.",
-        "PageRank re-ranked the prompt words."
+        "GPUs contain thousands of smaller cores designed to execute massive matrix/pixel operations in parallel.",
+        "GPUs bypass the operating system and compile Python directly to SSD sectors.",
+        "GPUs have 4 ultra-fast sequential cores optimised for branching `if/else` logic.",
+        "GPUs have higher-capacity non-volatile flash storage than SSDs."
       ],
-      "correctAnswer": 1,
-      "explanation": "Few-shot prompting uses instructions and examples as input context without updating the model's internal parameters.",
+      "correctAnswer": 0,
+      "explanation": "Deep neural network training relies on massive parallel numerical calculations—matching GPU architecture (thousands of parallel cores) rather than CPU architecture (few fast sequential cores).",
       "incorrectOptionExplanations": [
-        "Training updates parameters; prompting does not.",
         "Correct explanation.",
-        "Single perceptrons cannot perform sequence reversal.",
-        "PageRank ranks web pages, not prompt tokens."
+        "GPUs do not compile Python to SSD sectors or bypass OS device drivers.",
+        "Having few fast sequential cores describes a CPU, not a GPU.",
+        "GPUs do not serve as non-volatile secondary storage."
       ],
       "noteRef": {
-        "title": "C16 \u2014 Next Five Papers",
-        "href": "/notes/16-next-five-papers/next-five-papers-1986-2020"
+        "title": "C02 — Hardware & Memory",
+        "href": "/notes/02-hardware-software/hardware-and-memory"
       },
-      "sourceRef": "C16 \u2014 Brown et al. (2020) Few-Shot Learning"
+      "sourceRef": "C02 — Hardware & Software / C14"
     },
     {
       "id": "mock-02-q19",
@@ -686,18 +547,18 @@
       ],
       "difficulty": "Foundational",
       "points": 2,
-      "question": "Convert the unsigned binary number `11011\u2082` into decimal.",
+      "question": "Convert the unsigned binary number `11011₂` into decimal.",
       "correctAnswer": "27",
       "acceptedAnswers": [
         "27"
       ],
       "answerFormatHint": "Enter an integer in decimal (e.g. 25).",
-      "explanation": "Multiply each bit of `11011\u2082` by its power of 2 from right to left and sum the active bits to get `27`.",
+      "explanation": "Multiply each bit of `11011₂` by its power of 2 from right to left and sum the active bits to get `27`.",
       "noteRef": {
-        "title": "C08 \u2014 Number Systems & Conversions",
+        "title": "C08 — Number Systems & Conversions",
         "href": "/notes/08-number-systems-encoding/number-systems-and-conversions"
       },
-      "sourceRef": "C08 \u2014 Binary to Decimal"
+      "sourceRef": "C08 — Binary to Decimal"
     },
     {
       "id": "mock-02-q20",
@@ -719,12 +580,12 @@
         "0xB8"
       ],
       "answerFormatHint": "Enter hex digits (case-insensitive, e.g. D6).",
-      "explanation": "`184 / 16 = 11` remainder `8` -> `B8` (`11\u00d716 + 8 = 184`).",
+      "explanation": "`184 / 16 = 11` remainder `8` -> `B8` (`11×16 + 8 = 184`).",
       "noteRef": {
-        "title": "C08 \u2014 Number Systems & Conversions",
+        "title": "C08 — Number Systems & Conversions",
         "href": "/notes/08-number-systems-encoding/number-systems-and-conversions"
       },
-      "sourceRef": "C08 \u2014 Hexadecimal"
+      "sourceRef": "C08 — Hexadecimal"
     },
     {
       "id": "mock-02-q21",
@@ -746,10 +607,10 @@
       "answerFormatHint": "Enter a 3-digit octal number (e.g. 755).",
       "explanation": "Use `r=4, w=2, x=1` for each 3-character group (Owner, Group, Others) in `rw-r-----` -> `640`.",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
-      "sourceRef": "C06 \u2014 Permission Flags"
+      "sourceRef": "C06 — Permission Flags"
     },
     {
       "id": "mock-02-q22",
@@ -762,7 +623,7 @@
       ],
       "difficulty": "Intermediate",
       "points": 4,
-      "question": "Calculate the uncompressed pixel data size in **bytes** of a `70 \u00d7 50` 8-bit **RGBA** image.",
+      "question": "Calculate the uncompressed pixel data size in **bytes** of a `70 × 50` 8-bit **RGBA** image.",
       "correctAnswer": "14000",
       "acceptedAnswers": [
         "14000",
@@ -770,12 +631,12 @@
         "14000 bytes"
       ],
       "answerFormatHint": "Enter the integer number of bytes.",
-      "explanation": "An 8-bit RGBA pixel uses `4` bytes. `70 \u00d7 50 \u00d7 4 = 14000` bytes.",
+      "explanation": "An RGB with 8 bits per channelA pixel uses `4` bytes. `70 × 50 × 4 = 14000` bytes.",
       "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
+        "title": "C08 — Text, Images & Encryption",
         "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
       },
-      "sourceRef": "C08 \u2014 Images: Pixels, RGB & RGBA"
+      "sourceRef": "C08 — Images: Pixels, RGB & RGBA"
     },
     {
       "id": "mock-02-q23",
@@ -796,12 +657,12 @@
         "3072 bytes"
       ],
       "answerFormatHint": "Enter an integer number of bytes.",
-      "explanation": "Binary unit `1 KiB = 1,024 bytes` (unlike decimal `1 kB = 1,000 bytes`). `3 \u00d7 1024 = 3072` bytes.",
+      "explanation": "Binary unit `1 KiB = 1,024 bytes` (unlike decimal `1 kB = 1,000 bytes`). `3 × 1024 = 3072` bytes.",
       "noteRef": {
-        "title": "C08 \u2014 Bits, Bytes & Overflow",
+        "title": "C08 — Bits, Bytes & Overflow",
         "href": "/notes/08-number-systems-encoding/bits-bytes-and-overflow"
       },
-      "sourceRef": "C08 \u2014 Decimal vs Binary Storage Units"
+      "sourceRef": "C08 — Decimal vs Binary Storage Units"
     },
     {
       "id": "mock-02-q24",
@@ -817,21 +678,21 @@
       "points": 4,
       "question": "Why is the University Computing Lab Infrastructure classified as an embedded system rather than a general-purpose desktop PC?",
       "options": [
-        "It cannot execute stored programs.",
-        "It uses a GPU instead of an OS.",
         "It contains a small dedicated computer built into a device to control its specific operation.",
-        "It has no CPU or memory."
+        "It has no CPU or memory.",
+        "It cannot execute stored programs.",
+        "It uses a GPU instead of an OS."
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "Embedded systems are small computers built inside machines/devices to control how they work.",
       "incorrectOptionExplanations": [
-        "Does not match the system specifications in the passage.",
-        "Does not match the system specifications in the passage.",
         "Embedded systems are small computers built inside machines/devices to control how they work.",
+        "Does not match the system specifications in the passage.",
+        "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -848,23 +709,23 @@
       ],
       "difficulty": "Intermediate",
       "points": 4,
-      "question": "How many bytes does one uncompressed `360 \u00d7 240` RGB status snapshot require?",
+      "question": "How many bytes does one uncompressed `360 × 240` RGB status snapshot require?",
       "options": [
-        "259200 bytes",
+        "86400 bytes",
         "345600 bytes",
-        "600 bytes",
-        "86400 bytes"
+        "259200 bytes",
+        "600 bytes"
       ],
-      "correctAnswer": 0,
-      "explanation": "Uncompressed RGB size = `width \u00d7 height \u00d7 3` = `360 \u00d7 240 \u00d7 3 = 259200` bytes.",
+      "correctAnswer": 2,
+      "explanation": "Uncompressed RGB size = `width × height × 3` = `360 × 240 × 3 = 259200` bytes.",
       "incorrectOptionExplanations": [
-        "Uncompressed RGB size = `width \u00d7 height \u00d7 3` = `360 \u00d7 240 \u00d7 3 = 259200` bytes.",
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
+        "Uncompressed RGB size = `width × height × 3` = `360 × 240 × 3 = 259200` bytes.",
         "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C08 \u2014 Text, Images & Encryption",
+        "title": "C08 — Text, Images & Encryption",
         "href": "/notes/08-number-systems-encoding/text-images-signatures-encryption"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -884,21 +745,21 @@
       "points": 4,
       "question": "If the `14` terminals were wired directly to every other terminal instead of using the Switch, how many cables would be required?",
       "options": [
+        "196",
         "14",
-        "28",
         "91",
-        "196"
+        "28"
       ],
       "correctAnswer": 2,
-      "explanation": "Direct mesh cabling requires `n(n-1)/2 = 14\u00d713/2 = 91` cables.",
+      "explanation": "Direct mesh cabling requires `n(n-1)/2 = 14×13/2 = 91` cables.",
       "incorrectOptionExplanations": [
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Direct mesh cabling requires `n(n-1)/2 = 14\u00d713/2 = 91` cables.",
+        "Direct mesh cabling requires `n(n-1)/2 = 14×13/2 = 91` cables.",
         "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
+        "title": "C11 — Networks & IPv4",
         "href": "/notes/11-the-network/networks-devices-and-ip"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -920,19 +781,19 @@
       "options": [
         "Desktop Metaphor",
         "GUI over unencrypted HTTP",
-        "API communication over encrypted HTTPS",
-        "CLI via `htop`"
+        "CLI via `htop`",
+        "API communication over encrypted HTTPS"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 3,
       "explanation": "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication.",
       "incorrectOptionExplanations": [
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication.",
-        "Does not match the system specifications in the passage."
+        "Does not match the system specifications in the passage.",
+        "Program-to-program JSON exchange uses an API, and HTTPS provides encrypted communication."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -951,21 +812,21 @@
       "points": 4,
       "question": "If the node loses power before flushing its `128 KiB` RAM buffer to flash storage, what happens to unsaved logs in RAM?",
       "options": [
-        "They automatically upload to GitHub.",
+        "They are lost because RAM is volatile working memory that clears on power loss.",
         "They wrap around to `255`.",
         "They are preserved in RAM because KiB units are non-volatile.",
-        "They are lost because RAM is volatile working memory that clears on power loss."
+        "They automatically upload to GitHub."
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 0,
       "explanation": "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off.",
       "incorrectOptionExplanations": [
+        "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off.",
         "Does not match the system specifications in the passage.",
         "Does not match the system specifications in the passage.",
-        "Does not match the system specifications in the passage.",
-        "RAM is volatile primary memory; contents not written to secondary/flash storage are lost on power-off."
+        "Does not match the system specifications in the passage."
       ],
       "noteRef": {
-        "title": "C02 \u2014 Hardware & Memory",
+        "title": "C02 — Hardware & Memory",
         "href": "/notes/02-hardware-software/hardware-and-memory"
       },
       "sourceRef": "Integrated Case Study 1"
@@ -984,8 +845,8 @@
       "points": 4,
       "question": "On `node-02`, why did the engineer run `ps aux` instead of plain `ps`?",
       "options": [
-        "Plain `ps` deletes child processes.",
         "`ps aux` automatically kills high-CPU scripts.",
+        "Plain `ps` deletes child processes.",
         "`ps` only works on Windows.",
         "Plain `ps` only shows processes in the current terminal session; `ps aux` shows all system-wide processes."
       ],
@@ -998,7 +859,7 @@
         "Plain `ps` is limited to the current terminal session; `ps aux` shows system-wide processes with USER, PID, %CPU, %MEM, COMMAND."
       ],
       "noteRef": {
-        "title": "C05 \u2014 OS & Process Management",
+        "title": "C05 — OS & Process Management",
         "href": "/notes/05-os-process-management/processes-timeslicing-memory"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1017,21 +878,21 @@
       "points": 4,
       "question": "If `kill 4226` (`SIGTERM`) fails to stop `loop_2.py`, which command forces immediate termination?",
       "options": [
+        "`ps -9`",
         "`kill -9 4226`",
         "`chmod 000 4226`",
-        "`rm -rf 4226`",
-        "`ps -9`"
+        "`rm -rf 4226`"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "`kill -9 <PID>` sends `SIGKILL (9)`, forcing immediate termination without cleanup.",
       "incorrectOptionExplanations": [
-        "`kill -9 <PID>` sends `SIGKILL (9)`, forcing immediate termination without cleanup.",
         "Incorrect based on the incident log and system state.",
+        "`kill -9 <PID>` sends `SIGKILL (9)`, forcing immediate termination without cleanup.",
         "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C05 \u2014 OS & Process Management",
+        "title": "C05 — OS & Process Management",
         "href": "/notes/05-os-process-management/processes-timeslicing-memory"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1052,19 +913,19 @@
       "options": [
         "`which fix.sh`",
         "`mv fix.sh fix.py`",
-        "`chmod +x fix.sh` (or `chmod 755 fix.sh`)",
-        "`cat fix.sh`"
+        "`cat fix.sh`",
+        "`chmod +x fix.sh` (or `chmod 755 fix.sh`)"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 3,
       "explanation": "`fix.sh` has mode `644` (`-rw-r--r--`), lacking the execute bit (`x`). `chmod +x` enables execution.",
       "incorrectOptionExplanations": [
         "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state.",
-        "`fix.sh` has mode `644` (`-rw-r--r--`), lacking the execute bit (`x`). `chmod +x` enables execution.",
-        "Incorrect based on the incident log and system state."
+        "Incorrect based on the incident log and system state.",
+        "`fix.sh` has mode `644` (`-rw-r--r--`), lacking the execute bit (`x`). `chmod +x` enables execution."
       ],
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1083,21 +944,21 @@
       "points": 4,
       "question": "Before patching, the engineer tries `touch /srv/app_2/scripts/new.sh`. Why does this fail?",
       "options": [
-        "Because `fix.sh` is `644`.",
-        "Because `node server.js` locks all folders.",
+        "Because `touch` cannot create `.sh` files.",
         "Because `scripts/` has mode `555` (`dr-xr-xr-x`), which lacks write (`w`) permission to create new entries.",
-        "Because `touch` cannot create `.sh` files."
+        "Because `fix.sh` is `644`.",
+        "Because `node server.js` locks all folders."
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 1,
       "explanation": "Creating a file inside `scripts/` requires write permission on the `scripts/` directory itself.",
       "incorrectOptionExplanations": [
         "Incorrect based on the incident log and system state.",
-        "Incorrect based on the incident log and system state.",
         "Creating a file inside `scripts/` requires write permission on the `scripts/` directory itself.",
+        "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
+        "title": "C06 — Filesystem, Permissions & PATH",
         "href": "/notes/06-os-filesystem/filesystem-permissions-path"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1118,19 +979,19 @@
       "options": [
         "To compress the `.git` folder with `gzip`.",
         "To bypass `chmod` permissions on Linux.",
-        "To convert Python into C.",
-        "To let teammates review, leave feedback, and approve changes before merging into `main`."
+        "To let teammates review, leave feedback, and approve changes before merging into `main`.",
+        "To convert Python into C."
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 2,
       "explanation": "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`.",
       "incorrectOptionExplanations": [
         "Incorrect based on the incident log and system state.",
         "Incorrect based on the incident log and system state.",
-        "Incorrect based on the incident log and system state.",
-        "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`."
+        "Pull Requests enable peer code review and approval on feature/hotfix branches before merging to `main`.",
+        "Incorrect based on the incident log and system state."
       ],
       "noteRef": {
-        "title": "C09 \u2014 Git & GitHub Workflow",
+        "title": "C09 — Git & GitHub Workflow",
         "href": "/notes/09-git-github/git-workflow-and-github"
       },
       "sourceRef": "Integrated Case Study 2"
@@ -1140,78 +1001,198 @@
       "testId": "mock-02",
       "number": 34,
       "type": "matching",
-      "primaryConcept": "CLI & Permissions",
-      "secondaryConcepts": [
-        "Git",
-        "File Management"
-      ],
+      "primaryConcept": "Interfaces and system software",
+      "secondaryConcepts": [],
       "difficulty": "Intermediate",
       "points": 2,
-      "question": "Match each scenario (Column A) in Lab 02 to the exact command or mode (Column B) that resolves it.",
+      "question": "Match each term to its meaning in interfaces and system software.",
       "pairs": [
         {
-          "left": "Make a script executable for owner only while keeping read/write",
-          "right": "chmod 700 script.sh"
+          "left": "API",
+          "right": "Contract for software calls"
         },
         {
-          "left": "Append a status line without erasing existing log content",
-          "right": "echo \"OK\" >> app.log"
+          "left": "CLI",
+          "right": "Typed commands"
         },
         {
-          "left": "Force-stop a frozen process ignoring SIGTERM",
-          "right": "kill -9 <PID>"
+          "left": "GUI",
+          "right": "Visual controls"
         },
         {
-          "left": "Update an already-cloned local repository from GitHub",
-          "right": "git pull"
+          "left": "Kernel",
+          "right": "Manages hardware resources"
         }
       ],
       "correctAnswer": "0:0,1:1,2:2,3:3",
-      "explanation": "`chmod 700` sets `rwx------`; `>>` appends; `kill -9` sends `SIGKILL`; `git pull` updates an existing local repo.",
+      "explanation": "API → Contract for software calls. CLI → Typed commands. GUI → Visual controls. Kernel → Manages hardware resources.",
       "noteRef": {
-        "title": "C06 \u2014 Filesystem, Permissions & PATH",
-        "href": "/notes/06-os-filesystem/filesystem-permissions-path"
+        "title": "C04 — Interfaces (CLI, GUI, API)",
+        "href": "/notes/04-interfaces"
       },
-      "sourceRef": "C03, C05, C06, C09"
+      "sourceRef": "C04 — Interfaces (CLI, GUI, API)"
     },
     {
       "id": "mock-02-q35",
       "testId": "mock-02",
       "number": 35,
       "type": "matching",
-      "primaryConcept": "Architecture & AI",
-      "secondaryConcepts": [
-        "Networks",
-        "Encoding"
-      ],
+      "primaryConcept": "Shell and execution",
+      "secondaryConcepts": [],
       "difficulty": "Foundational",
       "points": 2,
-      "question": "Match each computing concept (Column A) in Assessment 02 to its accurate technical behaviour (Column B).",
+      "question": "Identify the term for each description in shell and execution.",
       "pairs": [
         {
-          "left": "Switch (LAN)",
-          "right": "Forwards frames to intended device using MAC address"
+          "left": "Translates source into target code",
+          "right": "Compiler"
         },
         {
-          "left": "Router",
-          "right": "Directs packets between networks using IP address"
+          "left": "Names the script interpreter",
+          "right": "Shebang"
         },
         {
-          "left": "UTF-8",
-          "right": "Encodes Unicode code points into 1\u20134 bytes"
+          "left": "Resolves external symbols",
+          "right": "Linker"
         },
         {
-          "left": "Backpropagation",
-          "right": "Computes each weight's contribution to error"
+          "left": "Maps a program into memory",
+          "right": "Loader"
         }
       ],
       "correctAnswer": "0:0,1:1,2:2,3:3",
-      "explanation": "Switch uses MAC; Router uses IP; UTF-8 encodes Unicode code points into 1\u20134 bytes; Backpropagation computes error gradients per weight.",
+      "explanation": "Translates source into target code → Compiler. Names the script interpreter → Shebang. Resolves external symbols → Linker. Maps a program into memory → Loader.",
       "noteRef": {
-        "title": "C11 \u2014 Networks & IPv4",
-        "href": "/notes/11-the-network/networks-devices-and-ip"
+        "title": "C07 — How Software Works",
+        "href": "/notes/07-how-software-works"
       },
-      "sourceRef": "C08, C11, C16"
+      "sourceRef": "C07 — How Software Works"
+    },
+    {
+      "testId": "mock-02",
+      "id": "mock-02-q36",
+      "number": 36,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "How a Transformer reads a sentence",
+      "secondaryConcepts": [
+        "C18"
+      ],
+      "noteRef": {
+        "title": "C18 — How a Transformer reads a sentence",
+        "href": "/notes/18-transformers/attention-and-transformers"
+      },
+      "sourceRef": "C18 · attention-and-transformers",
+      "type": "mcq",
+      "question": "Which task gives an encoder a useful clue to the right of a gap?",
+      "options": [
+        "Generating the next token from a prefix",
+        "Picking the most frequent first word",
+        "Calculating total bytes",
+        "Restoring a missing word in a complete notice"
+      ],
+      "correctAnswer": 3,
+      "explanation": "Bidirectional context exposes suffix information during masked prediction."
+    },
+    {
+      "testId": "mock-02",
+      "id": "mock-02-q37",
+      "number": 37,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "Perplexity, hallucinations and benchmarks",
+      "secondaryConcepts": [
+        "C19"
+      ],
+      "noteRef": {
+        "title": "C19 — Perplexity, hallucinations and benchmarks",
+        "href": "/notes/19-bigrams-benchmarks/perplexity-and-benchmarks"
+      },
+      "sourceRef": "C19 · perplexity-and-benchmarks",
+      "type": "mcq",
+      "question": "A language benchmark uses textbook pages reproduced in pre-training. Which intervention best tests transfer?",
+      "options": [
+        "Raise every score by a constant",
+        "Shuffle only the answer letters",
+        "Write fresh items with the same skill demands",
+        "Publish the original answer key"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Fresh items reduce the advantage from seeing the exact evaluation examples."
+    },
+    {
+      "testId": "mock-02",
+      "id": "mock-02-q38",
+      "number": 38,
+      "points": 4,
+      "difficulty": "Intermediate",
+      "primaryConcept": "What does it mean for a machine to learn?",
+      "secondaryConcepts": [
+        "C20"
+      ],
+      "noteRef": {
+        "title": "C20 — What does it mean for a machine to learn?",
+        "href": "/notes/20-machine-learning/models-and-learning"
+      },
+      "sourceRef": "C20 · models-and-learning",
+      "type": "mcq",
+      "question": "A fraud detector uses chargeback status known only weeks later as an input at checkout. What is wrong?",
+      "options": [
+        "The feature leaks future information",
+        "The labels should be longer",
+        "The test contains too many rows",
+        "The model needs a higher learning rate"
+      ],
+      "correctAnswer": 0,
+      "explanation": "The feature would be unavailable when the prediction is made."
+    },
+    {
+      "testId": "mock-02",
+      "id": "mock-02-q39",
+      "number": 39,
+      "points": 4,
+      "difficulty": "Advanced",
+      "primaryConcept": "Perplexity, hallucinations and benchmarks",
+      "secondaryConcepts": [
+        "C19"
+      ],
+      "noteRef": {
+        "title": "C19 — Perplexity, hallucinations and benchmarks",
+        "href": "/notes/19-bigrams-benchmarks/perplexity-and-benchmarks"
+      },
+      "sourceRef": "C19 · perplexity-and-benchmarks",
+      "type": "numerical",
+      "question": "Two observed tokens receive probabilities 1/8 and 1/32. Calculate perplexity.",
+      "correctAnswer": "16",
+      "answerFormatHint": "Enter a whole number.",
+      "acceptedAnswers": [
+        "16"
+      ],
+      "explanation": "The surprises are 3 and 5 bits. Their mean is 4. Raise 2 to this power to get 16."
+    },
+    {
+      "testId": "mock-02",
+      "id": "mock-02-q40",
+      "number": 40,
+      "points": 4,
+      "difficulty": "Advanced",
+      "primaryConcept": "What does it mean for a machine to learn?",
+      "secondaryConcepts": [
+        "C20"
+      ],
+      "noteRef": {
+        "title": "C20 — What does it mean for a machine to learn?",
+        "href": "/notes/20-machine-learning/models-and-learning"
+      },
+      "sourceRef": "C20 · models-and-learning",
+      "type": "numerical",
+      "question": "A predictor uses 10 + w × distance with w = 3 and distance 2. The target is 14. Find the squared loss.",
+      "correctAnswer": "4",
+      "answerFormatHint": "Enter a whole number.",
+      "acceptedAnswers": [
+        "4"
+      ],
+      "explanation": "The prediction is 16. Square the difference from 14 to obtain 4."
     }
   ]
 }

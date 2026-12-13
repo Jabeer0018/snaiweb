@@ -2,6 +2,7 @@ export type ExamMode = "exam" | "practice";
 
 export interface InProgressAttempt {
   examId: string;
+  subset?: number[];
   mode: ExamMode;
   startedAt: number;
   timerMinutes: number | null;
@@ -13,7 +14,9 @@ export interface InProgressAttempt {
 
 export interface CompletedAttempt {
   attemptId: string;
+  outcomes: { id:string; title:string; href:string; correct:boolean; attempted:boolean }[];
   examId: string;
+  subset?: number[];
   completedAt: number;
   mode: ExamMode;
   score: number;
@@ -32,7 +35,7 @@ export interface MockStorageState {
   completed: Record<string, CompletedAttempt[]>;
 }
 
-const STORAGE_KEY = "snai_mock_exams_v1";
+const STORAGE_KEY = "snai_mock_exams_v3";
 
 export function loadMockStorage(): MockStorageState {
   if (typeof window === "undefined") {

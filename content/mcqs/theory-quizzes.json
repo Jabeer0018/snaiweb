@@ -142,7 +142,7 @@
           "Internal Components: Printer, Speaker, Mouse"
         ],
         "correctIndex": 3,
-        "explanation": "Printer, Speaker, and Mouse are peripheral Input/Output devices\u2014Internal Components are RAM, Motherboard, and Cooling Fan."
+        "explanation": "Printer, Speaker, and Mouse are peripheral Input/Output devices—Internal Components are RAM, Motherboard, and Cooling Fan."
       },
       {
         "id": "quiz-01-q10",
@@ -454,7 +454,7 @@
           "Students creating 1000 folders with `mkdir`."
         ],
         "correctIndex": 1,
-        "explanation": "A GUI is only as good as the designer's decisions\u2014the OS provides the canvas."
+        "explanation": "A GUI is only as good as the designer's decisions—the OS provides the canvas."
       },
       {
         "id": "quiz-02-q14",
@@ -499,7 +499,7 @@
           "To demonstrate JSON responses from an API."
         ],
         "correctIndex": 1,
-        "explanation": "CLI requires memorising commands and small mistakes cause errors\u2014motivating visual GUIs for everyday users."
+        "explanation": "CLI requires memorising commands and small mistakes cause errors—motivating visual GUIs for everyday users."
       }
     ]
   },
@@ -555,7 +555,7 @@
           "To bypass the Operating System completely."
         ],
         "correctIndex": 0,
-        "explanation": "Child processes execute independently\u2014isolating crashes so one tab crashing doesn't take down the rest."
+        "explanation": "Child processes execute independently—isolating crashes so one tab crashing doesn't take down the rest."
       },
       {
         "id": "quiz-03-q04",
@@ -801,7 +801,7 @@
         "question": "What are the default permissions of a newly created file via `touch hello.txt`?",
         "options": [
           "`777` (`rwxrwxrwx`)",
-          "`644` (`rw-r--r--`) \u2014 NOT executable by default",
+          "`644` (`rw-r--r--`) — NOT executable by default",
           "`000` (`---------`)",
           "`755` (`rwxr-xr-x`)"
         ],
@@ -846,7 +846,7 @@
         "question": "A student creates `script.txt` with `echo \"echo hi\" > script.txt`, renames it `mv script.txt run.banana`, and runs `chmod +x run.banana`. What happens when running `./run.banana`?",
         "options": [
           "It fails because `.banana` is not `.sh`.",
-          "It runs and prints `hi`\u2014filename extension does not matter, only content + execute permission.",
+          "It runs and prints `hi`—filename extension does not matter, only content + execute permission.",
           "It opens a fruit image.",
           "It deletes `run.banana`."
         ],
@@ -986,7 +986,7 @@
           "Because only `root` can use `x`."
         ],
         "correctIndex": 1,
-        "explanation": "Execute permission is withheld by default for security\u2014users must explicitly enable it via `chmod`."
+        "explanation": "Execute permission is withheld by default for security—users must explicitly enable it via `chmod`."
       },
       {
         "id": "quiz-04-q16",
@@ -1217,7 +1217,7 @@
         "difficulty": "Hard",
         "question": "Why is `rm -rf /some/path` considered dangerous?",
         "options": [
-          "`-r` deletes recursively and `-f` forces deletion without confirmation prompts\u2014with no Recycle Bin or undo.",
+          "`-r` deletes recursively and `-f` forces deletion without confirmation prompts—with no Recycle Bin or undo.",
           "`-rf` compresses files into `.gz` permanently.",
           "`-rf` only works on `.txt` files.",
           "`-rf` moves files to `/tmp`."
@@ -1316,7 +1316,7 @@
         "number": 4,
         "module": "C08",
         "difficulty": "Easy",
-        "question": "Convert `1011\u2082` to decimal.",
+        "question": "Convert `1011₂` to decimal.",
         "options": [
           "9",
           "10",
@@ -1324,14 +1324,14 @@
           "13"
         ],
         "correctIndex": 2,
-        "explanation": "`1\u00d78 + 0\u00d74 + 1\u00d72 + 1\u00d71 = 11`."
+        "explanation": "`1×8 + 0×4 + 1×2 + 1×1 = 11`."
       },
       {
         "id": "quiz-06-q05",
         "number": 5,
         "module": "C08",
         "difficulty": "Easy",
-        "question": "Convert `10110\u2082` to decimal.",
+        "question": "Convert `10110₂` to decimal.",
         "options": [
           "18",
           "20",
@@ -1466,15 +1466,15 @@
         "number": 14,
         "module": "C08",
         "difficulty": "Hard",
-        "question": "Convert `1010 1111\u2082` to hexadecimal.",
+        "question": "Convert `1010 1111₂` to hexadecimal.",
         "options": [
-          "`9F\u2081\u2086`",
-          "`AF\u2081\u2086`",
-          "`BF\u2081\u2086`",
-          "`AE\u2081\u2086`"
+          "`9F₁₆`",
+          "`AF₁₆`",
+          "`BF₁₆`",
+          "`AE₁₆`"
         ],
         "correctIndex": 1,
-        "explanation": "`1010 = 10 = A`, `1111 = 15 = F` -> `AF\u2081\u2086`."
+        "explanation": "`1010 = 10 = A`, `1111 = 15 = F` -> `AF₁₆`."
       },
       {
         "id": "quiz-06-q15",
@@ -1522,7 +1522,7 @@
         "number": 1,
         "module": "C08",
         "difficulty": "Easy",
-        "question": "What is the maximum value of an unsigned 8-bit integer (`11111111\u2082`)?",
+        "question": "What is the maximum value of an unsigned 8-bit integer (`11111111₂`)?",
         "options": [
           "128",
           "255",
@@ -1615,7 +1615,7 @@
         "question": "Which statement accurately separates Unicode from UTF-8?",
         "options": [
           "Unicode is for English; UTF-8 is for images.",
-          "Unicode identifies the character (unique code point); UTF-8 encodes it into 1\u20134 bytes.",
+          "Unicode identifies the character (unique code point); UTF-8 encodes it into 1–4 bytes.",
           "UTF-8 is encryption; Unicode is compression.",
           "Both are 7-bit encodings."
         ],
@@ -1627,7 +1627,7 @@
         "number": 8,
         "module": "C08",
         "difficulty": "Medium",
-        "question": "Calculate the uncompressed size of a `100 \u00d7 50` RGB image.",
+        "question": "Calculate the uncompressed size of a `100 × 50` RGB image.",
         "options": [
           "`5,000` bytes",
           "`10,000` bytes",
@@ -1635,7 +1635,7 @@
           "`20,000` bytes"
         ],
         "correctIndex": 2,
-        "explanation": "`width \u00d7 height \u00d7 3 bytes` = `100 \u00d7 50 \u00d7 3 = 15,000` bytes."
+        "explanation": "`width × height × 3 bytes` = `100 × 50 × 3 = 15,000` bytes."
       },
       {
         "id": "quiz-07-q09",
@@ -1687,7 +1687,7 @@
         "number": 12,
         "module": "C08",
         "difficulty": "Hard",
-        "question": "What is the uncompressed size of a `100 \u00d7 50` RGBA image (including Alpha)?",
+        "question": "What is the uncompressed size of a `100 × 50` RGBA image (including Alpha)?",
         "options": [
           "`15,000` bytes",
           "`20,000` bytes",
@@ -1695,7 +1695,7 @@
           "`30,000` bytes"
         ],
         "correctIndex": 1,
-        "explanation": "RGBA uses 4 bytes per pixel: `100 \u00d7 50 \u00d7 4 = 20,000` bytes."
+        "explanation": "RGBA uses 4 bytes per pixel: `100 × 50 × 4 = 20,000` bytes."
       },
       {
         "id": "quiz-07-q13",
@@ -1740,7 +1740,7 @@
           "All take 8 bytes"
         ],
         "correctIndex": 1,
-        "explanation": "UTF-8 uses variable-length 1\u20134 bytes: ASCII `'A'` = 1 byte, Devanagari NA = 3 bytes, emoji = 4 bytes."
+        "explanation": "UTF-8 uses variable-length 1–4 bytes: ASCII `'A'` = 1 byte, Devanagari NA = 3 bytes, emoji = 4 bytes."
       },
       {
         "id": "quiz-07-q16",
@@ -1749,7 +1749,7 @@
         "difficulty": "Hard",
         "question": "What does the phrase 'Same building blocks, different meanings' mean in C08?",
         "options": [
-          "Text, images, audio, and programs are all stored as sequences of bytes\u2014meaning comes from the interpretation rule.",
+          "Text, images, audio, and programs are all stored as sequences of bytes—meaning comes from the interpretation rule.",
           "All files are stored as `.txt` files.",
           "Every CPU has the same clock speed.",
           "RGB and ASCII use the exact same 3-byte rule."
@@ -1932,7 +1932,7 @@
           "10 devices = 50; 100 devices = 5,000"
         ],
         "correctIndex": 0,
-        "explanation": "`10\u00d79/2 = 45`; `100\u00d799/2 = 4,950`."
+        "explanation": "`10×9/2 = 45`; `100×99/2 = 4,950`."
       },
       {
         "id": "quiz-08-q12",
@@ -1977,7 +1977,7 @@
           "1,024"
         ],
         "correctIndex": 1,
-        "explanation": "4 octets \u00d7 8 bits = 32 bits -> `2^32 \u2248 4.3 billion` addresses (each octet `0\u2013255`)."
+        "explanation": "4 octets × 8 bits = 32 bits -> `2^32 ≈ 4.3 billion` addresses (each octet `0–255`)."
       },
       {
         "id": "quiz-08-q15",
@@ -2055,15 +2055,15 @@
         "number": 3,
         "module": "C14",
         "difficulty": "Easy",
-        "question": "In the Four Faces of AI, what are the two axes of Russell & Norvig's 2\u00d72 matrix?",
+        "question": "In the Four Faces of AI, what are the two axes of Russell & Norvig's 2×2 matrix?",
         "options": [
-          "Hardware vs Software \u00d7 Fast vs Slow",
-          "Thinking vs Acting \u00d7 Human-centric vs Rationality-centric",
-          "Binary vs Hex \u00d7 Compiled vs Interpreted",
-          "LAN vs WAN \u00d7 Client vs Server"
+          "Hardware vs Software × Fast vs Slow",
+          "Thinking vs Acting × Human-centric vs Rationality-centric",
+          "Binary vs Hex × Compiled vs Interpreted",
+          "LAN vs WAN × Client vs Server"
         ],
         "correctIndex": 1,
-        "explanation": "The 2\u00d72 matrix crosses Thinking vs Acting with Human-centric vs Rationality-centric."
+        "explanation": "The 2×2 matrix crosses Thinking vs Acting with Human-centric vs Rationality-centric."
       },
       {
         "id": "quiz-09-q04",
@@ -2088,7 +2088,7 @@
         "question": "In the CPU vs GPU analogy, what is a CPU vs a GPU?",
         "options": [
           "CPU = fleet of buses; GPU = sports car",
-          "CPU = sports car (4\u20138 fast sequential cores); GPU = massive fleet of buses (thousands of parallel cores)",
+          "CPU = sports car (4–8 fast sequential cores); GPU = massive fleet of buses (thousands of parallel cores)",
           "Both are identical",
           "GPU = hard disk"
         ],
@@ -2118,7 +2118,7 @@
         "question": "Why did 'Is there a cat in this photo?' hit a 70-year wall in Coding 1.0?",
         "options": [
           "Computers couldn't store RGB pixels.",
-          "We don't know how we recognise a cat ourselves\u2014every hand-written pixel rule has a thousand exceptions.",
+          "We don't know how we recognise a cat ourselves—every hand-written pixel rule has a thousand exceptions.",
           "Python did not have `if` statements.",
           "Cats move too fast for CPUs."
         ],
@@ -2198,7 +2198,7 @@
           "Because machine learning is Coding 1.0."
         ],
         "correctIndex": 0,
-        "explanation": "Coding 2.0 is what is usually called machine learning\u2014it aligns with Lecture 15's pattern-predictor idea."
+        "explanation": "Coding 2.0 is what is usually called machine learning—it aligns with Lecture 15's pattern-predictor idea."
       },
       {
         "id": "quiz-09-q13",
@@ -2207,7 +2207,7 @@
         "difficulty": "Hard",
         "question": "Why were video-game GPUs the exact hardware deep neural networks needed?",
         "options": [
-          "Video games require calculating colours of millions of pixels simultaneously\u2014the same massive parallelism neural networks need.",
+          "Video games require calculating colours of millions of pixels simultaneously—the same massive parallelism neural networks need.",
           "Video games use 7-bit ASCII.",
           "GPUs have 1 core running at 100 GHz.",
           "GPUs store web pages for PageRank."
@@ -2265,7 +2265,7 @@
   {
     "id": "quiz-10",
     "number": 10,
-    "title": "The 10 Foundational AI Papers (1936\u20132020)",
+    "title": "The 10 Foundational AI Papers (1936–2020)",
     "description": "Turing, Shannon, Rosenblatt, Minsky & Papert, Lamport, Backprop, PageRank, AlexNet, Transformer, GPT-3, and key exam traps.",
     "modules": [
       "C15",
@@ -2360,7 +2360,7 @@
           "It failed to connect to GitHub."
         ],
         "correctIndex": 1,
-        "explanation": "ELIZA's DOCTOR script relied on hand-written rules\u2014giving rise to the 'ELIZA effect'."
+        "explanation": "ELIZA's DOCTOR script relied on hand-written rules—giving rise to the 'ELIZA effect'."
       },
       {
         "id": "quiz-10-q07",
@@ -2465,7 +2465,7 @@
           "Attention replaces all training data."
         ],
         "correctIndex": 0,
-        "explanation": "Attention lets the model use context across the whole sentence in parallel\u2014without hand-written pronoun rules."
+        "explanation": "Attention lets the model use context across the whole sentence in parallel—without hand-written pronoun rules."
       },
       {
         "id": "quiz-10-q14",
@@ -2487,7 +2487,7 @@
         "number": 15,
         "module": "C16",
         "difficulty": "Hard",
-        "question": "Which chronological order of the first 5 papers (1936\u20131978) is exact?",
+        "question": "Which chronological order of the first 5 papers (1936–1978) is exact?",
         "options": [
           "Turing -> Shannon -> Rosenblatt -> Minsky & Papert -> Lamport",
           "Shannon -> Turing -> Rosenblatt -> Lamport -> Minsky & Papert",
@@ -2502,7 +2502,7 @@
         "number": 16,
         "module": "C16",
         "difficulty": "Hard",
-        "question": "Which chronological order of the next 5 papers (1986\u20132020) is exact?",
+        "question": "Which chronological order of the next 5 papers (1986–2020) is exact?",
         "options": [
           "Backprop -> PageRank -> AlexNet -> Transformer -> GPT-3",
           "PageRank -> Backprop -> AlexNet -> GPT-3 -> Transformer",
@@ -2511,6 +2511,811 @@
         ],
         "correctIndex": 0,
         "explanation": "1986 Backprop -> 1998 PageRank -> 2012 AlexNet -> 2017 Transformer -> 2020 GPT-3."
+      }
+    ]
+  },
+  {
+    "id": "quiz-11",
+    "number": 11,
+    "title": "How a Transformer reads a sentence",
+    "description": "Trace a pronoun through attention, positional information and next-token prediction.",
+    "modules": [
+      "C18"
+    ],
+    "questions": [
+      {
+        "question": "Which component lets one token combine information from earlier tokens?",
+        "options": [
+          "Position index",
+          "Tokenizer",
+          "Self-attention",
+          "Output sampler"
+        ],
+        "correctIndex": 2,
+        "explanation": "Attention computes a weighted mixture of values from positions the token may access.",
+        "id": "quiz-11-q01",
+        "number": 1,
+        "module": "C18",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Why can “Dev called Riya” and “Riya called Dev” mean different things despite using identical words?",
+        "options": [
+          "Training labels change at inference",
+          "One sentence must contain more tokens",
+          "One sentence needs a larger vocabulary",
+          "The positions assign different roles"
+        ],
+        "correctIndex": 3,
+        "explanation": "The word order changes who placed the call. Position information lets the model distinguish the two orders.",
+        "id": "quiz-11-q02",
+        "number": 2,
+        "module": "C18",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "A model fills “I left my [MASK] at the station” using clues on both sides. Which objective matches?",
+        "options": [
+          "Image denoising",
+          "Masked prediction",
+          "Sentence clustering",
+          "Causal continuation"
+        ],
+        "correctIndex": 1,
+        "explanation": "The training gap is surrounded by visible evidence, so a masked objective can exploit both sides.",
+        "id": "quiz-11-q03",
+        "number": 3,
+        "module": "C18",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which object carries the information mixed by attention after weights are computed?",
+        "options": [
+          "Key",
+          "Query",
+          "Token ID",
+          "Value"
+        ],
+        "correctIndex": 3,
+        "explanation": "The query and keys determine relevance scores. Values supply the features that get combined.",
+        "id": "quiz-11-q04",
+        "number": 4,
+        "module": "C18",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which operation happens separately at each position inside a standard Transformer block?",
+        "options": [
+          "The feed-forward transformation",
+          "Sorting the vocabulary by frequency",
+          "Comparing a query with all keys",
+          "Summing values across tokens"
+        ],
+        "correctIndex": 0,
+        "explanation": "The same feed-forward network processes each position independently after attention has mixed information.",
+        "id": "quiz-11-q05",
+        "number": 5,
+        "module": "C18",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A model assigns 0.5 to tea, 0.3 to coffee and 0.2 to water. Which token does greedy decoding select?",
+        "options": [
+          "Any token with equal chance",
+          "Coffee",
+          "Tea",
+          "Water"
+        ],
+        "correctIndex": 2,
+        "explanation": "Greedy decoding takes the largest probability at this step. Sampling could choose a different token.",
+        "id": "quiz-11-q06",
+        "number": 6,
+        "module": "C18",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "What does a causal mask prevent when a model trains on complete sentences?",
+        "options": [
+          "Using any previous token",
+          "Calculating several positions together",
+          "Reading later positions to predict an earlier continuation",
+          "Updating weights"
+        ],
+        "correctIndex": 2,
+        "explanation": "The mask blocks information from the future even when a complete training sequence is present.",
+        "id": "quiz-11-q07",
+        "number": 7,
+        "module": "C18",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "What makes an early clue accessible to a distant position in a single attention layer?",
+        "options": [
+          "A larger output alphabet",
+          "A direct comparison with the earlier key",
+          "Deleting all intervening tokens",
+          "Sampling every position twice"
+        ],
+        "correctIndex": 1,
+        "explanation": "An allowed earlier position can contribute its value without passing through every intervening recurrent state.",
+        "id": "quiz-11-q08",
+        "number": 8,
+        "module": "C18",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "Two scalar values are 10 and 2. Their weights in that order are 0.25 and 0.75. What is their mixture?",
+        "options": [
+          "12",
+          "8",
+          "6",
+          "4"
+        ],
+        "correctIndex": 3,
+        "explanation": "Multiply before adding. The contributions are 2.5 and 1.5.",
+        "id": "quiz-11-q09",
+        "number": 9,
+        "module": "C18",
+        "difficulty": "Hard"
+      },
+      {
+        "question": "Why can a causal model train multiple positions together yet generate sequentially?",
+        "options": [
+          "Training already supplies the prefixes. Generation must obtain each new token.",
+          "Generation updates all parameters after each word.",
+          "Training skips attention entirely.",
+          "Training sees future answers through the mask."
+        ],
+        "correctIndex": 0,
+        "explanation": "At inference the next prefix depends on the sampled token. During training the reference prefixes are already available.",
+        "id": "quiz-11-q10",
+        "number": 10,
+        "module": "C18",
+        "difficulty": "Hard"
+      }
+    ]
+  },
+  {
+    "id": "quiz-12",
+    "number": 12,
+    "title": "How a language model learns from pairs",
+    "description": "Build a bigram table, calculate probabilities and see why a model can generate an unseen sentence.",
+    "modules": [
+      "C19"
+    ],
+    "questions": [
+      {
+        "question": "Which event supplies a target in next-token pre-training?",
+        "options": [
+          "The learning rate",
+          "The largest logit",
+          "A vote after deployment",
+          "The actual following token in the text"
+        ],
+        "correctIndex": 3,
+        "explanation": "Shift the sequence by one position to create input and target pairs.",
+        "id": "quiz-12-q01",
+        "number": 1,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "What does a word bigram model condition on?",
+        "options": [
+          "Only the final punctuation",
+          "Every word in the prefix",
+          "The first two words of a document",
+          "The immediately preceding word"
+        ],
+        "correctIndex": 3,
+        "explanation": "A bigram consists of the previous word and its successor, leaving one word of context.",
+        "id": "quiz-12-q02",
+        "number": 2,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "What is the role of END in a sentence model?",
+        "options": [
+          "Make every sentence equally long",
+          "Guarantee correct grammar",
+          "Learn when a sentence can stop",
+          "Erase the earlier counts"
+        ],
+        "correctIndex": 2,
+        "explanation": "Transitions to END give the generator a way to terminate.",
+        "id": "quiz-12-q03",
+        "number": 3,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which dataset most directly supports supervised instruction tuning?",
+        "options": [
+          "Requests with examples of useful replies",
+          "A list of model speeds",
+          "A held-out exam answer key",
+          "Unlabelled word frequencies alone"
+        ],
+        "correctIndex": 0,
+        "explanation": "Demonstrations show the desired mapping from instructions to replies.",
+        "id": "quiz-12-q04",
+        "number": 4,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Six observed pairs begin with bus. Four end with stops. What is P(stops given bus)?",
+        "options": [
+          "1/6",
+          "2/3",
+          "1/4",
+          "3/2"
+        ],
+        "correctIndex": 1,
+        "explanation": "The denominator counts all six transitions leaving bus. Four of the six have the target successor.",
+        "id": "quiz-12-q05",
+        "number": 5,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "How can a bigram model create a previously unseen sentence?",
+        "options": [
+          "It first adds a hidden grammar checker",
+          "It always stores complete sentences as outputs",
+          "It joins observed pairs along a new path",
+          "It must retrieve a new website"
+        ],
+        "correctIndex": 2,
+        "explanation": "A path can be new even if every edge was seen during training.",
+        "id": "quiz-12-q06",
+        "number": 6,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "Three of eight guesses are wrong. What is mean zero-one loss?",
+        "options": [
+          "8",
+          "0.625",
+          "3",
+          "0.375"
+        ],
+        "correctIndex": 3,
+        "explanation": "Total loss is three. Divide by all eight predictions to obtain the mean.",
+        "id": "quiz-12-q07",
+        "number": 7,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "During ordinary inference a chatbot uses a newly supplied name. What changed immediately?",
+        "options": [
+          "The stored model parameters",
+          "The available context",
+          "All training labels",
+          "The learned vocabulary size"
+        ],
+        "correctIndex": 1,
+        "explanation": "The prompt contains the name. Using it does not require an optimizer step.",
+        "id": "quiz-12-q08",
+        "number": 8,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A true token receives 0.4 from A and 0.1 from B. Both models rank another token first. Which incurs less negative log loss?",
+        "options": [
+          "A",
+          "B",
+          "Neither has a defined loss",
+          "They tie because both missed"
+        ],
+        "correctIndex": 0,
+        "explanation": "A gives the true event more probability and therefore receives a smaller negative log penalty.",
+        "id": "quiz-12-q09",
+        "number": 9,
+        "module": "C19",
+        "difficulty": "Hard"
+      },
+      {
+        "question": "A model has three starts, two places after each start and two endings after every place. How many distinct complete paths exist if all choices combine?",
+        "options": [
+          "6",
+          "12",
+          "7",
+          "8"
+        ],
+        "correctIndex": 1,
+        "explanation": "Each start supports four combinations, giving 3 × 2 × 2 paths.",
+        "id": "quiz-12-q10",
+        "number": 10,
+        "module": "C19",
+        "difficulty": "Hard"
+      }
+    ]
+  },
+  {
+    "id": "quiz-13",
+    "number": 13,
+    "title": "Perplexity, hallucinations and benchmarks",
+    "description": "Calculate a surprise score, compare two marking schemes and audit a benchmark claim.",
+    "modules": [
+      "C19"
+    ],
+    "questions": [
+      {
+        "question": "Which data should estimate performance after all model choices are complete?",
+        "options": [
+          "Examples used to tune every setting",
+          "Only the easiest prompts",
+          "Fresh held-out test data",
+          "Copied training examples"
+        ],
+        "correctIndex": 2,
+        "explanation": "Using untouched examples reduces the risk of measuring memorization or selection on the test.",
+        "id": "quiz-13-q01",
+        "number": 1,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which outcome counts as a factual hallucination?",
+        "options": [
+          "Saying the winner is unknown",
+          "Summarizing a supplied notice accurately",
+          "Inventing a winner for a real contest",
+          "Inventing a hero for a fantasy story"
+        ],
+        "correctIndex": 2,
+        "explanation": "A fabricated fact presented as real is a hallucination. Creative invention can be the requested task.",
+        "id": "quiz-13-q02",
+        "number": 2,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Nearly every model scores 99.9% on the same test. What is the main measurement concern?",
+        "options": [
+          "Saturation",
+          "Slow inference",
+          "Temperature drift",
+          "A larger vocabulary"
+        ],
+        "correctIndex": 0,
+        "explanation": "With little room near the ceiling, the test struggles to distinguish strong systems.",
+        "id": "quiz-13-q03",
+        "number": 3,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "An evaluation question appears verbatim in training material. What is the concern?",
+        "options": [
+          "Negative marking",
+          "A smaller context window",
+          "Clustering",
+          "Contamination"
+        ],
+        "correctIndex": 3,
+        "explanation": "The test may measure recall of leaked items instead of performance on unseen problems.",
+        "id": "quiz-13-q04",
+        "number": 4,
+        "module": "C19",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which change usually spreads sampling probability over more alternatives?",
+        "options": [
+          "Raise temperature",
+          "Force a single answer",
+          "Lower temperature",
+          "Use greedy selection"
+        ],
+        "correctIndex": 0,
+        "explanation": "Increasing temperature flattens relative scores and can increase output variety.",
+        "id": "quiz-13-q05",
+        "number": 5,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A model assigns probability 1/8 to the true token. How many bits of surprise is that?",
+        "options": [
+          "0.125",
+          "8",
+          "3",
+          "2"
+        ],
+        "correctIndex": 2,
+        "explanation": "Two to the third power is eight, so the negative base-two log of one eighth is three.",
+        "id": "quiz-13-q06",
+        "number": 6,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "What does lower perplexity establish with identical text and tokenization?",
+        "options": [
+          "Better average likelihood of the actual continuations",
+          "The model uses fewer parameters",
+          "Every statement is true",
+          "It is faster to run"
+        ],
+        "correctIndex": 0,
+        "explanation": "The score measures predictive fit to that evaluation sequence. It does not measure verification or speed.",
+        "id": "quiz-13-q07",
+        "number": 7,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "Which comparison is fairest for choosing a campus notice assistant?",
+        "options": [
+          "Let only one system browse",
+          "Use the same unseen notices, tools and grading rules",
+          "Compare each vendor’s best unrelated score",
+          "Use different sets of easy questions"
+        ],
+        "correctIndex": 1,
+        "explanation": "Equal conditions isolate the difference between systems on the task that matters.",
+        "id": "quiz-13-q08",
+        "number": 8,
+        "module": "C19",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "Two actual tokens received 1/4 and 1/16. What is perplexity?",
+        "options": [
+          "16",
+          "10",
+          "8",
+          "4"
+        ],
+        "correctIndex": 2,
+        "explanation": "Their surprises are two and four bits. The mean is three bits, giving 2³ = 8.",
+        "id": "quiz-13-q09",
+        "number": 9,
+        "module": "C19",
+        "difficulty": "Hard"
+      },
+      {
+        "question": "A question gives +4 for correct, −1 for wrong and zero for blank. At which probability is guessing worth exactly zero on average?",
+        "options": [
+          "50%",
+          "25%",
+          "80%",
+          "20%"
+        ],
+        "correctIndex": 3,
+        "explanation": "Expected marks are 4p − (1 − p). Solving 5p − 1 = 0 gives 0.2.",
+        "id": "quiz-13-q10",
+        "number": 10,
+        "module": "C19",
+        "difficulty": "Hard"
+      }
+    ]
+  },
+  {
+    "id": "quiz-14",
+    "number": 14,
+    "title": "What does it mean for a machine to learn?",
+    "description": "Define a prediction task, take a gradient step and spot overfitting on unseen examples.",
+    "modules": [
+      "C20"
+    ],
+    "questions": [
+      {
+        "question": "Which is the broadest field among these choices?",
+        "options": [
+          "Machine learning",
+          "Deep learning",
+          "Artificial intelligence",
+          "Language modelling"
+        ],
+        "correctIndex": 2,
+        "explanation": "AI includes learned methods and search or rule-based systems.",
+        "id": "quiz-14-q01",
+        "number": 1,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "A model predicts the number of minutes until a bus arrives. Which task is this?",
+        "options": [
+          "Classification",
+          "Clustering",
+          "Regression",
+          "Tokenization"
+        ],
+        "correctIndex": 2,
+        "explanation": "Minutes are a measured quantity. The distance between predicted and actual minutes matters.",
+        "id": "quiz-14-q02",
+        "number": 2,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "An email system outputs 0 for ordinary mail and 1 for spam. What type of prediction is this?",
+        "options": [
+          "Clustering",
+          "Regression",
+          "Denoising",
+          "Classification"
+        ],
+        "correctIndex": 3,
+        "explanation": "The numeric codes stand for two categories. Changing their names would leave the task unchanged.",
+        "id": "quiz-14-q03",
+        "number": 3,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which quantity is a learned parameter in the model 10 + w × distance if 10 is fixed?",
+        "options": [
+          "The order ID",
+          "The recorded distance",
+          "The actual delivery time",
+          "w"
+        ],
+        "correctIndex": 3,
+        "explanation": "Training changes w. Distance is a feature and actual time is a target.",
+        "id": "quiz-14-q04",
+        "number": 4,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "A store groups customers by shopping patterns without supplied categories. What is it doing?",
+        "options": [
+          "Unsupervised clustering",
+          "Supervised classification",
+          "Next-token prediction",
+          "Reward optimization"
+        ],
+        "correctIndex": 0,
+        "explanation": "The algorithm searches for similar groups without receiving group labels.",
+        "id": "quiz-14-q05",
+        "number": 5,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "What is the experience E for a system trained to predict food delivery time?",
+        "options": [
+          "Past orders and their actual arrival times",
+          "The goal of predicting arrival",
+          "The next estimate alone",
+          "Mean error in minutes"
+        ],
+        "correctIndex": 0,
+        "explanation": "Experience is the evidence used for learning. Mean error is the performance measure.",
+        "id": "quiz-14-q06",
+        "number": 6,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "Why reserve matches from a later season to assess a forecast?",
+        "options": [
+          "They make team names into parameters",
+          "They approximate genuinely future cases",
+          "They guarantee higher accuracy",
+          "They remove the need for a metric"
+        ],
+        "correctIndex": 1,
+        "explanation": "A chronological split mimics deployment where future outcomes are unknown.",
+        "id": "quiz-14-q07",
+        "number": 7,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A slope is positive at the current parameter value. With a small positive learning rate, which way does gradient descent move that parameter?",
+        "options": [
+          "Exactly to zero",
+          "Up in value",
+          "It cannot move",
+          "Down in value"
+        ],
+        "correctIndex": 3,
+        "explanation": "Subtracting a positive step from the current value decreases the parameter.",
+        "id": "quiz-14-q08",
+        "number": 8,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "The signed prediction errors are −4, +2 and +3 minutes. What is mean absolute error?",
+        "options": [
+          "9 minutes",
+          "3 minutes",
+          "1 minute",
+          "1/3 minute"
+        ],
+        "correctIndex": 1,
+        "explanation": "Absolute errors sum to 9. Divide by three orders.",
+        "id": "quiz-14-q09",
+        "number": 9,
+        "module": "C20",
+        "difficulty": "Hard"
+      },
+      {
+        "question": "A parameter is 3, its gradient is −32 and the rate is 0.025. What is the next value?",
+        "options": [
+          "35",
+          "3.025",
+          "3.8",
+          "2.2"
+        ],
+        "correctIndex": 2,
+        "explanation": "Subtracting a negative step adds 0.8 to the starting value.",
+        "id": "quiz-14-q10",
+        "number": 10,
+        "module": "C20",
+        "difficulty": "Hard"
+      }
+    ]
+  },
+  {
+    "id": "quiz-15",
+    "number": 15,
+    "title": "From learning signals to AI agents",
+    "description": "Compare four learning methods, trace a reward loop and follow a prompt through latent diffusion.",
+    "modules": [
+      "C20"
+    ],
+    "questions": [
+      {
+        "question": "What provides the answer when a learner hides a word from an existing sentence?",
+        "options": [
+          "The original sentence",
+          "A future user rating",
+          "A manually assigned cluster",
+          "The sampling temperature"
+        ],
+        "correctIndex": 0,
+        "explanation": "The input itself supplies the target when the hidden piece is revealed.",
+        "id": "quiz-15-q01",
+        "number": 1,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which term means a rule for choosing actions given the current state?",
+        "options": [
+          "Policy",
+          "Environment",
+          "Reward",
+          "Feature count"
+        ],
+        "correctIndex": 0,
+        "explanation": "A policy maps available state information to an action or a distribution over actions.",
+        "id": "quiz-15-q02",
+        "number": 2,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Which system most clearly demonstrates an agent loop?",
+        "options": [
+          "An interface displays a saved chat",
+          "An app lists fixed help text",
+          "A model predicts a single token",
+          "A scheduler checks a conflict and searches for another slot"
+        ],
+        "correctIndex": 3,
+        "explanation": "The scheduler uses the result of one action to decide the next action.",
+        "id": "quiz-15-q03",
+        "number": 3,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "A robot receives points only when a parcel arrives. What kind of feedback is this?",
+        "options": [
+          "A label for every move",
+          "A cluster identifier",
+          "Delayed reward",
+          "A missing text token"
+        ],
+        "correctIndex": 2,
+        "explanation": "The outcome arrives after actions. The learner must connect earlier choices to later results.",
+        "id": "quiz-15-q04",
+        "number": 4,
+        "module": "C20",
+        "difficulty": "Easy"
+      },
+      {
+        "question": "Why use a latent representation in image diffusion?",
+        "options": [
+          "It removes the need for a decoder",
+          "It converts every image into a class label",
+          "Repeated denoising can run on a smaller representation",
+          "It guarantees identical outputs"
+        ],
+        "correctIndex": 2,
+        "explanation": "A compact latent reduces computation in the repeated steps. A decoder produces the final pixels.",
+        "id": "quiz-15-q05",
+        "number": 5,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "The same prompt creates different pictures twice. Which change could explain this?",
+        "options": [
+          "The decoder was necessarily removed",
+          "The prompt must have a spelling mistake",
+          "The model must have been retrained",
+          "Different starting noise"
+        ],
+        "correctIndex": 3,
+        "explanation": "Different random starting points can produce different results under the same text guidance.",
+        "id": "quiz-15-q06",
+        "number": 6,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "What does comparing two assistant replies directly tell a trainer?",
+        "options": [
+          "Whether every stated fact is true",
+          "Which response a reviewer prefers",
+          "The exact best learning rate",
+          "The number of training tokens"
+        ],
+        "correctIndex": 1,
+        "explanation": "Preferences can reward useful behaviour while still favouring an inaccurate statement.",
+        "id": "quiz-15-q07",
+        "number": 7,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A chat app adds saved preferences to a prompt. Which layer supplies that feature?",
+        "options": [
+          "The gradient of a token",
+          "The product surrounding the model",
+          "The output vocabulary alone",
+          "The denoising objective"
+        ],
+        "correctIndex": 1,
+        "explanation": "The application can store and retrieve context without changing model weights.",
+        "id": "quiz-15-q08",
+        "number": 8,
+        "module": "C20",
+        "difficulty": "Medium"
+      },
+      {
+        "question": "A robot earns 12 points on delivery and loses 2 per move. Which completed route gives 4 points?",
+        "options": [
+          "Eight moves",
+          "Four moves",
+          "Six moves",
+          "Two moves"
+        ],
+        "correctIndex": 1,
+        "explanation": "With four moves the reward is 12 − 2 × 4 = 4.",
+        "id": "quiz-15-q09",
+        "number": 9,
+        "module": "C20",
+        "difficulty": "Hard"
+      },
+      {
+        "question": "A robot is rewarded only for finishing quickly. It quits immediately. What should be revised first?",
+        "options": [
+          "Randomly rename the states",
+          "Increase the penalty for time even more",
+          "The reward should account for successful completion",
+          "Remove the completion signal permanently"
+        ],
+        "correctIndex": 2,
+        "explanation": "Quitting exploits the measurement. Reward the intended outcome and enforce the relevant constraints.",
+        "id": "quiz-15-q10",
+        "number": 10,
+        "module": "C20",
+        "difficulty": "Hard"
       }
     ]
   }

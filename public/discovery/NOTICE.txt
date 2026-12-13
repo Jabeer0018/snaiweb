@@ -1,0 +1,1 @@
+The bundled shell.js uses just-bash 3.6.4 (Apache 2.0), bundled for browsers with esbuild. The node:zlib entry points are stubbed. The lab implements compression using the browser Compression Streams API. Bundled dependency notices are included in shell.js and accompanying license files.
