@@ -1,0 +1,83 @@
+"""Browser smoke tests. Run from project root with CHROMIUM_PATH set."""
+import subprocess,tempfile,os,json
+from playwright.sync_api import sync_playwright,expect
+with tempfile.TemporaryDirectory() as d:
+ p=subprocess.Popen(['node','preview.mjs'],env={**os.environ,'NO_OPEN':'1','PORT':'17423','SNAI_DATA_DIR':d},stdout=subprocess.PIPE)
+ try:
+  url=p.stdout.readline().decode().strip().split()[-1]
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--disable-gpu'])
+   page=browser.new_page(viewport={'width':1366,'height':816},color_scheme="dark")
+   page.set_default_timeout(8000)
+   page.on('pageerror',lambda e:print('PAGE ERROR',e))
+   page.on('response',lambda r:print(r.status,r.url) if r.status>=400 else None)
+   def btn(label):return page.get_by_role('button',name=label,exact=True)
+   def openq(q,m="Practice"):
+    page.goto(url+'lab?question='+q+'&mode='+m)
+    page.wait_for_selector('.pad .monaco-editor',state='attached')
+   def code(s):
+    page.locator('.pad .view-lines').click(position={'x':15,'y':9})
+    page.keyboard.press('Control+a')
+    page.keyboard.insert_text(s)
+    page.wait_for_timeout(200)
+   def run(s):
+    code(s)
+    btn('Run').click()
+    btn('Run').wait_for(timeout=65000)
+    print(s[:28],page.locator('.console-box').inner_text()[:100],flush=True)
+   for group,q in [('contest','The Lab Inventory'),('coding','Three Levels of Access'),('discovery','The lab inventory')]:
+    page.goto(url+'playground?tab='+group)
+    a=page.locator(".dc-hero a[target]").first if group=="discovery" else page.get_by_text(q,exact=True).first
+    a.wait_for()
+    with page.expect_popup() as pop:a.click()
+    w=pop.value
+    w.wait_for_selector('.pad .monaco-editor')
+    print(w.url)
+    w.get_by_role('button',name='Save '+q,exact=True).click()
+    w.wait_for_timeout(100)
+    w.close()
+   page.goto(url+'saved')
+   page.get_by_text('Three Levels of Access',exact=True).first.wait_for()
+   openq('count')
+   run('man wc')
+   expect(page.locator('.console-box .dc-doc')).to_contain_text('SYNOPSIS')
+   if os.getenv('SHOTS'):page.screenshot(path='../work.png')
+   run('help wc')
+   expect(page.locator('.console-box .dc-doc')).to_contain_text('SYNOPSIS')
+   run('wc -l inventory.txt')
+   expect(page.locator('.console-box')).to_contain_text('5 inventory.txt')
+   btn('Input').click()
+   page.get_by_label('Custom input').fill('One\nTwo\n')
+   run('wc -l inventory.txt')
+   expect(page.locator('.console-box')).to_contain_text('2 inventory.txt')
+   btn('Input').click()
+   page.get_by_label('Input source').select_option('stdin')
+   page.get_by_label('Custom input').fill('abc def\n')
+   run('wc -w')
+   expect(page.locator('.console-box')).to_contain_text('2')
+   run('badcommand')
+   expect(btn('Error')).to_have_attribute('aria-pressed','true')
+   run('wc -l < inventory.txt > count.txt')
+   expect(page.locator('.console-box')).to_contain_text('2')
+   btn('Submit').click()
+   expect(page.locator('.dc-review')).to_contain_text('10/10')
+   for f,id in [('contest-challenges','cli-a1'),('challenges-100','easy-git-36')]:
+    item=next(x for x in json.load(open('content/playground/'+f+'.json')) if x['id']==id)
+    openq(id,'Learning')
+    run(item.get('solution') or item['workedSolution']['commands'])
+    btn('Submit').click()
+    expect(page.locator('.dc-review')).to_contain_text('10/10')
+   openq('count','Exam')
+   code('wc -l < inventory.txt > count.txt')
+   btn('Submit').click();btn('Finish exam').click()
+   expect(page.locator('.dc-review')).to_contain_text('10/10')
+   for w in [320,390,768,1024,1440]:
+    page.set_viewport_size({'width':w,'height':805})
+    openq('count','Learning')
+    if w<=850:btn('Workspace').click()
+    run('man wc')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if os.getenv('SHOTS'):page.screenshot(path='../work'+str(w)+'.png')
+   print('PASS')
+   browser.close()
+ finally:p.terminate();p.wait()

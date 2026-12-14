@@ -1,4 +1,5 @@
-import {ReadingMode} from "@/components/ReadingMode";
+import { ExamLens } from "@/components/ExamLens";
+import { ReadingMode } from "@/components/ReadingMode";
 import { AiPractice } from "@/components/AiPractice";
 import series from "@/content/ai-lessons.json";
 import prompts from "@/content/lesson-prompts.json";
@@ -139,7 +140,7 @@ export default async function TopicPage({
           aria-label="Lesson sections"
           className="flex flex-wrap gap-2 border-b border-border pb-5 text-sm"
         >
-          <ReadingMode/>
+          <ReadingMode />
           <a
             href="#read"
             className="rounded-full bg-foreground px-4 py-2 text-background"
@@ -203,6 +204,7 @@ export default async function TopicPage({
           <LessonKnowledgeChecks questions={knowledgeChecks} />
         </div>
 
+        <ExamLens slug={moduleSlug} />
         {/* Prev / Next Navigation */}
         <nav
           aria-label="Topic pagination"

@@ -9,7 +9,6 @@ import {
   BrainCircuit,
   ClipboardList,
   CalendarDays,
-  RotateCcw,
   CheckCircle2,
   Circle,
   Network,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { getReadingProgress, getBookmarks } from "@/lib/storage";
 import { get, historyMap } from "@/lib/learning";
+import { SessionPlan } from "./SessionPlan";
 import { Machine } from "./Machine";
 type Lesson = { title: string; href: string };
 type Task = { id: string; title: string; minutes: number };
@@ -28,9 +28,9 @@ function snapshot() {
     (x) => typeof x.lastIndependent === "boolean",
   );
   return {
+    evidence,
     read,
     complete: new Set(read.filter((x) => x.completed).map((x) => x.href)),
-    due: evidence.filter((x) => x.missed && x.due <= Date.now()).length,
     accuracy: independent.length
       ? Math.round(
           (100 * independent.filter((x) => x.lastIndependent).length) /
@@ -109,7 +109,7 @@ export function Desk({
         Loading your study plan…
       </p>
     );
-  const { read, complete, prefs, now, due, scores, last } = d;
+  const { read, complete, prefs, now, scores, last } = d;
   const open = read.find(
     (x) => !x.completed && lessons.some((t) => t.href === x.href),
   );
@@ -140,7 +140,7 @@ export function Desk({
           <p>
             {read.length
               ? "Pick up where you left off."
-              : "Welcome to Systems & AI Essentials. Here’s where to start."}
+              : "Learn how computers and AI work. Try a command, test yourself and review mistakes."}
           </p>
         </div>
         <span>
@@ -152,7 +152,7 @@ export function Desk({
           })}
         </span>
       </div>
-      <div className="deskGrid">
+      <div className="deskGrid" id="plan">
         <section className="heroStudy">
           <Machine />
           <div>
@@ -218,63 +218,15 @@ export function Desk({
             <b>{d.accuracy}</b>
           </div>
         </section>
-        <section className="paper plan">
-          <div className="rowTitle">
-            <h2>Study plan</h2>
-            <Link href="/revision">
-              Revision <ArrowRight size={15} />
-            </Link>
-          </div>
-          <Link
-            className="task"
-            target="_blank"
-            rel="noopener"
-            href={"/lab?question=" + task.id + "&mode=" + mode}
-          >
-            <i className="mint">
-              <SquareTerminal />
-            </i>
-            <div>
-              <b>
-                {recent ? "Resume · " : ""}
-                {task.title}
-              </b>
-              <p>
-                Command Discovery · {mode} · {task.minutes} min
-              </p>
-            </div>
-            <ChevronRight />
-          </Link>
-          <Link
-            className="task"
-            href={due ? "/revision#notebook" : "/playground?tab=quizzes"}
-          >
-            <i className="violet">{due ? <RotateCcw /> : <BrainCircuit />}</i>
-            <div>
-              <b>
-                {due
-                  ? "Review " + due + " past mistake" + (due === 1 ? "" : "s")
-                  : "Test yourself"}
-              </b>
-              <p>
-                {due
-                  ? "Questions due for another attempt"
-                  : "Choose a quiz by topic"}
-              </p>
-            </div>
-            <ChevronRight />
-          </Link>
-          <Link className="task" href="/practice">
-            <i className="amber">
-              <ClipboardList />
-            </i>
-            <div>
-              <b>Build a practice exam</b>
-              <p>Pick topics, length and marking rules</p>
-            </div>
-            <ChevronRight />
-          </Link>
-        </section>
+        <SessionPlan
+          next={next}
+          items={d.evidence}
+          urgent={days === 0 || days === 1}
+          lab={{
+            title: task.title,
+            href: "/lab?question=" + task.id + "&mode=" + mode,
+          }}
+        />
         <section className="paper shortcuts">
           <h2>Your workspace</h2>
           <Link className="task" href="/settings">
@@ -340,7 +292,7 @@ export function Roadmap({
       <h1>Learning progress</h1>
       <p>
         Expand a module to open a lesson. Mark lessons complete as you finish
-        them. Progress is stored in this browser.
+        them. Your progress stays in this browser.
       </p>
       <Link href="/revision#notebook" className="go">
         Review mistakes and topic scores <ArrowRight size={17} />

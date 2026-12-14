@@ -1,0 +1,5 @@
+GNU coreutils 9.12 for WebAssembly
+@ai-ecoverse/wasm-coreutils 9.12.0-18, GPL-3.0-or-later
+The unmodified package files bin/coreutils (here program.js) and bin/coreutils.wasm run inside a dedicated browser worker. See LICENSE and THIRD-PARTY-NOTICES.md.
+Package and build source: https://github.com/ai-ecoverse/homescoop/tree/main/packages/coreutils
+GNU sources: https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz

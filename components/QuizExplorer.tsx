@@ -30,7 +30,7 @@ interface QuizScoreRecord {
   completed: boolean;
 }
 
-const QUIZ_STORAGE_KEY = "snai_theory_quizzes_v2";
+const quizKey = () => "snai_theory_quizzes_v2";
 const optionLetters = ["A", "B", "C", "D"] as const;
 
 const difficultyBadge: Record<"Easy" | "Medium" | "Hard", string> = {
@@ -67,22 +67,19 @@ export function QuizExplorer({ quizzes }: QuizExplorerProps) {
   >({});
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(QUIZ_STORAGE_KEY);
-      if (raw) {
-        setAllAnswers(
-          JSON.parse(raw) as Record<string, Record<string, number>>,
-        );
+    const load = () => {
+      try {
+        setAllAnswers(JSON.parse(localStorage.getItem(quizKey()) || "{}"));
+      } catch {
+        setAllAnswers({});
       }
-    } catch {
-      // ignore
-    }
+    };
+    load();
   }, []);
-
   function saveAnswers(next: Record<string, Record<string, number>>) {
     setAllAnswers(next);
     try {
-      window.localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(quizKey(), JSON.stringify(next));
     } catch {
       // ignore
     }

@@ -190,3 +190,8 @@
 .study-frame a:hover {
   filter: brightness(0.92);
 }
+.mix-card{border:1px solid var(--border-subtle);border-radius:14px;background:var(--bg-elevated);padding:18px;display:grid;gap:12px}
+.mix-card>div{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
+.mix-card .mix-strip{gap:3px;overflow:hidden;border-radius:10px;height:9px}
+.mix-strip span{background:#269d86}.mix-strip span:nth-child(2){background:#4973ed}.mix-strip span:last-child{background:#ac71d5}
+.mix-card p{font-size:14px;color:var(--text-secondary)}

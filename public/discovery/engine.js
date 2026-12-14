@@ -96,6 +96,7 @@ export function workspace(data, omit) {
       if (name === omit) return res();
       const path = (x) => ctx.fs.resolvePath(ctx.cwd, x);
       if (args.includes("--help")) return res(reference[name] + "\n");
+      if (name === "du") args = args.filter(a => a !== "--apparent-size");
       try {
         let result;
         if (name === "wc") result = await count(args, ctx);
@@ -178,8 +179,8 @@ export function workspace(data, omit) {
     shell,
     used,
     files,
-    async run(code) {
-      const r = await shell.exec(code, { cwd });
+    async run(code, stdin = "") {
+      const r = await shell.exec(code, { cwd, stdin });
       cwd = r.env.PWD || cwd;
       return {
         cwd,
@@ -202,9 +203,9 @@ function normalize(s, format) {
     )
     .join("\n");
 }
-async function attempt(q, data, script, omit) {
+export async function attempt(q, data, script, omit, stdin) {
   const lab = workspace(data, omit);
-  const result = await lab.run(script);
+  const result = await lab.run(script, stdin);
   const fs = lab.shell.fs;
   let unchanged = true;
   for (const [path, value] of Object.entries(lab.files)) {

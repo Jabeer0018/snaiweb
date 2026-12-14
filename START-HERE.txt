@@ -1,72 +1,14 @@
-SNAI COURSE  |  STUDY DESK
+SNAI | Systems and AI Essentials
 
-1. Extract the entire ZIP before starting. Keep the out folder beside preview.mjs.
-2. Install Node.js 22 or 24 if you do not have it.
-3. On your Mac, open the extracted SNAI-Study-Desk folder in VS Code or Antigravity.
-   Open Terminal > New Terminal and run
+1. Extract the whole ZIP. Keep the out folder beside preview.mjs.
+2. Install Node.js 24 if needed. Open the extracted SNAI-Study folder in VS Code.
+3. Open Terminal > New Terminal and run
 
    node preview.mjs
 
-4. The launcher opens the homepage in your default browser on macOS. If it
-   does not open, paste the exact address printed in Terminal into Safari.
-   Leave Terminal open. To stop the preview press Control + C.
+4. Open the exact URL printed in Terminal. Keep Terminal open while studying.
+   Stop the server with Control + C. Return to the same address and browser to keep progress.
+5. Open Student guide for a 20-minute study session. The first Linux run loads about 22 MB.
 
-The included preview needs no npm install. It tries 127.0.0.1 on port 3000
-and then up to 15 other ports. Each host and port has separate browser storage.
-Use the same browser and address to keep progress. On a Mac you can also run
-the included Start-SNAI.command launcher if the operating system permits.
-
-Study Desk
-Use Playground to switch between Command Discovery, CLI labs, coding
-challenges, quizzes, visualizers and mock tests. Browse questions jumps
-to the bank. The difficulty filter groups levels 1–2, 3–4 and 5.
-Click a command in the task to read its manual. Press q to return.
-The ls shortcut fills the prompt. Press Enter to run the command.
-On a lesson, Focus mode hides the navigation and sidebars. Escape exits.
-The visualizer address now follows the selection, so reload keeps the lab.
-
-Dashboard
-Open Settings to add a display name and exam date. Progress shows your
-lesson checklist. Use the sidebar or phone menu to open each study area.
-Search with Command or Control + K. Your system theme is used unless you
-choose light or dark. The dashboard counts lessons marked complete, and
-accuracy uses the latest independent answer per recorded question.
-Use Settings to save an encrypted profile before moving to a new address.
-Coding drafts stay on this browser. Doubt notes can be copied for a tutor.
-The study plan uses this browser's reading history and scheduled reviews.
-
-Study Edition
-Use Practice for a scored first attempt or Learning to change answers.
-Open Revision > Mistake Notebook to tag a miss, retry and plan a review.
-Open /practice on the preview address to build a timed exam. Try a
-command from Commands, or open Playground > Visualizers > Model studio.
-Progress stays in this browser. Use the encrypted backup controls to move
-a snapshot manually. Keep your passphrase safe. There is no password reset.
-Older quiz and mock scores remain separate from these revised attempts.
-
-New lessons
-Choose Learn > How AI learns and predicts. Select a lesson title to read
-the notes or Quiz to start its ten questions. In Playground > Quizzes the
-new quizzes are numbered 11 through 15. A lesson includes one adjustable
-example and three quick checks. Missed checks return in Revision.
-
-Command Discovery
-Choose Guided and open The lab inventory in Command Discovery. It opens
-in a new tab. Use the expand icon for browser fullscreen. In Terminal type
-help wc, then / and search for total. Press Enter, n or N and q to return.
-Compare wc --help and man wc. Try man sort to explore a different utility.
-Drag the divider or focus it and press left/right. Home resets it.
-Use Script to submit. A fresh filesystem is used for each grading input.
-Guided and Independent scripts are saved on this browser. An exam uses
-the current tab and submits its script at expiry or on same-tab recovery.
-Keep the tab open. Closing an exam can lose the attempt.
-
-Source editing
-For live edits run npm ci and npm run dev. Open the address printed by Next.js.
-Regenerate the bundled preview after edits with npm run build:preview.
-See README.md and VERIFICATION.md for tests, scope and limitations.
-
-Model Studio
-Choose Playground > Visualizers > Model studio.
-Each experiment includes an explanation, an activity and an ungraded
-question. Reset experiment restores the current example.
+Study data stays in the browser by default. Settings offers optional encrypted backups.
+Use separate browser profiles on shared computers. See PLAYGROUND.md for the difference between Run and Submit.

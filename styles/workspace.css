@@ -695,3 +695,98 @@ html.dark .workspace {
 .workspace .desk .paper:has(> summary) .task > .lucide-circle:first-child {
   color: var(--text-tertiary);
 }
+.workspace[data-room] main .lesson-series,
+.workspace[data-room] .study-hero,
+.workspace[data-room] .study-band {
+  border-radius: 16px;
+}
+.workspace[data-room] main .lesson-series {
+  background: var(--bg-elevated);
+}
+.workspace .lesson-series > div:first-child {
+  padding: clamp(20px, 2.3vw, 38px);
+}
+.workspace .lesson-series > div:first-child h2 {
+  font-size: clamp(24px, 2.3vw, 36px);
+  max-width: 17ch;
+  margin: 12px 0;
+}
+.workspace .lesson-series a[aria-label] {
+  color: var(--brand);
+  background: var(--tint);
+  border-color: transparent;
+  white-space: nowrap;
+}
+.workspace .lesson-series a[aria-label]:hover {
+  border-color: currentColor;
+}
+.workspace .lesson-series a.flex-1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace[data-room] .study-hero {
+  border: 1px solid #4262a3;
+  padding: clamp(20px, 2.25vw, 36px);
+}
+.workspace[data-room] .study-hero h2 {
+  font-size: clamp(23px, 2.3vw, 34px);
+}
+.workspace[data-room] .study-hero .study-switch a {
+  border-radius: 8px;
+}
+.workspace[data-room] .study-hero .study-switch a:last-child {
+  border-color: #bed2ff80;
+}
+.workspace[data-room] .study-hero .study-switch a:hover {
+  box-shadow: 0 0 0 2px #fff;
+}
+.workspace[data-room] .study-metric {
+  border-radius: 10px;
+  background: #0b204952;
+  border: 1px solid #9ebfff47;
+  padding: 12px 15px;
+}
+.workspace .study-metric .pending-score {
+  font-size: 17px;
+  line-height: 39px;
+  letter-spacing: -0.02em;
+}
+.workspace .study-switch button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.workspace .study-card {
+  background: var(--bg-elevated);
+}
+@media (max-width: 400px) {
+  .workspace .lesson-series > div:not(:first-child) {
+    padding: 12px;
+    gap: 8px;
+  }
+  .workspace .lesson-series a[aria-label] {
+    padding: 8px;
+  }
+}
+.session-plan{min-width:0;scroll-margin-top:90px}
+.sp-head,.sp-head label,.sp-tabs,.sp-tabs button,.session-plan li a,.sp-topic{display:flex;align-items:center;gap:9px}
+.sp-head,.sp-tabs{flex-wrap:wrap}
+.sp-head{justify-content:space-between}
+.sp-head label,.session-plan small{font-size:13px;color:var(--text-secondary)}
+.sp-head select,.sp-tabs button{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;color:var(--text-primary);font-size:14px}
+.sp-tabs{margin:16px 0 12px;gap:6px}
+.sp-tabs button[aria-pressed=true]{background:#3057d5;color:white;border-color:transparent}
+.session-plan ol{margin:12px 0}
+.session-plan li a,.sp-topic{border-top:1px solid var(--border-subtle);padding:12px 0;font-size:14px;font-weight:600}
+.session-plan li a:hover,.sp-topic:hover,.session-plan summary{color:var(--brand)}
+.session-plan li small{min-width:64px;font-variant-numeric:tabular-nums}
+.session-plan li span,.sp-topic span{flex:1;text-transform:capitalize}
+.session-plan summary{font-size:14px;font-weight:600;cursor:pointer}
+.session-plan details p{margin:12px 0}
+.sp-topic progress{width:21%;height:8px;accent-color:var(--brand)}
+.sp-topic small{width:76px;text-align:right}
+.session-plan a:focus-visible,.session-plan button:focus-visible,.session-plan summary:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+@media(max-width:550px){.sp-tabs button{font-size:13px;padding:9px}.sp-topic progress{display:none}.session-plan li small{min-width:49px}}
+@media(prefers-reduced-motion:no-preference){.session-plan button,.session-plan a{transition:color .15s,background-color .15s}}
+@media(min-width:1221px){.heroStudy>div{width:55%}.machine{width:43%}}
+.session-plan li span{text-transform:none}

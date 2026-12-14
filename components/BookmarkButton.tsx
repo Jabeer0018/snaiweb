@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface BookmarkButtonProps {
   id: string;
-  type: "topic" | "command";
+  type: "topic" | "command" | "question";
   title: string;
   subtitle?: string;
   href: string;

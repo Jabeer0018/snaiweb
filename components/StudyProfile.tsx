@@ -162,10 +162,10 @@ export function Profile() {
   return (
     <details className="study-card">
       <summary className="cursor-pointer font-semibold">
-        Save or restore a study profile
+        Optional encrypted study backup
       </summary>
       <p>
-        Snapshots include your doubt notes and dashboard preferences. Guest
+        Snapshots include your doubt notes and dashboard preferences. Your
         progress stays in this browser. Save an encrypted snapshot on the
         computer running the preview, or download one to transfer progress
         between devices. Restore with the same name and passphrase. There is no
@@ -174,7 +174,7 @@ export function Profile() {
       </p>
       <div className="study-form">
         <label>
-          Profile name
+          Backup name
           <input
             value={name}
             onChange={(e) => N(e.target.value)}
@@ -182,7 +182,7 @@ export function Profile() {
           />
         </label>
         <label>
-          Passphrase
+          Backup passphrase
           <input
             type="password"
             value={pass}
@@ -197,7 +197,7 @@ export function Profile() {
           Save on computer
         </button>
         <button disabled={busy} onClick={() => act("restore")}>
-          Restore saved profile
+          Restore saved backup
         </button>
         <button disabled={busy} onClick={() => act("download")}>
           Download snapshot

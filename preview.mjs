@@ -24,6 +24,9 @@ const types = {
   ".html": "text/html",
   ".txt": "text/plain",
   ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
+  ".mjs": "text/javascript",
+  ".ttf": "font/ttf",
   ".woff": "font/woff",
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -31,7 +34,8 @@ const types = {
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
 };
-const host = "127.0.0.1";
+const hosted = process.env.SNAI_HOSTED === "1" && !!process.env.SNAI_ORIGIN;
+const host = hosted ? "0.0.0.0" : "127.0.0.1";
 const bank = JSON.parse(
   readFileSync(
     new URL("./content/practice-bank.json", import.meta.url),
@@ -55,6 +59,7 @@ const server = createServer(async (req, res) => {
       return;
     }
     const profile = req.url?.match(/^\/api\/profile\/([a-f0-9]{64})$/);
+    if (profile && hosted) { res.writeHead(404); res.end(); return; }
     if (profile) {
       if (
         req.headers.host !== "127.0.0.1:" + port &&
@@ -165,7 +170,7 @@ const server = createServer(async (req, res) => {
         (name.startsWith("api/")
           ? "application/json"
           : "application/octet-stream"),
-      "Cache-Control": "no-cache",
+      "Cache-Control": name.startsWith("linux/") ? "private, max-age=3600" : "no-cache",
     });
     if (req.method === "HEAD") {
       res.end();
@@ -182,7 +187,7 @@ const server = createServer(async (req, res) => {
 let port = Number(process.env.PORT || 3000);
 const limit = port + 15;
 server.on("error", (error) => {
-  if (error.code === "EADDRINUSE" && port < limit) {
+  if (!hosted && error.code === "EADDRINUSE" && port < limit) {
     console.warn(
       "Port " +
         port +
@@ -195,6 +200,7 @@ server.on("error", (error) => {
   process.exitCode = 1;
 });
 server.on("listening", () => {
+  if (hosted) { console.log("Serving SNAI on", process.env.SNAI_ORIGIN); return; }
   const url = "http://" + host + ":" + port + "/";
   console.log(
     "SNAI is ready at " +

@@ -8,7 +8,6 @@
 
 # Next.js
 /.next/
-/out/
 
 # Production
 /build
@@ -37,3 +36,19 @@ yarn-error.log*
 next-env.d.ts
 
 # Standalone preview is generated in out/
+
+.env*
+*.sqlite*
+*.db*
+*.key
+client_secret*.json
+
+# Private classroom materials
+*roster*.txt
+*slips*.txt
+*credentials*.txt
+*roster*.csv
+*credentials*.csv
+
+enrolment.json
+SNAI-Private*/

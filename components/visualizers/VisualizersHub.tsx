@@ -77,6 +77,12 @@ const labs = [
     "Follow the transformation from input text to model output.",
     dynamic(() => import("./AiLlmVisualizer").then((m) => m.AiLlmVisualizer)),
   ],
+  [
+    "pipes",
+    "Linux pipes",
+    "Trace the output of sort and uniq one step at a time.",
+    dynamic(() => import("./Pipeline")),
+  ],
 ] as const;
 export function VisualizersHub() {
   const params = useSearchParams();
@@ -99,7 +105,9 @@ export function VisualizersHub() {
               window.history.replaceState(null, "", url);
             }}
           >
-            <span className="mr-2 font-mono text-xs opacity-70">0{i + 1}</span>
+            <span className="mr-2 font-mono text-xs opacity-70">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             {label}
           </button>
         ))}

@@ -223,9 +223,9 @@
     "cases": [
       {
         "files": {
-          "placements.txt": "101,Jabeer,CSE,1200000\n102,Arjun,ECE,850000\n103,Sarah,AI,1500000\n104,Rahul,CSE,950000\n105,David,IT,1100000\n"
+          "placements.txt": "101,Kiran,CSE,1200000\n102,Arjun,ECE,850000\n103,Sarah,AI,1500000\n104,Rahul,CSE,950000\n105,David,IT,1100000\n"
         },
-        "expected": "Jabeer,1200000\nArjun,850000\nSarah,1500000\nRahul,950000\nDavid,1100000\n"
+        "expected": "Kiran,1200000\nArjun,850000\nSarah,1500000\nRahul,950000\nDavid,1100000\n"
       },
       {
         "files": {
@@ -293,9 +293,9 @@
     "cases": [
       {
         "files": {
-          "marks.txt": "Jabeer:78\nArjun:92\nSarah:85\nRahul:100\nDavid:9\n"
+          "marks.txt": "Kiran:78\nArjun:92\nSarah:85\nRahul:100\nDavid:9\n"
         },
-        "expected": "Rahul:100\nArjun:92\nSarah:85\nJabeer:78\nDavid:9\n"
+        "expected": "Rahul:100\nArjun:92\nSarah:85\nKiran:78\nDavid:9\n"
       },
       {
         "files": {
@@ -764,10 +764,10 @@
     "commands": [
       "du"
     ],
-    "brief": "Produce one summary line for the folder cache in the default units of this lab, including the directory name. The lab models logical sizes in KiB rounded upward.",
+    "brief": "Report one total for the apparent size of cache in KiB, rounded up. Include the directory name. Look up the option for apparent size because allocated disk blocks can be larger.",
     "target": "size.txt",
-    "solution": "du -s cache > size.txt",
-    "why": "Summary mode prints one total for the argument. Physical disk usage on a different filesystem can vary.",
+    "solution": "du -s --apparent-size cache > size.txt",
+    "why": "The -s option prints one total. --apparent-size counts logical bytes instead of allocated blocks. In this exercise the two small files fit within one KiB.",
     "hint": "Find the option that suppresses individual file and child totals.",
     "cases": [
       {

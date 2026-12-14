@@ -9,6 +9,12 @@ const files = {
   "notes.txt": "first line\nsecond line\n",
 };
 export function Sandbox({ tool }: { tool: string }) {
+  const [linux, choose] = useState(
+    () =>
+      typeof location !== "undefined" &&
+      new URLSearchParams(location.search).get("engine") === "linux",
+  );
+  const [status, show] = useState("");
   const [page, P] = useState(tool),
     [line, L] = useState(""),
     [log, S] = useState<string[]>([]),
@@ -27,6 +33,7 @@ export function Sandbox({ tool }: { tool: string }) {
     worker.current = null;
     clearTimeout(timer.current);
     C("/lab");
+    show("");
     B(false);
   }
   useEffect(
@@ -63,6 +70,37 @@ export function Sandbox({ tool }: { tool: string }) {
     }
     B(true);
     try {
+      if (linux) {
+        const vm = (worker.current ??= new Worker("/linux/worker.mjs", {
+          type: "module",
+        }));
+        const fail = () => {
+          reset();
+          append(
+            "Linux session ended. Try a shorter command or select Course.",
+          );
+        };
+        show("Starting Linux…");
+        timer.current = window.setTimeout(fail, 60000);
+        vm.onerror = fail;
+        vm.onmessage = ({ data }) => {
+          if (data.status) {
+            show(data.status);
+            return;
+          }
+          if (data.failure) return fail();
+          clearTimeout(timer.current);
+          B(false);
+          show("");
+          const { stdout, stderr, exit } = data.result;
+          append(
+            stdout + (stderr ? "\n" + stderr : "") + "\n[exit " + exit + "]",
+          );
+          requestAnimationFrame(() => input.current?.focus());
+        };
+        vm.postMessage({ code: command, files });
+        return;
+      }
       const w = (worker.current ??= new Worker("/discovery/worker.js", {
         type: "module",
       }));
@@ -139,7 +177,22 @@ export function Sandbox({ tool }: { tool: string }) {
           )}
         </div>
         <section className={"dc-terminal " + (mobile ? "dc-away" : "")}>
-          <div className="dc-strip">Practice terminal · temporary files</div>
+          <div className="dc-strip">
+            <select
+              className="runtimeSelect"
+              aria-label="Sandbox environment"
+              disabled={busy}
+              value={linux ? "linux" : "course"}
+              onChange={(e) => {
+                reset();
+                choose(e.target.value === "linux");
+                S([]);
+              }}
+            >
+              <option value="course">Course · temporary files</option>
+              <option value="linux">Linux · Bash</option>
+            </select>
+          </div>
           <div
             ref={screen}
             className="dc-screen"
@@ -149,12 +202,15 @@ export function Sandbox({ tool }: { tool: string }) {
           >
             <p className="dc-path">Try {tool} in /lab</p>
             <p className="dc-muted mb-4">
-              Start with ls or cat scores.csv. Type help for references. This
-              shell supports a subset of Linux.
+              Start with ls or cat scores.csv. Type help for references.{" "}
+              {linux
+                ? "Each Linux run starts fresh. Chain commands with && to share files within a run."
+                : "Course supports a subset of Linux and retains files until reset."}
             </p>
             {log.map((text, i) => (
               <pre key={i}>{text}</pre>
             ))}
+            {status && <p role="status">{status}</p>}
             <form
               className="flex gap-2"
               onSubmit={(e) => {

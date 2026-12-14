@@ -202,6 +202,7 @@ export function PlaygroundClient({
   }
 
   useEffect(() => {
+ const reloadProgress=()=>{
     try {
       const raw = window.localStorage.getItem(SOLVED_KEY);
       if (raw) setSolvedIds(JSON.parse(raw) as string[]);
@@ -222,6 +223,12 @@ export function PlaygroundClient({
     } catch {
       // ignore
     }
+
+ };
+ reloadProgress();
+ const changed=(e:StorageEvent)=>{if(e.key===SOLVED_KEY)reloadProgress()};
+ window.addEventListener("storage",changed);
+ return ()=>window.removeEventListener("storage",changed);
   }, []);
 
   const validProblemIds = useMemo(
@@ -265,31 +272,18 @@ export function PlaygroundClient({
     [problems, activeId],
   );
 
+  const [labMode,setLabMode]=useState("Practice");
   function openProblem(problem: PlaygroundProblem) {
-    setActiveId(problem.id);
     setLastCode(problem.id);
-    try {
-      sessionStorage.setItem("snai_last_code", problem.id);
-      setCode(
-        localStorage.getItem("snai_code_" + problem.id) ??
-          sessionStorage.getItem("snai_code_" + problem.id) ??
-          "",
-      );
-    } catch {
-      setCode("");
-    }
-    setResult(null);
-    setOutputTab("OUTPUT");
-    setSubmittedSuccess(false);
-    setShowHint(false);
-    setShowSolution(false);
+    try {sessionStorage.setItem("snai_last_code",problem.id)}catch{}
+    window.open("/lab?question="+encodeURIComponent(problem.id)+"&mode="+labMode,"_blank","noopener");
   }
 
   useEffect(() => {
     const id = searchParams.get("problem");
     if (id && searchParams.get("tab") === "coding") {
       const q = problems.find((x) => x.id === id);
-      if (q) openProblem(q);
+      if(q)location.replace("/lab?question="+encodeURIComponent(q.id)+"&mode=Practice");
     }
   }, [searchParams, problems]);
   function handleRun() {
@@ -532,6 +526,7 @@ export function PlaygroundClient({
     return (
       <div className="space-y-6">
         {renderTabs()}
+<label className="flex gap-3 items-center">Mode <select className="rounded border border-border bg-surface p-2" value={labMode} onChange={e=>setLabMode(e.target.value)}>{["Learning","Practice","Exam"].map(x=><option key={x}>{x}</option>)}</select></label>
         {suggested && (
           <div className="coding-next flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-elevated p-5">
             <div className="space-y-1">

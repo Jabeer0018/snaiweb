@@ -17,6 +17,7 @@ import {
   Search,
   X,
   Layers,
+  Compass,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 const links = [
@@ -30,6 +31,7 @@ const links = [
   ["/saved", "Bookmarks", Bookmark],
   ["/progress", "Progress", ChartNoAxesColumn],
   ["/settings", "Settings", Settings],
+  ["/guide", "Student guide", Compass],
 ] as const;
 export function WorkspaceNav({
   path,

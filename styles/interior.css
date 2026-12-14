@@ -152,8 +152,7 @@
 }
 .lesson-series > div:first-child {
   grid-row: span 5;
-  background:
-    radial-gradient(ellipse at 5% 0, #44454c, transparent 85%), #1a1b1f;
+  background: linear-gradient(125deg, #193369, #2953a3);
   padding: clamp(24px, 3vw, 56px);
   color: white;
   display: flex;
@@ -161,7 +160,7 @@
   justify-content: center;
 }
 .lesson-series > div:first-child p {
-  color: #d2d2d6;
+  color: #e2ecff;
 }
 .lesson-series > div:first-child h2 {
   font-size: clamp(27px, 3vw, 44px);
@@ -230,8 +229,7 @@
   border-radius: 8px;
 }
 [data-room] :is(.study-hero, .study-band, .lab-intro) {
-  background:
-    radial-gradient(ellipse at 15% 0, #37383e, transparent 80%), #191a1e;
+  background: linear-gradient(115deg, #17274d, #284c99);
   color: #f4f4f5;
   box-shadow: 0 14px 32px #0001;
   border: 1px solid #ffffff24;
@@ -239,13 +237,13 @@
 [data-room]
   :is(.study-hero, .study-band, .lab-intro)
   :is(p, .study-eyebrow, .study-metric span, .text-emerald-300) {
-  color: #d2d2d8;
+  color: #e2ecff;
 }
 [data-room] .study-hero .study-switch > *:first-child,
 [data-room] .study-band > a,
 [data-room] .study-band > button {
-  background: #f1f1f3;
-  color: #191a1e;
+  background: #ffcf58;
+  color: #132044;
   border-radius: 5px;
 }
 [data-room] .study-hero .study-switch > *:last-child {
@@ -472,11 +470,11 @@
 }
 [data-room] .lab-shell .coding-next {
   padding: clamp(20px, 2vw, 34px);
-  background: linear-gradient(120deg, #393a40, #191a1e);
+  background: linear-gradient(115deg, #17274d, #284c99);
   color: white;
 }
 .coding-next p {
-  color: #d3d3d7;
+  color: #e2ecff;
 }
 .coding-next h2,
 .lab-shell .study-band b {
@@ -566,28 +564,130 @@
     letter-spacing: 0.03em;
   }
 }
-.guided-ai header {max-width:78ch}
-.guided-ai header h2{font-size:clamp(1.7rem,3vw,2.65rem);margin:8px 0}
-.guided-ai p,.guided-ai details{color:var(--text-secondary);line-height:1.65}
-.ai-lesson{display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);border:1px solid var(--border-subtle);border-radius:10px;overflow:hidden}
-.ai-lesson>div{padding:clamp(18px,2.6vw,40px)}
-.ai-story,.ai-demo,.ai-check{display:flex;flex-direction:column;gap:16px;align-items:stretch}
-.ai-story{background:var(--bg-surface);border-right:1px solid var(--border-subtle)}
-.ai-story h2{max-width:25ch;text-wrap:balance}
-.ai-lesson h3{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:600}
-.ai-story h3{margin-top:10px}
-.ai-story a{margin-top:8px;align-self:flex-start}
-.ai-demo{font-size:15px}
-.ai-demo label{font-weight:600}
-.ai-demo textarea{font:14px/1.6 var(--font-mono),monospace}
-.ai-demo input[type=range]{accent-color:var(--text-primary);display:block;margin:14px 0;width:100%}
-.ai-demo details summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px;margin-bottom:8px}
-.ai-demo .ai-result,.ai-check [role=status]{border-left:2px solid var(--text-primary);background:var(--bg-surface);padding:12px 16px;color:var(--text-primary)}
-.ai-controls,.ai-lesson .ai-next{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ai-controls button{font-size:13px;text-decoration:underline;text-underline-offset:4px}
-.ai-check,.ai-lesson .ai-next{grid-column:1/-1;border-top:1px solid var(--border-subtle)}
-.ai-lesson .ai-next{padding-block:18px}
-.ai-lesson .study-switch button{white-space:normal}
-.ai-demo>.grid{width:100%}
-.ai-demo svg{width:100%}
-@media(max-width:800px){.ai-lesson{display:block}.ai-story{border:0;border-bottom:1px solid var(--border-subtle)}.guided-ai>.study-switch button{padding:7px 10px;font-size:13px}.ai-check .study-switch button{width:100%}}
+.guided-ai header {
+  max-width: 78ch;
+}
+.guided-ai header h2 {
+  font-size: clamp(1.7rem, 3vw, 2.65rem);
+  margin: 8px 0;
+}
+.guided-ai p,
+.guided-ai details {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.ai-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ai-lesson > div {
+  padding: clamp(18px, 2.6vw, 40px);
+}
+.ai-story,
+.ai-demo,
+.ai-check {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+}
+.ai-story {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+}
+.ai-story h2 {
+  max-width: 25ch;
+  text-wrap: balance;
+}
+.ai-lesson h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+}
+.ai-story h3 {
+  margin-top: 10px;
+}
+.ai-story a {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+.ai-demo {
+  font-size: 15px;
+}
+.ai-demo label {
+  font-weight: 600;
+}
+.ai-demo textarea {
+  font:
+    14px/1.6 var(--font-mono),
+    monospace;
+}
+.ai-demo input[type="range"] {
+  accent-color: var(--text-primary);
+  display: block;
+  margin: 14px 0;
+  width: 100%;
+}
+.ai-demo details summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 8px;
+}
+.ai-demo .ai-result,
+.ai-check [role="status"] {
+  border-left: 2px solid var(--text-primary);
+  background: var(--bg-surface);
+  padding: 12px 16px;
+  color: var(--text-primary);
+}
+.ai-controls,
+.ai-lesson .ai-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ai-controls button {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ai-check,
+.ai-lesson .ai-next {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--border-subtle);
+}
+.ai-lesson .ai-next {
+  padding-block: 18px;
+}
+.ai-lesson .study-switch button {
+  white-space: normal;
+}
+.ai-demo > .grid {
+  width: 100%;
+}
+.ai-demo svg {
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .ai-lesson {
+    display: block;
+  }
+  .ai-story {
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .guided-ai > .study-switch button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .ai-check .study-switch button {
+    width: 100%;
+  }
+}

@@ -149,7 +149,7 @@ export default function SavedPage() {
                   </Link>
                   <p className="truncate text-xs text-subtle">
                     {item.moduleTitle} • Last visited{" "}
-                    {formatDate(item.lastVisitedAt)}
+                    {item.lastVisitedAt?formatDate(item.lastVisitedAt):"Synced lesson"}
                   </p>
                 </div>
 

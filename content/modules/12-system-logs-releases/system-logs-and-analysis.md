@@ -53,7 +53,7 @@ Because raw logs can contain millions of lines, engineers follow an **8-step inv
 Suppose you capture a slice of your laptop's log to debug a Wi-Fi drop and want to share it with a teammate or commit it to GitHub. Inspecting one line reveals:
 
 ```text
-2026-11-28 03:14:09.412 MacBook-Jabeer kernel[0]: WiFi joined "HomeNetwork_5G" MAC=a4:83:e7:11:22:33
+2026-11-28 03:14:09.412 MacBook-Lab kernel[0]: WiFi joined "HomeNetwork_5G" MAC=a4:83:e7:11:22:33
 ```
 
 **Why you must never commit raw logs:** System logs contain **Personally Identifiable Information (PII)** and security metadata—your username, machine hostname, Wi-Fi SSIDs, MAC/IP addresses, and file paths. Always **sanitize/redact** identifying fields before sharing or committing logs.

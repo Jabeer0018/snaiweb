@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getStoredTheme, applyThemePreference } from "@/lib/storage";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ModuleMeta, SearchDocument } from "@/lib/types";
@@ -28,7 +29,23 @@ export function AppShell({
     } catch {}
     const full = () => warn(true);
     window.addEventListener("snai-full", full);
-    return () => window.removeEventListener("snai-full", full);
+    function reconcile(e: StorageEvent) {
+      if (
+        e.key === null ||
+        e.key === "snai_progress_v1" ||
+        e.key === "snai_bookmarks_v1"
+      )
+        window.dispatchEvent(new Event("snai-storage-change"));
+      if (e.key === null || e.key === "snai-theme") {
+        applyThemePreference(getStoredTheme());
+        window.dispatchEvent(new Event("snai-theme-change"));
+      }
+    }
+    window.addEventListener("storage", reconcile);
+    return () => {
+      window.removeEventListener("snai-full", full);
+      window.removeEventListener("storage", reconcile);
+    };
   }, []);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -49,7 +66,12 @@ export function AppShell({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [pathname]);
 
-  if (pathname === "/lab") return <main id="main-content">{children}</main>;
+  if (pathname === "/lab")
+    return (
+      <main id="main-content">
+        {children}
+      </main>
+    );
   return (
     <div
       data-room={isHome ? undefined : pathname.split("/")[1]}

@@ -20,9 +20,14 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
     return () => window.removeEventListener("snai-storage-change", sync);
   }, []);
 
-  const latest = progress[0];
+  const available = new Set(
+    modules.flatMap((m) =>
+      m.topics.map((t) => "/notes/" + m.slug + "/" + t.slug),
+    ),
+  );
+  const latest = progress.find((x) => !x.completed && available.has(x.href));
   const completedSet = new Set(
-    progress.filter((p) => p.completed).map((p) => p.id)
+    progress.filter((p) => p.completed).map((p) => p.id),
   );
 
   return (
@@ -50,13 +55,20 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
         {modules.map((mod) => {
           const total = mod.topics.length;
           const doneCount = mod.topics.filter((t) =>
-            completedSet.has(`${mod.slug}/${t.slug}`)
+            completedSet.has(`${mod.slug}/${t.slug}`),
           ).length;
           const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+          const base = "/notes/" + mod.slug;
+          const current = progress.find(
+            (x) =>
+              !x.completed &&
+              mod.topics.some((t) => x.href === base + "/" + t.slug),
+          );
+          const next = mod.topics.find(
+            (t) => !completedSet.has(mod.slug + "/" + t.slug),
+          );
           const firstHref =
-            mod.topics.length > 0
-              ? `/notes/${mod.slug}/${mod.topics[0].slug}`
-              : `/notes/${mod.slug}`;
+            current?.href ?? (next ? base + "/" + next.slug : base);
 
           return (
             <div
@@ -113,7 +125,11 @@ export function CurriculumExplorer({ modules }: CurriculumExplorerProps) {
                     href={firstHref}
                     className="inline-flex items-center gap-1 font-sans text-xs font-medium text-foreground hover:underline"
                   >
-                    {doneCount > 0 ? "Resume" : "Start Module"}
+                    {!next
+                      ? "Review module"
+                      : current || doneCount > 0
+                        ? "Resume"
+                        : "Start module"}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

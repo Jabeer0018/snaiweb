@@ -41,6 +41,7 @@ const show = (q: Q, v: string) =>
           .join(q.kind === "order" ? " → " : " · ");
 type Attempt = {
   ids: string[];
+  flagged?: string[];
   answers: Record<string, string>;
   end: number;
   penalty: number;
@@ -83,6 +84,10 @@ export default function Paper() {
   const lock = useRef(false);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    const minutes = Number(params.get("minutes")),
+      count = Number(params.get("count"));
+    if ([1, 5, 10, 15, 30, 45, 60, 75, 90].includes(minutes)) M(minutes);
+    if ([1, 5, 10, 15, 20, 30, 40, 50].includes(count)) N(count);
     if (params.get("topic")) T(params.get("topic")!);
     S(params.get("item") || params.get("quiz") || "");
     if (params.get("pool") === "missed") P("Missed");
@@ -164,6 +169,28 @@ export default function Paper() {
           ? history[q.id]?.missed && !history[q.id]?.streak
           : !history[q.id])),
   );
+  function selectPaper(list: Q[]) {
+    if (level !== "All") return list.slice(0, limit);
+    const pattern = [
+      "Medium",
+      "Easy",
+      "Hard",
+      "Medium",
+      "Easy",
+      "Medium",
+      "Hard",
+      "Medium",
+      "Easy",
+      "Medium",
+    ];
+    const chosen: Q[] = [];
+    for (let n = 0; n < limit && list.length; n++) {
+      const index = list.findIndex((q) => q.level === pattern[n % 10]);
+      chosen.push(list.splice(index < 0 ? 0 : index, 1)[0]);
+    }
+    return chosen;
+  }
+  const preview = selectPaper([...eligible]);
   function start() {
     const list = [...eligible];
     for (let k = list.length - 1; k > 0; k--) {
@@ -171,7 +198,7 @@ export default function Paper() {
       [list[j], list[k]] = [list[k], list[j]];
     }
     const next = {
-      ids: list.slice(0, limit).map((q) => q.id),
+      ids: selectPaper(list).map((q) => q.id),
       end: Date.now() + time * 60000,
       answers: {},
       penalty: Number(penalty),
@@ -231,6 +258,31 @@ export default function Paper() {
             F,
           )}
         </div>
+        {preview.length > 0 && (
+          <div className="mix-card">
+            <div className="mix-strip">
+              {["Easy", "Medium", "Hard"].map((l) => (
+                <span
+                  key={l}
+                  style={{ flex: preview.filter((x) => x.level === l).length }}
+                />
+              ))}
+            </div>
+            <div>
+              {["Easy", "Medium", "Hard"].map((l, i) => (
+                <b key={l}>
+                  {preview.filter((x) => x.level === l).length}{" "}
+                  {["fundamentals", "exam level", "advanced"][i]}
+                </b>
+              ))}
+            </div>
+            <p>
+              Mixed papers aim for 30% fundamentals, 50% exam level and 20%
+              advanced. Short papers and narrow filters use the available
+              questions.
+            </p>
+          </div>
+        )}
         <div className="study-band">
           <div>
             <b>{eligible.length} matching questions</b>
@@ -270,6 +322,32 @@ export default function Paper() {
           {qs.filter((x) => !attempt.answers[x.id]?.trim()).length} skipped · −
           {attempt.penalty} per error
         </p>
+        <section className="study-card">
+          <h2>Review by topic</h2>
+          {Array.from(new Set(qs.map((q) => q.topic))).map((t) => {
+            const group = qs.filter((q) => q.topic === t),
+              right = group.filter((q) =>
+                result.items.some((x) => x.id === q.id && x.correct),
+              ).length;
+            return (
+              <div key={t} className="sp-topic">
+                <span>
+                  {t} ·{" "}
+                  {group[0].href.split("/")[2]?.slice(3).replaceAll("-", " ")}
+                </span>
+                <b>
+                  {right}/{group.length}
+                </b>
+                <Link
+                  className="study-link"
+                  href={"/practice?topic=" + encodeURIComponent(t)}
+                >
+                  Practise →
+                </Link>
+              </div>
+            );
+          })}
+        </section>
         <div className="study-switch">
           <Link href="/revision#notebook">Review mistakes →</Link>
           <a href="/practice">Build another exam</a>
@@ -304,9 +382,30 @@ export default function Paper() {
         </strong>
       </div>
       <div className="study-switch">
+        <button
+          aria-pressed={!!attempt.flagged?.includes(q.id)}
+          disabled={grading}
+          onClick={() => {
+            const flags = new Set(attempt.flagged || []);
+            if (flags.has(q.id)) flags.delete(q.id);
+            else flags.add(q.id);
+            const next = { ...attempt, flagged: [...flags] };
+            A(next);
+            put(activeKey, next);
+          }}
+        >
+          {attempt.flagged?.includes(q.id) ? "Remove flag" : "Mark for review"}
+        </button>
+        <span>
+          {qs.filter((x) => attempt.answers[x.id]?.trim()).length} answered ·{" "}
+          {attempt.flagged?.length || 0} flagged
+        </span>
+      </div>
+      <div className="study-switch">
         {qs.map((x, j) => (
           <button key={x.id} onClick={() => I(j)} aria-pressed={i === j}>
             {j + 1}
+            {attempt.flagged?.includes(x.id) ? " ⚑" : ""}
             {attempt.answers[x.id]?.trim() ? " ✓" : ""}
           </button>
         ))}
@@ -368,7 +467,15 @@ export default function Paper() {
         <button
           disabled={grading}
           onClick={() => {
-            if (confirm("Submit now? Skipped questions earn zero."))
+            if (
+              confirm(
+                "Submit now? " +
+                  qs.filter((x) => !attempt.answers[x.id]?.trim()).length +
+                  " unanswered, " +
+                  (attempt.flagged?.length || 0) +
+                  " marked for review. Skips earn zero.",
+              )
+            )
               submit.current();
           }}
         >

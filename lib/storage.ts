@@ -1,6 +1,6 @@
 export interface BookmarkItem {
   id: string;
-  type: "topic" | "command";
+  type: "topic" | "command" | "question";
   title: string;
   subtitle?: string;
   href: string;
@@ -30,7 +30,7 @@ export function getBookmarks(): BookmarkItem[] {
           (x) =>
             x &&
             typeof x.href === "string" &&
-            /^\/(notes|commands)\//.test(x.href),
+            (/^\/(notes|commands)\//.test(x.href) || (x.type === "question" && /^\/lab\?question=[a-zA-Z0-9_-]+&mode=(Guided|Independent|Exam|Learning|Practice)$/.test(x.href))),
         )
       : [];
   } catch {
@@ -59,7 +59,8 @@ export function toggleBookmark(item: Omit<BookmarkItem, "savedAt">): boolean {
   return !exists;
 }
 
-export function getReadingProgress(): ReadingProgressItem[] {
+export function getReadingProgress(): ReadingProgressItem[] { return getLocalReading(); }
+export function getLocalReading(): ReadingProgressItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(PROGRESS_KEY);
@@ -81,7 +82,7 @@ export function recordTopicVisit(
   item: Omit<ReadingProgressItem, "lastVisitedAt" | "completed">,
 ) {
   if (typeof window === "undefined") return;
-  const current = getReadingProgress();
+  const current = getLocalReading();
   const existing = current.find((p) => p.id === item.id);
   const updated: ReadingProgressItem = {
     ...item,

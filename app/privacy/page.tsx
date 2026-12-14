@@ -1,4 +1,4 @@
-import {Folio} from "@/components/Folio";
+import { Folio } from "@/components/Folio";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
@@ -25,7 +25,8 @@ export default function PrivacyPage() {
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Privacy Policy
         </h1>
-      <Folio index={7}/></header>
+        <Folio index={7} />
+      </header>
 
       <div className="space-y-6 text-sm leading-relaxed text-muted">
         <section className="space-y-2">
@@ -45,13 +46,7 @@ export default function PrivacyPage() {
           <p>
             The site uses local storage for your theme, bookmarks, reading
             history, exercise progress, review dates, mock answers and results.
-            Simulated files, terminal history and solution drafts use this tab’s
-            session storage. The revision plan is calculated here. Progress does
-            not sync across devices.
-          </p>
-          <p>
-            Opening a practice set requests the selected module from this site.
-            The request does not include your answers or scores.
+            Drafts and personal notes stay in this browser. Optional encrypted backups can be downloaded in Settings. Local preview also supports saving an encrypted backup on this computer. Mock exam answers are sent to the course server for grading.
           </p>
         </section>
         <section className="space-y-2">

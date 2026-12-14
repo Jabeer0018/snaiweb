@@ -96,20 +96,23 @@ export default function StudyDashboard({
             ? first.question
             : scored.length
               ? "No missed questions are due right now. Try an unattempted set."
-              : "Take a short mixed test to find your priorities. Guided results stay separate."}
+              : "Try a quiz in Practice mode or build a short exam. Reading lessons and using hints won’t change your first-try score."}
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 my-5">
           {[
             [
               Target,
               "First try",
-              scored.filter((x) => x.first).length + " / " + scored.length,
+              scored.length
+                ? scored.filter((x) => x.first).length + " / " + scored.length
+                : "No attempts",
             ],
             [
               BookOpen,
               "Corrected",
-              scored.filter((x) => x.first === false && x.lastIndependent)
-                .length,
+              scored.filter(
+                (x) => x.first === false && x.lastIndependent === true,
+              ).length,
             ],
             [Clock3, "Due now", due.length],
           ].map(([Icon, title, num]) => {
@@ -120,7 +123,13 @@ export default function StudyDashboard({
                   <Symbol size={15} />
                   {String(title)}
                 </span>
-                <b>{String(num)}</b>
+                <b
+                  className={
+                    num === "No attempts" ? "pending-score" : undefined
+                  }
+                >
+                  {String(num)}
+                </b>
               </div>
             );
           })}
@@ -180,8 +189,8 @@ export default function StudyDashboard({
             ))}
             <p className="text-sm text-muted">
               Suggested time budget. First try counts one independent answer per
-              question. Corrected counts first misses that were later answered
-              independently. These figures describe the items you tried.
+              question. Corrected counts first misses whose latest independent
+              answer is correct. These figures describe the items you tried.
             </p>
           </section>
           {groups.length > 0 && (

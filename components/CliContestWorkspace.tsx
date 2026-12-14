@@ -126,7 +126,7 @@ export function CliContestWorkspace({
   challenges: ContestChallenge[];
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"learning" | "contest">("learning");
+  const [mode, setMode] = useState<"learning" | "practice" | "contest">("learning");
   const [seed, setSeed] = useState<number>(101);
   const [progress, setProgress] = useState<Record<string, ProgressEntry>>({});
 
@@ -237,6 +237,7 @@ export function CliContestWorkspace({
   const settingsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+ const reloadProgress=()=>{
     try {
       const raw = window.localStorage.getItem(CONTEST_PROGRESS_KEY);
       if (raw) {
@@ -248,6 +249,12 @@ export function CliContestWorkspace({
     } catch {
       // ignore
     }
+
+ };
+ reloadProgress();
+ const changed=(e:StorageEvent)=>{if(e.key===CONTEST_PROGRESS_KEY)reloadProgress()};
+ window.addEventListener("storage",changed);
+ return ()=>window.removeEventListener("storage",changed);
   }, []);
 
   useEffect(() => {
@@ -324,10 +331,12 @@ export function CliContestWorkspace({
     });
   }
 
-  useEffect(()=>{const id=new URLSearchParams(location.search).get("exercise");const ch=challenges.find(x=>x.id===id);if(ch){startChallenge(ch);setZen(true)}
+  useEffect(()=>{const id=new URLSearchParams(location.search).get("exercise");const ch=challenges.find(x=>x.id===id);if(ch){location.replace("/lab?question="+encodeURIComponent(ch.id)+"&mode=Practice")}
   // Restore a linked exercise only once when its workspace mounts.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
+  function launch(ch:ContestChallenge){try{localStorage.setItem("snai_last_cli",ch.id)}catch{}
+window.open("/lab?question="+encodeURIComponent(ch.id)+"&mode="+(mode==="learning"?"Learning":mode==="practice"?"Practice":"Exam"),"_blank","noopener")}
   function startChallenge(ch: ContestChallenge, customSeed = 101) {
     const inst = generateChallengeInstance(ch, customSeed);
     if (!progress[ch.id])
@@ -670,7 +679,7 @@ export function CliContestWorkspace({
                 <button
                   type="button"
                   className="text-left hover:underline"
-                  onClick={() => startChallenge(recommended)}
+                  onClick={() => launch(recommended)}
                 >
                   {recommended.title}
                 </button>
@@ -681,14 +690,14 @@ export function CliContestWorkspace({
               <div className="flex flex-wrap items-center gap-4 pt-2 text-sm">
                 <button
                   type="button"
-                  onClick={() => startChallenge(recommended)}
+                  onClick={() => launch(recommended)}
                   className="rounded-full bg-emerald-300 px-5 py-3 font-semibold text-neutral-950 hover:bg-emerald-200"
                 >
                   {mode === "contest"
                     ? "Start timed challenge"
                     : progress[recommended.id]
                       ? "Continue lab"
-                      : "Open guided lab"}{" "}
+                      : "Open lab"}{" "}
                   →
                 </button>
                 <Link
@@ -721,8 +730,8 @@ export function CliContestWorkspace({
                   />
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1">
-                {(["learning", "contest"] as const).map((m) => (
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1">
+                {(["learning","practice", "contest"] as const).map((m) => (
                   <button
                     type="button"
                     key={m}
@@ -730,14 +739,14 @@ export function CliContestWorkspace({
                     onClick={() => setMode(m)}
                     className="rounded-lg py-2 text-xs font-semibold aria-pressed:bg-white aria-pressed:text-black"
                   >
-                    {m === "learning" ? "Guided" : "Timed"}
+                    {m==="learning"?"Learning":m==="practice"?"Practice":"Exam"}
                   </button>
                 ))}
               </div>
               <p className="text-xs leading-relaxed text-neutral-300">
                 {mode === "learning"
-                  ? "Use hints, test in the terminal, then submit your script on three datasets."
-                  : "Practise with a countdown. Worked solutions unlock after submission. You can keep working after time runs out."}
+                  ? "Explore with hints, then submit your script on three datasets."
+                  : mode==="practice"?"Run the sample, then submit on three datasets.":"One timed attempt. The script submits when time runs out."}
               </p>
             </div>
           </div>
@@ -820,7 +829,7 @@ export function CliContestWorkspace({
                     <button
                       key={ch.id}
                       type="button"
-                      onClick={() => startChallenge(ch)}
+                      onClick={() => launch(ch)}
                       className="group flex flex-col justify-between rounded-2xl border border-border bg-elevated p-5 text-left transition-colors hover:border-border-strong hover:bg-surface"
                     >
                       <div className="space-y-2.5">

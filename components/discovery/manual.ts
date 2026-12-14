@@ -1,5 +1,11 @@
 import { MAN_PAGES } from "@/lib/man-pages";
 const docs: Record<string, string[]> = {
+  git: [
+    "track changes in a project",
+    "git COMMAND [OPTIONS] [PATHS]",
+    "A repository holds a history of snapshots. Your working directory contains the files you edit. The index stages the next snapshot. A commit records that snapshot on the current branch. Use status to compare these states before committing.",
+    "init               Start a repository here.\nstatus             Show staged and unstaged changes.\nadd PATH           Stage a file or directory.\ncommit -m MESSAGE  Record staged changes. Quote messages with spaces.\nlog                Read commit history.\nbranch             List or create branches.\ncheckout -b NAME   Start and switch to a branch.\nmerge NAME         Integrate changes from a branch.\nremote -v          Inspect remotes.\npush               Update a remote branch.\npull               Fetch and integrate upstream changes.",
+  ],
   wc: [
     "count lines, words and bytes",
     "wc [OPTION]... [FILE]...\nwc [OPTION]... --files0-from=F",
@@ -146,6 +152,7 @@ export const names = Array.from(
   ]),
 ).sort();
 const samples: Record<string, string> = {
+  git: 'git status\ngit add README.md\ngit commit -m "Explain installation"',
   wc: "wc notes.txt\nwc -m poem.txt\nprintf 'red blue\\n' | wc -w",
   cut: "cut -c 1-3 codes.txt",
   head: "head -n 2 events.log",
@@ -248,7 +255,7 @@ export function lookup(
   if (line === "help")
     return {
       output:
-        "SNAI shell help\nman NAME · searchable manual     NAME --help · usage\nhelp NAME · builtin or utility reference     info NAME · lab guide\nwhatis NAME · summary     apropos WORD · search descriptions\ntype NAME · command type     which NAME · executable path\nTab · complete command or starting filename     ↑ ↓ · history     Ctrl+L · clear\n\nReference index\n" +
+        "SNAI shell help\nman NAME · searchable manual     NAME --help · usage\nhelp NAME · builtin or utility reference     info NAME · lab guide\nwhatis NAME · summary     apropos WORD · search descriptions\ntype NAME · command type     which NAME · executable path\nRun a lookup to see the manual in Output. Press / to search.\n\nReference index\n" +
         names.join("  "),
     };
   if (op === "apropos" || (op === "man" && arg === "-k")) {

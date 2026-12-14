@@ -1,0 +1,39 @@
+#!/bin/sh
+/bin/busybox --install -s
+mount -t proc proc /proc
+mount -t devtmpfs dev /dev
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+stty -echo -onlcr
+echo 0 >/proc/sys/kernel/printk
+hostname snai
+chmod 1777 /tmp
+chown student:student /home /work
+ln -s /proc/self/fd /dev/fd
+ln -s /proc/self/fd/0 /dev/stdin
+ln -s /proc/self/fd/1 /dev/stdout
+ln -s /proc/self/fd/2 /dev/stderr
+mkdir -p /usr/share/git-core/templates
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+cat >/home/.gitconfig <<'CONFIG'
+[user]
+    name = Student
+    email = student@snai.invalid
+[init]
+    defaultBranch = main
+[url "/tmp/class.git"]
+    insteadOf = https://github.com/NST/module-1.git
+    insteadOf = https://github.com/NST/release_v1.git
+    insteadOf = https://github.com/NST/snai.git
+    insteadOf = https://github.com/NST/auth-service.git
+CONFIG
+chown student:student /home/.gitconfig
+echo SNAI_READY
+while read -r chunk; do
+ [ "$chunk" = '.' ] && break
+ printf '%s' "$chunk" >> /root/msg
+ echo ACK
+done
+base64 -d /root/msg >/root/start
+/bin/bash /root/start
+echo FINISHED
+exec sleep 600

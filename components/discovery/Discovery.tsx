@@ -1,4 +1,6 @@
 "use client";
+import Drills from "./Drills";
+import { BookmarkButton } from "../BookmarkButton";
 import { Doubt } from "@/components/Doubt";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { recordBatch, get, put } from "@/lib/learning";
@@ -6,7 +8,6 @@ import Link from "next/link";
 import { Folio } from "@/components/Folio";
 import { setStoredTheme } from "@/lib/storage";
 import {
-  ArrowRight,
   ArrowUpRight,
   SunMoon,
   GripVertical,
@@ -26,9 +27,15 @@ import {
 import data from "@/content/discovery.json";
 import { Sandbox } from "./Sandbox";
 import { Reader } from "./Reader";
-import { names, lookup } from "./manual";
+import ScriptPad from "./ScriptPad";
+import { extras, simulate } from "./legacy";
+import { names, lookup, pageFor } from "./manual";
 
 type Question = {
+  meta?: Record<string, { dir: boolean; perm: number }>;
+  git?: object;
+  cwd?: string;
+  tree?: string;
   id: string;
   title: string;
   brief: string;
@@ -43,6 +50,9 @@ type Question = {
   cases: { files: Record<string, string>; expected: string }[];
 };
 const bank = data as unknown as Question[];
+const all: Question[] = [...bank, ...extras];
+const display = (mode: string) =>
+  mode === "Guided" ? "Learning" : mode === "Independent" ? "Practice" : mode;
 const levels = [
   "First commands",
   "Text processing",
@@ -58,6 +68,8 @@ const descriptions = [
   "One timed attempt with manuals and no hints. Your script submits when time runs out.",
 ];
 type Report = {
+  linux?: boolean;
+  note?: string;
   score: number;
   parts: [number, boolean, string, string][];
   hidden: number;
@@ -65,13 +77,6 @@ type Report = {
   stdout: string;
   error: string;
   used: string[];
-};
-type Entry = {
-  suggestion?: boolean;
-  command: string;
-  output: string;
-  error?: string;
-  cwd: string;
 };
 type Progress = Record<string, { score: number; mode: Mode; time: number }>;
 type Session = {
@@ -197,7 +202,7 @@ export default function Discovery() {
                 aria-pressed={mode === m}
                 onClick={() => setMode(m)}
               >
-                {m}
+                {display(m)}
               </button>
             ))}
           </div>
@@ -228,6 +233,15 @@ export default function Discovery() {
           </div>
         </div>
       </section>
+      <div className="study-switch">
+        <Link href="/lab?tool=wc&engine=linux" target="_blank" rel="noopener">
+          Linux scratch terminal ↗
+        </Link>
+        <Link href="/playground?tab=visualizers&lab=pipes">
+          Explore pipes →
+        </Link>
+      </div>
+      <Drills />
       <div
         id="questions"
         className="dc-bank flex flex-wrap items-center justify-between gap-3"
@@ -321,11 +335,11 @@ export default function Discovery() {
         <summary className="cursor-pointer">How skill levels work</summary>
         <p className="mt-2">
           Easy covers levels 1–2, Medium covers 3–4 and Hard covers 5. Solved
-          counts all perfect scores. Guided work and hints earn Assisted.
-          Passing without hints in Independent earns Independent. Pass a timed
-          exam for Exam passed. To earn Mastered, pass a different exam question
-          on the same tool at least a day later. Some tools currently have only
-          one exercise.
+          counts all perfect scores. Learning mode and hints earn Assisted.
+          Passing without hints in Practice earns Independent. Pass a timed exam
+          for Exam passed. To earn Mastered, pass a different exam question on
+          the same tool at least a day later. Some tools currently have only one
+          exercise.
         </p>
       </details>
       {levels.map((name, n) => {
@@ -351,7 +365,13 @@ export default function Discovery() {
                   onClick={() => start(q)}
                 >
                   <span className="font-mono text-xs text-muted">
-                    {String(bank.indexOf(q) + 1).padStart(2, "0")}
+                    {String(
+                      (q.cwd
+                        ? extras
+                            .filter((x) => x.normal === q.normal)
+                            .findIndex((x) => x.id === q.id)
+                        : bank.indexOf(q)) + 1,
+                    ).padStart(2, "0")}
                   </span>
                   <strong>
                     {q.title}
@@ -402,8 +422,11 @@ export function LabPage() {
     [invalid, setInvalid] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(location.search),
-      q = bank.find((item) => item.id === params.get("question")),
-      mode = modes.find((m) => m === params.get("mode")) || "Guided";
+      q = all.find((item) => item.id === params.get("question")),
+      mode =
+        modes.find(
+          (m) => m === params.get("mode") || display(m) === params.get("mode"),
+        ) || "Guided";
     const toolName = params.get("tool");
     if (toolName && names.includes(toolName)) {
       setTool(toolName);
@@ -416,8 +439,15 @@ export function LabPage() {
     }
     const viewed = get<Record<string, number>>("snai_levels_1", {});
     if (!viewed[q.id]) put("snai_levels_1", { ...viewed, [q.id]: 1 });
-    if (mode !== "Exam") put("snai-last-lab", { id: q.id, mode });
-    document.title = q.title + " · " + mode + " | SNAI";
+    if (!q.cwd && mode !== "Exam") put("snai-last-lab", { id: q.id, mode });
+    document.title = q.title + " · " + display(mode) + " | SNAI";
+    let migrated = "";
+    try {
+      if (q.normal === "coding")
+        migrated = localStorage.getItem("snai_code_" + q.id) || "";
+      if (q.normal === "contest")
+        migrated = sessionStorage.getItem("snai_draft_" + q.id) || "";
+    } catch {}
     const open = read<Session | null>(key + "_open", null),
       saved = read<{ draft: string } | null>(draftKey(q.id, mode), null, true);
     setSession(
@@ -426,7 +456,7 @@ export function LabPage() {
         : {
             id: q.id,
             mode,
-            draft: mode === "Exam" ? "" : saved?.draft || "",
+            draft: mode === "Exam" ? "" : (saved?.draft ?? migrated),
             end: mode === "Exam" ? Date.now() + q.minutes * 60000 : 0,
           },
     );
@@ -439,9 +469,9 @@ export function LabPage() {
       </Link>
     );
   if (!session) return <p>Opening workspace…</p>;
-  const index = bank.findIndex((q) => q.id === session.id),
-    q = bank[index];
-  const next = bank[(index + 1) % bank.length];
+  const q = all.find((item) => item.id === session.id)!;
+  const group = q.cwd ? all.filter((item) => item.normal === q.normal) : bank;
+  const next = group[(group.indexOf(q) + 1) % group.length];
   function record(id: string, score: number, mode: Mode) {
     const latest = read<Progress>(key, {}, true);
     if ((latest[id]?.score ?? -1) <= score)
@@ -456,7 +486,13 @@ export function LabPage() {
       leave={() => {
         save(key + "_open", null);
         window.close();
-        window.setTimeout(() => location.replace("/playground"), 150);
+        window.setTimeout(
+          () =>
+            location.replace(
+              "/playground?tab=" + (q.cwd ? q.normal : "discovery"),
+            ),
+          150,
+        );
       }}
       next={() => location.replace(url(next, session.mode))}
       nextTitle={next.title}
@@ -483,42 +519,55 @@ function Workspace({
     sample = q.cases[0];
   const [report, setReport] = useState(initial.report),
     [draft, setDraft] = useState(initial.draft);
-  const [tab, setTab] = useState<"Terminal" | "Script" | "Review">(
-    report ? "Review" : "Terminal",
-  );
-  const [manual, setManual] = useState(""),
-    [cmd, setCmd] = useState(""),
-    [cwd, setCwd] = useState("/lab");
-  const [log, setLog] = useState<Entry[]>([]),
-    [hist, setHist] = useState(-1),
+  const [tab, setTab] = useState(report ? "Test Cases" : "Input"),
+    [manual, setManual] = useState(""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [ran, setRan] = useState(false);
+  const [result, setResult] = useState<{
+    stdout: string;
+    error: string;
+    actual: string | null;
+    checks: string;
+    engine: string;
+  } | null>(null);
+  const [files, setFiles] = useState(sample.files),
+    [stdin, setStdin] = useState(""),
+    [field, setField] = useState(Object.keys(sample.files)[0] || "stdin"),
+    [height, setHeight] = useState(39),
+    [focus, setFocus] = useState(false);
+  const custom =
+    !!stdin || Object.keys(files).some((k) => files[k] !== sample.files[k]);
+  const [reviewed, setReviewed] = useState(false);
   const [hints, setHints] = useState(0),
     [confirm, setConfirm] = useState(""),
     [font, size] = useState(14),
     [full, setFull] = useState(false),
-    [split, setSplit] = useState(40),
+    [split, setSplit] = useState(32),
     [note, setNote] = useState(""),
-    [lastPage, setLastPage] = useState(q.commands[0]),
     [pane, setPane] = useState("Task");
   const [left, setLeft] = useState(
     Math.max(0, Math.ceil((end - Date.now()) / 1000)),
   );
+
   const [stored, setStored] = useState(true);
-  const input = useRef<HTMLInputElement>(null),
-    scroll = useRef<HTMLDivElement>(null);
   const worker = useRef<Worker | null>(null),
     timer = useRef<number>(0),
     lock = useRef(false),
     timedOut = useRef(false);
   const auto = useRef<() => void>(() => {});
+  const vm = useRef<Worker | null>(null);
+  const [runtime, chooseRuntime] = useState("linux"),
+    [linuxStatus, setLinuxStatus] = useState("");
+  function cancelLinux() {
+    clearTimeout(timer.current);
+    vm.current?.terminate();
+    vm.current = null;
+    setBusy(false);
+    lock.current = false;
+    setLinuxStatus("");
+  }
   const frozen = exam && (!!report || left === 0);
-  const history = log.filter((x) => !x.suggestion).map((x) => x.command);
-  const showPrompt = () => {
-    setManual("");
-    setTab("Terminal");
-    requestAnimationFrame(() => input.current?.focus());
-  };
   useEffect(() => {
     const state = { ...initial, draft, report };
     const tabSaved = save(key + "_open", state);
@@ -529,20 +578,22 @@ function Workspace({
   useEffect(
     () => () => {
       worker.current?.terminate();
+      vm.current?.terminate();
       clearTimeout(timer.current);
     },
     [],
   );
   useEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
-  }, [log, tab, manual]);
-  useEffect(() => {
     const sync = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", sync);
-    setSplit(read("labSplit", 40, true));
+    setSplit(read("labSplit", 32, true));
     size(read("labFont", 14, true));
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
+  function changeSize(n: number) {
+    size(n);
+    save("labFont", n, true);
+  }
   function resize(n: number) {
     const width = Math.max(29, Math.min(65, n));
     setSplit(width);
@@ -557,7 +608,11 @@ function Workspace({
     }
   }
   const perform = useCallback(
-    <T,>(kind: "grade" | "run", code: string, callback: (data: T) => void) => {
+    <T,>(
+      kind: "grade" | "preview" | "gnu",
+      code: string,
+      callback: (data: T) => void,
+    ) => {
       if (lock.current) return;
       setError("");
       setBusy(true);
@@ -571,12 +626,22 @@ function Workspace({
         finish();
         worker.current?.terminate();
         worker.current = null;
+        setTab("Error");
+        setResult({
+          stdout: "",
+          actual: null,
+          checks: "",
+          engine: "",
+          error: msg,
+        });
         setError(msg + " The shell was reset. Your script is still available.");
       };
       try {
-        const w = (worker.current ??= new Worker("/discovery/worker.js", {
-          type: "module",
-        }));
+        worker.current?.terminate();
+        const w = (worker.current =
+          kind === "gnu"
+            ? new Worker("/gnu/worker.js")
+            : new Worker("/discovery/worker.js", { type: "module" }));
         timer.current = window.setTimeout(
           () => fail("Time limit reached."),
           12000,
@@ -590,21 +655,157 @@ function Workspace({
           if (data.failure) fail(data.failure);
           else callback(data);
         };
-        w.postMessage({ kind, q, code });
+        w.postMessage({
+          kind,
+          q,
+          code,
+          stdin,
+          files,
+          args: code.trim().split(/\s+/),
+          sample: { ...sample, files },
+        });
       } catch {
         fail("Browser worker unavailable.");
       }
     },
-    [q],
+    [q, stdin, files, sample],
   );
+  const historyKey = "snai_submissions_" + q.id;
+  const [past, setPast] = useState<
+    { time: number; score: number; script: string }[]
+  >([]);
+  useEffect(() => setPast(read(historyKey, [], true)), [historyKey, report]);
+  const [checking, checkStatus] = useState("");
+  function verifyLinux(
+    code: string,
+    course: Report,
+    finish: (r: Report) => void,
+  ) {
+    setBusy(true);
+    lock.current = true;
+    checkStatus("Checking in Linux…");
+    setTab("Test Cases");
+    const done = (answer?: Report, note?: string) => {
+      clearTimeout(timer.current);
+      setBusy(false);
+      lock.current = false;
+      checkStatus("");
+      if (!answer && note) {
+        vm.current?.terminate();
+        vm.current = null;
+      }
+      finish(
+        answer || {
+          ...course,
+          note:
+            note ||
+            "Linux could not confirm every requirement. The breakdown below uses the course checks.",
+        },
+      );
+    };
+    try {
+      const runner = (vm.current ??= new Worker("/linux/worker.mjs", {
+        type: "module",
+      }));
+      timer.current = window.setTimeout(
+        () =>
+          done(
+            undefined,
+            "Linux verification timed out. Showing course checks.",
+          ),
+        90000,
+      );
+      runner.onerror = () =>
+        done(undefined, "Linux unavailable. Showing course checks.");
+      runner.onmessage = ({ data }) => {
+        if (data.status) checkStatus(data.status);
+        else if (data.failure)
+          done(undefined, "Linux verification failed. Showing course checks.");
+        else done(data.report);
+      };
+      runner.postMessage({ verify: true, q, code });
+    } catch {
+      done(undefined, "Linux unavailable. Showing course checks.");
+    }
+  }
   function grade() {
-    if (report && exam) return;
+    if ((report && exam) || busy || lock.current) return;
     setConfirm("");
     setPane("Workspace");
     setManual("");
-    perform("grade", draft, (r: Report) => {
+    setError("");
+    setResult(null);
+    const code = script().code;
+    const archive = (r: Report) => {
+      if (!exam)
+        save(
+          historyKey,
+          [
+            { time: Date.now(), score: r.score, script: draft.slice(0, 12000) },
+            ...past,
+          ].slice(0, 5),
+          true,
+        );
       setReport(r);
-      setTab("Review");
+    };
+    if (q.cwd) {
+      const r = simulate(q.id, code);
+      archive(r);
+      setTab("Test Cases");
+      if (q.normal === "coding" && r.score === 10) {
+        const k = "snai_playground_30_solved_v2";
+        save(
+          k,
+          Array.from(new Set([...read<string[]>(k, [], true), q.id])),
+          true,
+        );
+      } else if (q.normal === "contest") {
+        const k = "snai_cli_contest_progress_v1",
+          entries = read<
+            Record<string, { solved: boolean; bestPassed: number }>
+          >(k, {}, true);
+        const parts = r.parts.slice(0, -2),
+          solved = entries[q.id]?.solved || r.score === 10;
+        save(
+          k,
+          {
+            ...entries,
+            [q.id]: {
+              solved,
+              hiddenPassed: solved,
+              bestPassed: Math.max(
+                entries[q.id]?.bestPassed || 0,
+                parts.filter((x) => x[1]).length,
+              ),
+              totalChecks: parts.length,
+            },
+          },
+          true,
+        );
+      }
+      recordBatch([
+        {
+          id: (q.normal === "coding" ? "code-" : "classic-") + q.id,
+          topic: "Shell scripting",
+          source: display(mode),
+          question: q.title,
+          answer: r.score + "/10",
+          expected: "Pass all checks",
+          why: q.hint,
+          correct: r.score === 10,
+          assisted:
+            hints > 0 ||
+            mode === "Guided" ||
+            read("snai_hint_" + q.id + "_" + mode, false),
+          href: "/commands",
+          retry: url(q, mode),
+        },
+      ]);
+      return;
+    }
+    const finishGrade = (r: Report) => {
+      archive(r);
+      setTab("Test Cases");
       record(q.id, r.score, mode);
       const assisted =
         mode === "Guided" ||
@@ -653,6 +854,15 @@ function Workspace({
           assisted,
         },
       ]);
+    };
+    perform("grade", code, (r: Report) => {
+      if (
+        runtime === "linux" &&
+        r.score < 10 &&
+        q.commands.every((tool) => code.includes(tool))
+      )
+        verifyLinux(code, r, finishGrade);
+      else finishGrade(r);
     });
   }
   auto.current = grade;
@@ -674,68 +884,270 @@ function Workspace({
     if (exam && left > 0) setConfirm("submit");
     else grade();
   }
-  function run() {
-    const line = cmd.trim();
-    if (!line || busy || frozen) return;
-    setCmd("");
-    setHist(-1);
-    const help = lookup(line);
-    if (help) {
-      if (help.page) {
-        setLastPage(help.page);
-        setManual(help.page);
-        setNote(help.note || "");
-        return;
+  function script() {
+    const docs: string[] = [],
+      lines: string[] = [];
+    let page = "",
+      message = "",
+      problem = "";
+    for (const line of draft.split("\n")) {
+      const cmd = line.trim(),
+        help = lookup(cmd);
+      if (!help || cmd.includes(";") || cmd.startsWith("#")) {
+        lines.push(line);
+        continue;
       }
-      setLog((old) => [
-        ...old.slice(-79),
-        { command: line, cwd, output: help.output || "" },
-      ]);
+      if (help.page) {
+        docs.push(pageFor(help.page));
+        page = help.page;
+        message = help.note || "";
+      } else if (
+        help.output?.startsWith("No lab entry") ||
+        help.output?.startsWith("Usage:")
+      )
+        problem += help.output + "\n";
+      else docs.push(help.output || "");
+    }
+    return {
+      code: lines.join("\n"),
+      docs: docs.join("\n\n"),
+      page,
+      message,
+      problem,
+    };
+  }
+  function run() {
+    if (busy || frozen || confirm) return;
+    setPane("Workspace");
+    setManual("");
+    setError("");
+    setReport(undefined);
+    setResult(null);
+    setFocus(false);
+    const { code, docs, page, message, problem } = script();
+    const executable = code
+      .split("\n")
+      .some((x) => x.trim() && !x.trim().startsWith("#"));
+    if (!executable && page && !problem && docs === pageFor(page)) {
+      openDoc(page, message);
       return;
     }
-    if (line === "clear") {
-      setLog([]);
+    function show(
+      stdout: string,
+      err: string,
+      actual: string | null = null,
+      checks = "",
+      engine = "Practice shell",
+    ) {
+      const error = problem + err;
+      setResult({
+        stdout: [docs, stdout].filter(Boolean).join("\n"),
+        error,
+        actual,
+        checks,
+        engine,
+      });
+      setTab(error ? "Error" : "Output");
+    }
+    if (!executable) {
+      show("", docs || problem ? "" : "Write a command first. Try man wc.");
+      return;
+    }
+    setRan(true);
+    if (runtime === "linux") {
+      if (code.length > 16000) {
+        show("", "Keep the script under 16,000 characters.");
+        return;
+      }
+      lock.current = true;
+      setBusy(true);
+      setLinuxStatus("Starting Linux…");
+      setTab("Output");
+      const fail = (msg: string) => {
+        cancelLinux();
+        show("", msg, null, "", "Linux");
+      };
+      try {
+        const runner = (vm.current ??= new Worker("/linux/worker.mjs", {
+          type: "module",
+        }));
+        timer.current = window.setTimeout(
+          () =>
+            fail(
+              "Linux timed out. Your draft is safe. Retry or select Course.",
+            ),
+          60000,
+        );
+        runner.onerror = (e) => {
+          e.preventDefault();
+          fail("Linux could not load. Check the server or select Course.");
+        };
+        runner.onmessage = ({ data }) => {
+          if (data.status) {
+            setLinuxStatus(data.status);
+            return;
+          }
+          if (data.failure) {
+            fail(data.failure);
+            return;
+          }
+          clearTimeout(timer.current);
+          setBusy(false);
+          lock.current = false;
+          setLinuxStatus("");
+          const { stdout, stderr, exit, actual } = data.result;
+          const normal = (s: string) =>
+            ["space", "counts"].includes(q.normal)
+              ? s.trim().replace(/\s+/g, " ")
+              : s.trimEnd();
+          const matched =
+            actual !== null && normal(actual) === normal(sample.expected);
+          const comment = custom
+            ? "Custom input · Submit uses the original files."
+            : q.cwd
+              ? "Use Submit to check the course requirements."
+              : (matched ? "✓ " : "× ") + q.target + " matches the sample.";
+          show(
+            stdout,
+            stderr,
+            actual,
+            comment +
+              "\nLinux exit status " +
+              exit +
+              (q.cwd
+                ? " · Course checks on Submit."
+                : " · Submit checks original data."),
+            "Alpine Linux · Bash · exit " + exit,
+          );
+        };
+        runner.postMessage({
+          code,
+          files,
+          stdin,
+          cwd: q.cwd,
+          target: q.target,
+          meta: q.meta,
+          git: q.git,
+          archive: Object.keys(sample.files).filter((k) =>
+            sample.files[k].startsWith("@tar:"),
+          ),
+        });
+      } catch {
+        fail(
+          "This browser could not start the Linux worker. Select Course to continue.",
+        );
+      }
+      return;
+    }
+    if (q.cwd) {
+      const r = simulate(q.id, code, files);
+      show(
+        r.stdout,
+        r.error,
+        null,
+        custom
+          ? "Custom input · Submit checks the original files."
+          : r.parts.map((x) => (x[1] ? "✓ " : "× ") + x[2]).join("\n"),
+        "Workspace simulator",
+      );
+      return;
+    }
+    if (
+      /^(wc|cat|head|tail|sort|uniq|cut|nl|rev)( +[a-zA-Z0-9_.,=-]+)*$/.test(
+        code.trim(),
+      ) &&
+      !code.trim().startsWith("rev") &&
+      !Object.values(files).some((v) => v.startsWith("@tar:")) &&
+      !code.includes("--")
+    ) {
+      perform("gnu", code, (r: { stdout: string; stderr: string }) =>
+        show(
+          r.stdout,
+          r.stderr,
+          null,
+          "Run your solution with its output file to check the sample.",
+          "GNU coreutils · WebAssembly",
+        ),
+      );
       return;
     }
     perform(
-      "run",
-      line,
-      (r: { stdout: string; stderr: string; cwd: string }) => {
-        setLog((old) => [
-          ...old.slice(-79),
-          { cwd, command: line, output: r.stdout, error: r.stderr },
-        ]);
-        setCwd(r.cwd);
-        requestAnimationFrame(() => input.current?.focus());
-      },
+      "preview",
+      code,
+      (r: {
+        result: { stdout: string; stderr: string };
+        file: string | null;
+        output: boolean;
+        tool: boolean;
+        unchanged: boolean;
+        printed: boolean;
+        clean: boolean;
+      }) =>
+        show(
+          r.result.stdout,
+          r.result.stderr,
+          r.file,
+          custom
+            ? "Custom input · Submit checks the original files."
+            : [
+                [r.tool, "Required commands used"],
+                [r.clean, "Command status"],
+                [r.unchanged, "Input files preserved"],
+                [r.output, "Expected file contents"],
+                [r.printed, "Required console output"],
+              ]
+                .map(([ok, label]) => (ok ? "✓ " : "× ") + label)
+                .join("\n"),
+        ),
     );
   }
-  const [reviewed, setReviewed] = useState(false);
+  function openDoc(name: string, msg = "") {
+    setManual(name);
+    setNote(msg);
+    setTab("Output");
+    setPane("Workspace");
+    setFocus(false);
+  }
   function edit(value: string) {
+    if (frozen) return;
     setDraft(value);
     if (!exam) setReport(undefined);
     setReviewed(false);
+    if (!manual) setResult(null);
+    setError("");
   }
-  function copyHistory() {
-    const values = history.filter((c) => !lookup(c) && !c.endsWith("--help"));
-    edit([draft, ...values].filter(Boolean).join("\n"));
-    setTab("Script");
+  function send() {
+    if (busy || frozen || confirm || report) return;
+    setPane("Workspace");
+    if (!draft.trim()) {
+      setError("Write a script before submitting.");
+      return;
+    }
+    submit();
   }
-  const tips = [
-    "Open the manual for " +
-      q.commands[0] +
-      " and compare the synopsis with the available files.",
-    q.hint,
-    "Print a small trial first. Once it looks right, check that your script creates " +
-      q.target +
-      " from a clean workspace.",
-  ];
+  const err = report?.error || result?.error,
+    shown = report || result;
+  const tips = q.cwd
+    ? [
+        "Run ls to inspect the current directory before making changes.",
+        q.hint,
+        "Run your commands and open Test Cases to see which requirements still need work.",
+      ]
+    : [
+        "Open the manual for " +
+          (q.commands[0] || "help") +
+          " and compare the synopsis with the available files.",
+        q.hint,
+        "Print a small trial first. Once it looks right, check that your script creates " +
+          q.target +
+          " from a clean workspace.",
+      ];
   const output =
     q.normal === "gzip"
       ? "A valid .gz archive containing the original bytes."
       : sample.expected;
   return (
-    <div className="discovery active-lab dc-work studio">
+    <div className="discovery active-lab dc-work studio ide">
       <div className="dc-bar">
         <button
           aria-label="Back to questions"
@@ -753,10 +1165,19 @@ function Workspace({
           </span>
         </button>
         <div className="mr-auto studio-title">
-          <span>Q{String(bank.indexOf(q) + 1).padStart(2, "0")}</span>
+          <span>
+            Q
+            {String(
+              (q.cwd
+                ? extras
+                    .filter((x) => x.normal === q.normal)
+                    .findIndex((x) => x.id === q.id)
+                : bank.indexOf(q)) + 1,
+            ).padStart(2, "0")}
+          </span>
           <b>{q.title}</b>
         </div>
-        <span className="studio-mode">{mode}</span>
+        <span className="studio-mode">{display(mode)}</span>
         {exam && !report && (
           <strong role="timer" className={left < 60 ? "text-rose-600" : ""}>
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
@@ -782,28 +1203,37 @@ function Workspace({
         >
           {full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
-        {!report && (
-          <button
-            className="dc-submit"
-            disabled={busy || !!confirm}
-            onClick={() => {
-              if (tab !== "Script" && !draft.trim()) {
-                setManual("");
-                setTab("Script");
-                setPane("Workspace");
-              } else if (!draft.trim() && (!exam || left > 0)) {
-                setManual("");
-                setTab("Script");
-                setPane("Workspace");
-                setError(
-                  "Write your solution in Script or copy your terminal history first.",
-                );
-              } else submit();
-            }}
-          >
-            <Send size={15} /> {busy ? "Working…" : "Submit"}
-          </button>
-        )}
+        <BookmarkButton
+          compact
+          id={"lab-" + q.id}
+          type="question"
+          title={q.title}
+          subtitle={"Playground · " + display(mode)}
+          href={url(q, mode)}
+        />
+        <button
+          className="go-run"
+          disabled={(!linuxStatus && busy) || frozen || !!confirm}
+          onClick={
+            linuxStatus
+              ? () => {
+                  cancelLinux();
+                  setError("Run stopped. Your draft is safe.");
+                }
+              : run
+          }
+        >
+          <Play size={15} />
+          {linuxStatus ? "Stop" : "Run"}
+        </button>
+        <button
+          className="dc-submit"
+          disabled={busy || frozen || !!confirm || !!report}
+          onClick={send}
+        >
+          <Send size={15} />
+          {busy && !linuxStatus ? "Grading…" : report ? "Submitted" : "Submit"}
+        </button>
       </div>
       {confirm && (
         <div className="dc-confirm" role="alert">
@@ -853,28 +1283,39 @@ function Workspace({
             · 10 marks
           </div>
           <h2>{q.title}</h2>
-          <p>{q.brief}</p>
-          <p>
-            Use{" "}
-            {q.commands.map((x) => (
-              <button
-                className="manual-shortcut"
-                title={"Open man " + x}
-                key={x}
-                onClick={() => {
-                  setManual(x);
-                  setLastPage(x);
-                  setNote("");
-                  setPane("Workspace");
-                }}
-              >
-                <BookOpen size={13} />
-                {x}
-              </button>
-            ))}{" "}
-            to create <code>{q.target}</code>.
-          </p>
-          <h3>Input · /lab</h3>
+          <p style={{ whiteSpace: "pre-line" }}>{q.brief}</p>
+          {q.cwd ? (
+            <p>
+              Start in{" "}
+              <code>
+                {q.cwd === "/" && runtime === "linux" ? "/work" : q.cwd}
+              </code>
+            </p>
+          ) : (
+            <>
+              <p>
+                Use{" "}
+                {q.commands.map((x) => (
+                  <button
+                    className="manual-shortcut"
+                    title={"Open man " + x}
+                    key={x}
+                    onClick={() => {
+                      openDoc(x);
+                      setNote("");
+                      setPane("Workspace");
+                    }}
+                  >
+                    <BookOpen size={13} />
+                    {x}
+                  </button>
+                ))}{" "}
+                to create <code>{q.target}</code>.
+              </p>
+            </>
+          )}
+          <h3>Input · {q.cwd === "/" ? "/work" : q.cwd || "/lab"}</h3>
+          {q.tree && <pre className="dc-expected">{q.tree}</pre>}
           {Object.entries(sample.files).map(([name, body]) => (
             <div key={name} className="dc-file">
               <b>
@@ -883,7 +1324,7 @@ function Workspace({
               </b>
               <pre>
                 {body.startsWith("@tar:")
-                  ? "Binary archive · inspect in the terminal"
+                  ? "Binary archive · inspect with tar"
                   : body.length > 240
                     ? body.length + " ASCII bytes"
                     : body}
@@ -892,20 +1333,64 @@ function Workspace({
           ))}
           <h3>Expected output · {q.target}</h3>
           <pre className="dc-expected">{output}</pre>
-          <h3>Constraints</h3>
-          <ul className="list-disc space-y-1 pl-4">
-            <li>
-              Preserve{" "}
-              {q.normal === "append"
-                ? "the original journal entry and update file"
-                : "the input files"}
-              . Avoid fixed answers.
-            </li>
-            <li>
-              Your script runs from scratch on this example and two other
-              datasets.
-            </li>
-          </ul>
+          {q.cwd ? (
+            <p>
+              Check the workspace state after running. Submit starts with the
+              original files.
+            </p>
+          ) : (
+            <>
+              <h3>Constraints</h3>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>
+                  Preserve{" "}
+                  {q.normal === "append"
+                    ? "the original journal entry and update file"
+                    : "the input files"}
+                  . Avoid fixed answers.
+                </li>
+                <li>
+                  Your script runs from scratch on this example and two other
+                  datasets.
+                </li>
+              </ul>
+            </>
+          )}
+          <details>
+            <summary>Run and Submit</summary>
+            <p>
+              Linux runs Bash in a fresh offline machine. Git exercises use
+              local remotes. Submit checks the original inputs. In Linux mode,
+              Discovery scripts naming the required tools can receive a second
+              check in Bash. CLI and coding tasks use course checks.
+            </p>
+          </details>
+          {!exam && past.length > 0 && (
+            <details>
+              <summary>Recent submissions ({past.length})</summary>
+              {past.map((x) => (
+                <details key={x.time}>
+                  <summary>
+                    {x.score}/10 · {new Date(x.time).toLocaleString()}
+                  </summary>
+                  <pre>{x.script}</pre>
+                  <button
+                    className="dc-outline"
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        !draft ||
+                        window.confirm("Replace your current draft?")
+                      )
+                        edit(x.script);
+                    }}
+                  >
+                    Restore script
+                  </button>
+                </details>
+              ))}
+            </details>
+          )}
           {!exam && (
             <Doubt
               key={q.id}
@@ -917,9 +1402,10 @@ function Workspace({
             <details>
               <summary>How to navigate the manual</summary>
               <p>
-                Type man followed by a tool name. Press / to search, Enter to
-                read, n or N to navigate hits and q to return. Use Space or b to
-                page and g or G for the ends.
+                Type man followed by a tool name and click Run. The manual opens
+                in Output. Press / to search, Enter to read, n or N to navigate
+                hits and q to return. Use Space or b to page and g or G for the
+                ends.
               </p>
             </details>
           )}
@@ -936,21 +1422,13 @@ function Workspace({
               {hints < (mode === "Guided" ? 3 : 1) && (
                 <button
                   className="dc-outline"
-                  disabled={
-                    mode === "Independent" &&
-                    !history.some(
-                      (line) => !lookup(line) && !line.endsWith("--help"),
-                    )
-                  }
+                  disabled={mode === "Independent" && !ran}
                   onClick={() => {
                     save("snai_hint_" + q.id + "_" + mode, true);
                     setHints(hints + 1);
                   }}
                 >
-                  {mode === "Independent" &&
-                  !history.some(
-                    (line) => !lookup(line) && !line.endsWith("--help"),
-                  )
+                  {mode === "Independent" && !ran
                     ? "Try a command to unlock a hint"
                     : "Reveal a hint"}
                 </button>
@@ -1000,380 +1478,345 @@ function Workspace({
           <GripVertical size={16} />
         </div>
         <section
-          className={"dc-terminal " + (pane === "Workspace" ? "" : "dc-away")}
-          aria-label="Discovery workspace"
+          aria-label="Question workspace"
+          className={"ide-area " + (pane === "Workspace" ? "" : "dc-away")}
         >
-          <div className="dc-strip studio-tabs">
-            {(["Terminal", "Script", "Manual", "Review"] as const).map(
-              (name) => (
-                <button
-                  key={name}
-                  disabled={name === "Review" && !report}
-                  aria-pressed={manual ? name === "Manual" : tab === name}
-                  onClick={() => {
-                    if (name === "Manual") {
-                      setManual(lastPage);
-                      setNote("");
-                    } else if (name === "Terminal") showPrompt();
-                    else {
-                      setManual("");
-                      setTab(name);
-                    }
-                  }}
-                >
-                  {name === "Terminal" ? (
-                    <Terminal size={15} />
-                  ) : name === "Manual" ? (
-                    <BookOpen size={14} />
-                  ) : null}
-                  {name}
-                </button>
-              ),
-            )}
-            <div className="ml-auto flex">
-              <button
-                aria-label="Reduce text"
-                onClick={() => {
-                  size(Math.max(12, font - 1));
-                  save("labFont", Math.max(12, font - 1), true);
+          <div className="pad-tools">
+            <span>
+              <Terminal size={16} />
+              <select
+                className="runtimeSelect"
+                aria-label="Run environment"
+                disabled={busy}
+                value={runtime}
+                onChange={(e) => {
+                  chooseRuntime(e.target.value);
+                  cancelLinux();
+                  setResult(null);
                 }}
+              >
+                <option value="linux">Linux · Bash</option>
+                <option value="course">Course</option>
+              </select>
+              <b>solution.sh</b>
+            </span>
+            <div>
+              <button
+                aria-label="Smaller code"
+                onClick={() => changeSize(Math.max(font - 1, 11))}
               >
                 A−
               </button>
               <button
-                aria-label="Enlarge text"
-                onClick={() => {
-                  size(Math.min(21, font + 1));
-                  save("labFont", Math.min(21, font + 1), true);
-                }}
+                aria-label="Larger code"
+                onClick={() => changeSize(Math.min(font + 1, 23))}
               >
                 A+
               </button>
+              <button
+                aria-label="Reset editor"
+                disabled={busy || frozen}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Clear this script and restore the sample input?",
+                    )
+                  ) {
+                    edit("");
+                    setFiles(sample.files);
+                    setStdin("");
+                    setManual("");
+                    setResult(null);
+                    setTab("Input");
+                  }
+                }}
+              >
+                <RotateCcw size={15} />
+              </button>
             </div>
           </div>
-          {manual ? (
-            <Reader
-              key={manual}
-              name={manual}
-              note={note}
-              font={font}
-              close={showPrompt}
-            />
-          ) : (
-            <>
-              {tab === "Terminal" && (
-                <>
-                  <div
-                    className="dc-screen"
-                    style={{ fontSize: font }}
-                    ref={scroll}
-                    onClick={() => {
-                      if (!window.getSelection()?.toString())
-                        input.current?.focus();
-                    }}
-                  >
-                    {!log.length && (
-                      <div className="shell-intro">
-                        <p className="studio-ready">
-                          <span /> Practice shell ready
-                        </p>
-                        <p className="dc-muted">
-                          Explore with <b>man {q.commands[0]}</b> or{" "}
-                          <b>help {q.commands[0]}</b>.<br />
-                          Use Script for your final submission.
-                        </p>
-                        <div className="shell-shortcuts">
-                          {q.commands.map((x) => (
-                            <button
-                              key={x}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setManual(x);
-                                setLastPage(x);
-                                setNote("");
-                              }}
-                            >
-                              <BookOpen size={14} />
-                              man {x}
-                            </button>
-                          ))}
-                          <button
-                            onClick={() => {
-                              setCmd("ls");
-                              input.current?.focus();
-                            }}
-                            title="Insert ls at the prompt"
-                          >
-                            ls <ArrowRight size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                    {log.map((l, i) => (
-                      <div key={i}>
-                        <div>
-                          <span className="dc-path">{l.cwd} $ </span>
-                          {l.command}
-                        </div>
-                        <pre>{l.output}</pre>
-                        {l.error && <pre className="dc-error">{l.error}</pre>}
-                      </div>
-                    ))}
-                    <form
-                      className="flex gap-2"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        run();
-                      }}
+          <ScriptPad
+            value={draft}
+            font={font}
+            edit={edit}
+            locked={busy || frozen}
+            run={run}
+            submit={send}
+          />
+          <div
+            className="ide-drag"
+            role="separator"
+            aria-label="Console height"
+            aria-valuenow={height}
+            aria-valuemin={22}
+            aria-valuemax={75}
+            tabIndex={0}
+            onPointerDown={(e) =>
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                const r =
+                  e.currentTarget.parentElement!.getBoundingClientRect();
+                setFocus(false);
+                setHeight(
+                  Math.min(
+                    75,
+                    Math.max(
+                      22,
+                      Math.round((100 * (r.bottom - e.clientY)) / r.height),
+                    ),
+                  ),
+                );
+              }
+            }}
+            onKeyDown={(e) => {
+              if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+                e.preventDefault();
+                setFocus(false);
+                setHeight(
+                  Math.min(
+                    75,
+                    Math.max(22, height + (e.key === "ArrowDown" ? -5 : 5)),
+                  ),
+                );
+              }
+            }}
+          />
+          <div className="console-nav">
+            {["Input", "Output", "Error", "Test Cases"].map((x) => (
+              <button
+                key={x}
+                aria-pressed={tab === x}
+                onClick={() => setTab(x)}
+              >
+                {x}
+                {x === "Error" && err && <i />}
+                {x === "Test Cases" && report && " " + report.score + "/10"}
+              </button>
+            ))}
+            <button
+              aria-label="Expand console"
+              onClick={() => setFocus(!focus)}
+            >
+              {focus ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
+          </div>
+          <div
+            className="console-box"
+            key={tab + (manual || "")}
+            style={{ height: (focus ? 74 : height) + "%" }}
+            aria-label={tab + " panel"}
+            role="region"
+          >
+            {tab === "Input" && (
+              <div className="input-stack">
+                <div className="input-tools">
+                  {Object.keys(files).length > 0 ? (
+                    <select
+                      value={field}
+                      aria-label="Input source"
+                      onChange={(e) => setField(e.target.value)}
                     >
-                      <label htmlFor="dc-line" className="dc-path">
-                        {cwd} $
-                      </label>
-                      <input
-                        id="dc-line"
-                        ref={input}
-                        aria-label="Discovery terminal"
-                        disabled={busy || frozen}
-                        value={cmd}
-                        maxLength={3000}
-                        autoComplete="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        onChange={(e) => setCmd(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.ctrlKey && e.key === "l") {
-                            e.preventDefault();
-                            setLog([]);
-                            return;
-                          }
-                          if (
-                            e.key === "Tab" &&
-                            !e.shiftKey &&
-                            cmd &&
-                            !/\s$/.test(cmd)
-                          ) {
-                            const tokens = cmd.split(/\s+/),
-                              tail = tokens.at(-1)!;
-                            const list =
-                              tokens.length === 1
-                                ? [
-                                    ...names,
-                                    "clear",
-                                    "apropos",
-                                    "whatis",
-                                    "info",
-                                  ]
-                                : [
-                                      "man",
-                                      "help",
-                                      "info",
-                                      "whatis",
-                                      "which",
-                                      "type",
-                                    ].includes(tokens[0])
-                                  ? names
-                                  : [...Object.keys(sample.files), q.target];
-                            const matches = list.filter((x) =>
-                              x.startsWith(tail),
-                            );
-                            if (
-                              matches.length &&
-                              (matches.length === 1 ||
-                                log.at(-1)?.output !== matches.join("  "))
-                            ) {
-                              e.preventDefault();
-                              if (matches.length === 1)
-                                setCmd(
-                                  cmd.slice(0, -tail.length) + matches[0] + " ",
-                                );
-                              else
-                                setLog((old) => [
-                                  ...old.slice(-79),
-                                  {
-                                    cwd,
-                                    command: cmd,
-                                    output: matches.join("  "),
-                                    suggestion: true,
-                                  },
-                                ]);
-                              return;
-                            }
-                          }
-                          if (["ArrowUp", "ArrowDown"].includes(e.key)) {
-                            e.preventDefault();
-                            const n = Math.max(
-                              -1,
-                              Math.min(
-                                history.length - 1,
-                                hist + (e.key === "ArrowUp" ? 1 : -1),
-                              ),
-                            );
-                            setHist(n);
-                            setCmd(history[history.length - 1 - n] ?? "");
-                          }
-                        }}
-                      />
-                      <button
-                        aria-label="Run command"
-                        disabled={busy || frozen}
-                      >
-                        <Play size={16} />
-                      </button>
-                    </form>
-                  </div>
-                  <div className="dc-strip">
-                    <button
-                      onClick={copyHistory}
-                      disabled={!log.length || frozen || busy}
-                    >
-                      Append history to script
-                    </button>
-                    <button
-                      className="ml-auto"
-                      disabled={busy || frozen}
-                      onClick={() => {
-                        worker.current?.terminate();
-                        worker.current = null;
-                        setCwd("/lab");
-                        setLog([]);
-                        setCmd("");
-                        setHist(-1);
-                      }}
-                    >
-                      <RotateCcw size={13} /> Reset shell
-                    </button>
-                  </div>
-                </>
-              )}
-              {tab === "Script" && (
-                <>
-                  <div className="dc-strip">
-                    <span>solution.sh · starts in /lab</span>
-                    {!frozen && (
-                      <button
-                        className="ml-auto"
-                        disabled={busy || !log.length}
-                        onClick={copyHistory}
-                      >
-                        Append history
-                      </button>
-                    )}
-                  </div>
-                  <textarea
-                    style={{ fontSize: font }}
-                    maxLength={10000}
-                    aria-label="Discovery script"
-                    autoCapitalize="none"
-                    autoComplete="off"
-                    onKeyDown={(e) => {
-                      if (
-                        (e.metaKey || e.ctrlKey) &&
-                        e.key === "Enter" &&
-                        draft.trim() &&
-                        !frozen &&
-                        !busy &&
-                        !confirm
-                      ) {
-                        e.preventDefault();
-                        submit();
-                      }
-                    }}
-                    readOnly={frozen || busy}
-                    spellCheck={false}
-                    value={draft}
-                    onChange={(e) => {
-                      edit(e.target.value);
-                      setError("");
-                    }}
-                    placeholder="Write a complete script here, one command per line."
-                  />
-                  <div className="dc-strip">
-                    {frozen
-                      ? "Submission locked"
-                      : "Save the result in " + q.target}
-                    {!frozen && (
-                      <button
-                        className="ml-auto"
-                        disabled={busy || !draft.trim()}
-                        onClick={submit}
-                      >
-                        <Send size={14} /> Submit script
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-              {tab === "Review" && report && (
-                <div className="dc-review" aria-live="polite">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2>
-                      {report.score === 10 ? "Solved" : "Submission review"}
-                    </h2>
-                    <strong>{report.score}/10</strong>
-                  </div>
-                  <p>
-                    {report.hidden}/2 unseen datasets passed
-                    {report.used.length ? " · " + report.used.join(", ") : ""}
-                  </p>
-                  {report.parts.map(([n, ok, title, detail]) => (
-                    <div key={title} className="dc-part">
-                      <b className={ok ? "dc-path" : "dc-error"}>
-                        {ok ? "✓" : "×"} {title}
-                      </b>
-                      <span>
-                        {ok ? n : 0}/{n}
-                      </span>
-                      {!ok && <p>{detail}</p>}
-                    </div>
-                  ))}
-                  {report.error && (
-                    <pre className="dc-error">{report.error}</pre>
+                      {Object.keys(files).map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                      {!q.cwd && <option value="stdin">Standard input</option>}
+                    </select>
+                  ) : (
+                    <span>Workspace · {q.cwd}</span>
                   )}
-                  <h3>Submitted file · {q.target}</h3>
-                  <pre>{report.actual ?? "Missing or unreadable file"}</pre>
-                  {report.stdout && (
+                  <span>
+                    {custom
+                      ? "Custom · Run only"
+                      : q.cwd
+                        ? "Starting files"
+                        : "Sample · editable"}
+                  </span>
+                  {custom && (
+                    <button
+                      onClick={() => {
+                        setFiles(sample.files);
+                        setStdin("");
+                      }}
+                    >
+                      Restore
+                    </button>
+                  )}
+                </div>
+                {field === "stdin" && q.cwd ? (
+                  <p>
+                    {q.tree || "No input files. Use Run to inspect your work."}
+                  </p>
+                ) : sample.files[field]?.startsWith("@tar:") ? (
+                  <p>Archive members · {files[field].slice(5)}</p>
+                ) : (
+                  <textarea
+                    aria-label="Custom input"
+                    maxLength={12000}
+                    spellCheck={false}
+                    disabled={busy || frozen}
+                    placeholder="Enter standard input for Run"
+                    value={field === "stdin" ? stdin : files[field]}
+                    onChange={(e) => {
+                      setResult(null);
+                      if (field === "stdin") setStdin(e.target.value);
+                      else setFiles({ ...files, [field]: e.target.value });
+                    }}
+                  />
+                )}
+              </div>
+            )}
+            {linuxStatus && tab === "Output" && (
+              <div className="console-text" role="status">
+                {linuxStatus}
+                <br />
+                The first run loads a 22 MB virtual machine. Later runs reuse a
+                clean snapshot.
+              </div>
+            )}
+            {!linuxStatus &&
+              tab === "Output" &&
+              (manual ? (
+                <Reader
+                  key={manual}
+                  name={manual}
+                  note={note}
+                  close={() => {
+                    setManual("");
+                    setFocus(false);
+                    document
+                      .querySelector<HTMLTextAreaElement>(".pad textarea")
+                      ?.focus();
+                  }}
+                  font={font}
+                />
+              ) : (
+                <div className="console-text">
+                  <small>
+                    {report
+                      ? "Submission · original input"
+                      : result?.engine || "Standard output"}
+                  </small>
+                  <pre>
+                    {shown
+                      ? shown.stdout || "No standard output."
+                      : "Run your script to see the output."}
+                  </pre>
+                  {shown?.actual != null && (
                     <>
-                      <h3>Standard output</h3>
-                      <pre>{report.stdout}</pre>
+                      <small>{q.target}</small>
+                      <pre>{shown.actual}</pre>
                     </>
                   )}
-                  <button
-                    className="dc-outline"
-                    onClick={() => {
-                      if (!exam) save("snai_hint_" + q.id + "_" + mode, true);
-                      setReviewed(!reviewed);
-                    }}
-                  >
-                    <BookOpen size={15} />
-                    {reviewed ? "Hide solution" : "Explain solution"}
-                  </button>
-                  {reviewed && (
-                    <div className="space-y-3">
-                      <pre>{q.solution}</pre>
-                      <p>{q.why}</p>
-                    </div>
-                  )}
-                  <div className="flex flex-wrap gap-3">
-                    {!exam && (
-                      <button
-                        className="dc-outline"
-                        onClick={() => {
-                          setReport(undefined);
-                          setReviewed(false);
-                          setTab("Script");
-                        }}
-                      >
-                        Try again
-                      </button>
-                    )}
-                    <button className="dc-mint" onClick={next}>
-                      Next · {nextTitle} →
-                    </button>
-                  </div>
                 </div>
-              )}
-            </>
-          )}
+              ))}
+            {tab === "Error" && (
+              <pre className={"console-text " + (err ? "bad" : "")}>
+                {err ||
+                  (shown
+                    ? "No execution errors."
+                    : "Diagnostics appear here after Run.")}
+              </pre>
+            )}
+            {checking && (
+              <p role="status" className="console-text">
+                {checking}
+              </p>
+            )}
+            {!checking && tab === "Test Cases" && !report && (
+              <pre className="console-text">
+                {result?.checks ||
+                  "Run to preview the sample. Submit to check your solution."}
+              </pre>
+            )}
+            {tab === "Test Cases" && report && (
+              <div className="dc-review" aria-live="polite">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2>
+                    {report.score === 10 ? "Solved" : "Submission review"}
+                  </h2>
+                  <strong>{report.score}/10</strong>
+                </div>
+                <p>
+                  {q.normal !== "coding" &&
+                    report.hidden + "/2 unseen datasets passed"}
+                  {report.used.length ? " · " + report.used.join(", ") : ""}
+                </p>
+                {report.linux && (
+                  <p>Verified in Linux on all three datasets.</p>
+                )}
+                {report.note && <p>{report.note}</p>}
+                {!q.cwd && (
+                  <div className="compare-files">
+                    <div>
+                      <b>Expected · {q.target}</b>
+                      <pre>{sample.expected}</pre>
+                    </div>
+                    <div>
+                      <b>Your file</b>
+                      <pre>{report.actual ?? "File missing or unreadable"}</pre>
+                    </div>
+                  </div>
+                )}
+                {report.parts.map(([n, ok, title, detail]) => (
+                  <div key={title} className="dc-part">
+                    <b className={ok ? "dc-path" : "dc-error"}>
+                      {ok ? "✓" : "×"} {title}
+                    </b>
+                    <span>
+                      {q.cwd
+                        ? ok
+                          ? "Passed"
+                          : "Failed"
+                        : (ok ? n : 0) + "/" + n}
+                    </span>
+                    {!ok && <p>{detail}</p>}
+                  </div>
+                ))}
+                {report.error && <pre className="dc-error">{report.error}</pre>}
+                {report.stdout && (
+                  <>
+                    <h3>Standard output</h3>
+                    <pre>{report.stdout}</pre>
+                  </>
+                )}
+                <button
+                  className="dc-outline"
+                  onClick={() => {
+                    if (!exam) save("snai_hint_" + q.id + "_" + mode, true);
+                    setReviewed(!reviewed);
+                  }}
+                >
+                  <BookOpen size={15} />
+                  {reviewed ? "Hide solution" : "Explain solution"}
+                </button>
+                {reviewed && (
+                  <div className="space-y-3">
+                    <pre>{q.solution}</pre>
+                    <p>{q.why}</p>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-3">
+                  {!exam && (
+                    <button
+                      className="dc-outline"
+                      onClick={() => {
+                        setReport(undefined);
+                        setReviewed(false);
+                        setTab("Input");
+                      }}
+                    >
+                      Try again
+                    </button>
+                  )}
+                  <button className="dc-mint" onClick={next}>
+                    Next · {nextTitle} →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </div>
